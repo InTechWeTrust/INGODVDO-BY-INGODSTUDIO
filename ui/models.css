@@ -1,0 +1,182 @@
+/* Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant. */
+
+/* ── Standby ticker: each held model runs across one lane like a tracer round ── */
+.model-ticker { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ticker-lane {
+  position: relative; display: block; width: clamp(14rem, 28vw, 26rem); height: 34px; padding: 0;
+  overflow: hidden; text-align: start; cursor: pointer;
+  background: var(--control); border: 1px solid var(--stroke); border-radius: 999px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.ticker-lane:hover { border-color: var(--brand); }
+.ticker-lane:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.ticker-idle { display: flex; align-items: center; height: 100%; padding-inline: 16px; color: var(--muted); font-size: .86rem; }
+.ticker-idle::before { content: ""; width: 7px; height: 7px; margin-inline-end: 8px; border-radius: 50%; background: var(--muted); opacity: .5; }
+.ticker-track {
+  display: flex; width: max-content; height: 100%; align-items: center;
+  animation: ticker-run var(--ticker-duration, 14s) linear infinite;
+}
+.ticker-lane:hover .ticker-track { animation-play-state: paused; }
+.ticker-round { display: flex; align-items: center; gap: 42px; padding-inline: 21px 21px; }
+@keyframes ticker-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.ticker-bullet {
+  --tracer: var(--brand);
+  position: relative; display: inline-flex; align-items: baseline; gap: 7px; white-space: nowrap;
+  font-size: .84rem; padding-inline-start: 26px;
+}
+.ticker-bullet[data-source="brain"] { --tracer: var(--good); }
+.ticker-bullet[data-source="process"] { --tracer: var(--warn); }
+.ticker-bullet b { font-weight: 700; color: var(--ink); max-width: 18ch; overflow: hidden; text-overflow: ellipsis; }
+.ticker-bullet small { color: var(--muted); font-variant-numeric: tabular-nums; }
+/* the round itself: a bright head with a fading tracer tail behind it */
+.bullet-head {
+  position: absolute; left: 0; top: 50%; width: 20px; height: 6px; transform: translateY(-50%);
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--tracer) 55%, transparent) 45%, var(--tracer));
+  box-shadow: 4px 0 10px -1px var(--tracer);
+}
+.bullet-head::after {
+  content: ""; position: absolute; right: -2px; top: 50%; width: 8px; height: 8px; transform: translateY(-50%);
+  border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px var(--tracer);
+}
+.ticker-bullet[data-busy="true"] .bullet-head::after { animation: bullet-flash .9s ease-in-out infinite; }
+@keyframes bullet-flash { 50% { opacity: .35; } }
+
+.ticker-count {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 11px;
+  border-radius: 999px; font-variant-numeric: tabular-nums; font-weight: 700;
+}
+.ticker-count[data-count="0"] { color: var(--muted); font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .ticker-round[aria-hidden="true"] { display: none; }
+}
+
+/* ── Panel of every held model ── */
+.models-dialog {
+  width: min(calc(100% - 1.5rem), 46rem); max-height: calc(100dvh - 1.5rem); margin: auto;
+  padding: clamp(.9rem, 2.5vw, 1.4rem); color: var(--ink); background: var(--panel);
+  border: 1px solid var(--stroke); border-radius: var(--radius); box-shadow: 0 1rem 4rem #0a142846;
+  overflow: auto; overscroll-behavior: contain;
+}
+.models-dialog::backdrop { background: #0a1224b3; }
+.models-dialog-head { display: flex; justify-content: space-between; align-items: start; gap: .75rem; margin-block-end: .8rem; }
+.models-dialog-head h2 { margin: 0 0 2px; font-size: 1.25rem; }
+.models-dialog-foot { display: grid; gap: 8px; margin-block-start: 1rem; padding-block-start: .8rem; border-top: 1px solid var(--stroke); }
+.models-dialog-foot button { justify-self: start; }
+
+.models-total { margin: 0 0 .6rem; font-variant-numeric: tabular-nums; font-weight: 650; }
+.models-empty { margin: .4rem 0; }
+.loaded-models { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.loaded-model {
+  display: grid; gap: 5px; padding: 11px 13px; min-width: 0;
+  background: var(--control); border: 1px solid var(--stroke); border-radius: 12px;
+  border-inline-start: 4px solid var(--brand);
+}
+.loaded-model[data-source="brain"] { border-inline-start-color: var(--good); }
+.loaded-model[data-source="process"] { border-inline-start-color: var(--warn); }
+.loaded-head { display: flex; justify-content: space-between; gap: 8px; font-size: .78rem; }
+.loaded-source { color: var(--muted); font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.loaded-state { color: var(--good); font-weight: 650; }
+.loaded-state[data-busy="true"] { color: var(--warn); }
+.loaded-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-meter { display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: center; gap: 8px; font-size: .8rem; }
+.model-meter span { color: var(--muted); }
+.model-meter b { font-variant-numeric: tabular-nums; font-weight: 650; }
+.model-meter-bar { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--muted) 18%, transparent); overflow: hidden; }
+.model-meter-bar i { display: block; height: 100%; border-radius: inherit; background: var(--blue); transition: width .4s ease; }
+
+/* ── Models page ── */
+.models-page { display: grid; gap: 1rem; }
+.model-kinds { display: grid; gap: 8px; margin-top: 10px; }
+.model-kind { border: 1px solid var(--stroke); border-radius: 12px; padding: 8px 12px; background: var(--panel); }
+.model-kind > summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; cursor: pointer; list-style: none; }
+.model-kind > summary::before { content: "▸"; color: var(--blue); }
+.model-kind[open] > summary::before { content: "▾"; }
+.model-kind > summary .tag { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.model-kind-path { display: block; margin: 6px 0; overflow-wrap: anywhere; }
+.model-entries { list-style: none; margin: 0; padding: 0; display: grid; }
+.model-entries li {
+  display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 10px;
+  padding: 6px 2px; border-top: 1px solid var(--stroke); font-size: .88rem;
+}
+.model-entry-name { min-width: 0; overflow-wrap: anywhere; display: flex; gap: 6px; align-items: baseline; }
+.model-entry-size { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* ── Model library: Fast install and row actions ── */
+.fast-install { margin: 6px 0 10px; }
+.fast-install .toolbar { flex-wrap: wrap; align-items: center; gap: 8px; }
+.fast-queue { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; font-size: .85rem; }
+.fast-queue li { display: flex; justify-content: space-between; gap: 10px; }
+.model-actions { display: inline-flex; align-items: center; gap: 6px; }
+.model-download { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.model-download progress { flex: 1 1 200px; }
+
+/* Install checklist: compact, category buttons, small type, Next always on top. */
+.install-checklist { font-size: 12.5px; }
+.install-checklist .install-head { position: sticky; top: 0; z-index: 2; display: flex; gap: .6rem; align-items: center; padding: .35rem 0; background: var(--surface, #fff); }
+.install-checklist .install-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: .3rem 0 .5rem; }
+.install-checklist .chip { font-size: 12px; padding: .2rem .6rem; border-radius: 999px; border: 1px solid rgba(127,127,127,.35); background: transparent; cursor: pointer; }
+.install-checklist .chip.is-on { background: var(--accent, #2563eb); border-color: transparent; color: #fff; }
+.install-checklist .install-columns { columns: 3 250px; column-gap: 1rem; }
+.install-checklist .install-group { break-inside: avoid; margin: 0 0 .55rem; }
+.install-checklist .install-group h4 { font-size: 12px; margin: 0 0 .15rem; opacity: .7; text-transform: none; }
+.install-checklist .install-group ul { list-style: none; margin: 0; padding: 0; }
+.install-checklist .install-group li { display: grid; grid-template-columns: 16px 1fr auto auto auto; gap: .35rem; align-items: center; padding: .12rem .2rem; border-radius: 5px; line-height: 1.25; }
+.install-checklist .install-group li:hover { background: rgba(127,127,127,.1); }
+.install-checklist .install-group li.is-have :is(input, .item-size) { opacity: .55; }
+.install-checklist .install-group li.is-have .item-name { color: var(--muted); }
+.install-checklist .item-remove { font-size: 10.5px; padding: 0 .4rem; min-height: 0; line-height: 1.5; border-radius: 4px; border: 1px solid rgba(220,38,38,.35); background: transparent; color: var(--error, #dc2626); cursor: pointer; }
+.install-checklist .item-remove:hover:not(:disabled) { background: var(--error, #dc2626); color: #fff; }
+.install-checklist .item-name { all: unset; cursor: pointer; overflow-wrap: anywhere; line-height: 1.25; }
+.install-checklist .item-name:hover, .install-checklist li.is-open .item-name { color: var(--brand, #2563eb); text-decoration: underline dotted; }
+.install-checklist .item-name:focus-visible { outline: 2px solid var(--brand, #2563eb); outline-offset: 1px; }
+.install-checklist .item-guide { grid-column: 1 / -1; margin: .2rem 0 .35rem 1.3rem; padding: .45rem .6rem; border-left: 3px solid var(--brand, #2563eb); background: rgba(37,99,235,.06); border-radius: 0 6px 6px 0; font-size: 12px; }
+.install-checklist .item-guide p { margin: 0 0 .25rem; }
+.install-checklist .item-guide a { font-size: 11.5px; }
+.install-checklist .item-size { opacity: .65; font-variant-numeric: tabular-nums; }
+.install-checklist .item-badge { font-size: 10.5px; padding: 0 .35rem; border-radius: 4px; background: rgba(127,127,127,.15); }
+.install-checklist li:not(.is-optional):not(.is-have) .item-badge { background: rgba(37,99,235,.15); }
+.install-checklist .install-hint { font-size: 11.5px; margin: .2rem 0 0; }
+.first-run { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: rgba(0,0,0,.55); padding: 1.2rem; }
+.first-run-panel { width: min(1100px, 100%); max-height: 94vh; overflow: auto; padding: 1rem 1.2rem; }
+.first-run-panel h2 { font-size: 1.15rem; margin: 0 0 .4rem; }
+.first-run-panel .model-library { box-shadow: none; padding: 0; border: 0; }
+.first-run-panel .model-library .workspace-heading { display: none; }
+
+/* Round Help button, top right of the Studio, the Timeline and Fine-tune. */
+.help-fab { position: relative; margin-left: auto; }
+.help-fab > summary { list-style: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 700; cursor: pointer; color: #fff; background: var(--accent, #2563eb); box-shadow: 0 2px 8px rgba(37,99,235,.35); user-select: none; }
+.help-fab > summary::-webkit-details-marker { display: none; }
+.help-fab[open] > summary { outline: 2px solid rgba(37,99,235,.35); outline-offset: 2px; }
+.help-pop { position: absolute; right: 0; top: 38px; z-index: 800; width: min(440px, 86vw); max-height: 70vh; overflow: auto;
+  padding: .8rem 1rem; border-radius: 12px; background: var(--surface, #fff); color: inherit; box-shadow: 0 12px 32px rgba(0,0,0,.22); text-align: left; }
+.help-pop dt { font-weight: 600; margin-top: .55rem; }
+.help-pop dd { margin: .15rem 0 0; font-size: .92em; opacity: .9; }
+
+.install-checklist .item-open { all: unset; cursor: pointer; font-size: 12px; padding: 0 .15rem; opacity: .75; }
+.install-checklist .item-open:hover { opacity: 1; }
+.install-checklist li:not(.is-have) .item-badge { grid-column: span 2; justify-self: end; }
+.install-checklist .install-rescan { margin-left: auto; font-size: 12px; padding: .15rem .55rem; min-height: 0; }
+
+/* Clear VRAM / VRAM + RAM beside the held-models counter. */
+.ticker-clear { flex: none; min-height: 0; height: 28px; padding: 0 .5rem; font-size: 11.5px; font-weight: 600; border-radius: 999px; border: 1px solid var(--stroke); background: var(--panel); color: var(--muted); cursor: pointer; white-space: nowrap; }
+.ticker-clear:hover:not(:disabled) { color: var(--ink); border-color: var(--brand); }
+.ticker-clear.is-hard:hover:not(:disabled) { color: #fff; background: var(--error); border-color: var(--error); }
+
+.app main#main-panel > .system-status .model-ticker { max-width: 460px; }
+.app main#main-panel > .system-status .model-ticker .ticker-lane { min-width: 90px; }
+.models-heading { display: flex; align-items: center; gap: 12px; }
+.models-heading .help-fab { order: 2; }
+.models-heading .help-pop { right: 0; left: auto; }
+/* Both clear buttons always fit: the model-name lane gives way first (owner, 14 Dec 2026). */
+.app main#main-panel > .system-status .model-ticker .ticker-lane { min-width: 0; flex: 1 1 0; }
+.app main#main-panel > .system-status .model-ticker .ticker-clear { padding: 0 .45rem; }
+/* The two clear buttons live at the foot of the side menu (owner, 14 Dec 2026). */
+.memory-clear { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 4px 2px; border-top: 1px solid var(--stroke); }
+.memory-clear small { width: 100%; color: var(--muted); font-size: 11.5px; }
+.memory-clear .ticker-clear { flex: 1 1 auto; height: 30px; font-size: 12px; }

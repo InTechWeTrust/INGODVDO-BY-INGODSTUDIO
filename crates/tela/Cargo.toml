@@ -1,0 +1,21 @@
+[package]
+name = "ingod-tela"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ingod-contracts.workspace = true
+ingod-process.workspace = true
+dunce = "1"
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "json", "rustls"] }
+sha2 = "0.10"
+png = "0.18"
+base64 = "0.21"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,274 @@
+/* Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant. */
+.story-page {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.story-page .panel,
+.story-page .grid {
+  margin: 0;
+}
+
+.story-heading {
+  padding-block: 5px 4px;
+}
+
+.story-heading h2,
+.story-heading p,
+.story-page .panel > h3,
+.story-page .panel > p {
+  margin: 0;
+}
+
+.story-heading .muted {
+  margin-top: 5px;
+}
+
+.story-page .panel > h3 {
+  font-size: 1.1rem;
+  margin-bottom: 9px;
+}
+
+.workspace-start {
+  margin-top: 0;
+}
+
+.workspace-start h2,
+.workspace-start p {
+  margin-block: 0 7px;
+}
+
+.story-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.story-metrics > div {
+  display: grid;
+  align-content: space-between;
+  gap: 6px;
+  padding: 11px 14px;
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+}
+
+.story-metrics dt {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.story-metrics dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(1.1rem, 1.85vw, 1.45rem);
+  line-height: 1.35;
+}
+
+.story-columns,
+.edit-workspace .editor-top {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.edit-workspace .editor-top {
+  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+}
+
+.story-page .fields {
+  gap: 10px;
+  min-width: 0;
+}
+
+.story-page .fields > * {
+  min-width: 0;
+}
+
+.story-page .fields label.field,
+.workspace-start .fields label.field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.story-page .fields label.field :is(input, select, textarea),
+.workspace-start .fields label.field input,
+.story-page .document {
+  width: 100%;
+  min-width: 0;
+}
+
+.story-page button {
+  min-height: 32px;
+}
+
+.story-page form > button {
+  justify-self: start;
+}
+
+.story-page summary {
+  padding: 7px 0;
+  font-weight: 650;
+}
+
+.story-empty {
+  padding: 14px;
+  background: var(--control);
+  border: 1px dashed var(--stroke);
+  border-radius: 10px;
+}
+
+.story-editor-status {
+  margin: 0;
+  border-inline-start: 3px solid var(--blue);
+  padding: 5px 9px;
+  background: var(--stripe);
+  border-radius: 6px;
+}
+
+.story-continuity {
+  margin-bottom: 8px;
+}
+
+.story-mode-status {
+  display: block;
+  margin-top: 5px;
+}
+
+.story-plan-scene,
+.settings-detail > .fields {
+  border-top: 1px solid var(--stroke);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.story-plan-scene article {
+  padding: 9px;
+  border-radius: 8px;
+  background: var(--control);
+  margin-bottom: 7px;
+}
+
+.story-plan-scene article p {
+  margin: 4px 0;
+}
+
+.story-plan-scene article strong + small {
+  margin-inline-start: 8px;
+}
+
+.story-assets {
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.story-assets li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+}
+
+.story-assets li div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.story-assets img {
+  width: 64px;
+  height: 46px;
+  border-radius: 6px;
+  flex: none;
+  object-fit: cover;
+}
+
+.settings-readiness > small {
+  display: block;
+  margin-top: 8px;
+}
+
+.settings-readiness dd {
+  font-size: 1.05rem;
+}
+
+.page-settings .settings-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+  margin: 0;
+}
+
+.settings-essential,
+.page-settings .settings-grid > .settings-actions {
+  grid-column: 1 / -1;
+}
+
+.settings-essential .settings-actions {
+  margin-top: 3px;
+}
+
+.editor-top .clip-preview {
+  background: var(--control);
+  border: 1px solid var(--stroke);
+}
+
+.timeline-row .toolbar form {
+  gap: 4px;
+  min-width: 0;
+}
+
+.timeline-output button {
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .story-columns,
+  .edit-workspace .editor-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .page-settings .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .story-metrics > div {
+    padding: 8px;
+  }
+
+  .story-page .track-ruler,
+  .story-page .track-row {
+    min-width: 360px;
+  }
+
+}
+
+@media (max-width: 460px) {
+  .settings-readiness .story-metrics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .settings-readiness .story-metrics > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 6px 8px;
+  }
+}

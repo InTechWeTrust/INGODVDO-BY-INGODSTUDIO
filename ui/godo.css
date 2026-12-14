@@ -1,0 +1,77 @@
+/* Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant. */
+/* GODO: round button, chat panel from the right, step lines, approval card. */
+.godo-fab{position:fixed;right:26px;bottom:26px;z-index:30;width:68px;height:68px;padding:0;border-radius:50%;
+  display:grid;place-items:center;background:var(--panel);border:1px solid var(--stroke);box-shadow:var(--shadow-pop);cursor:pointer;
+  transition:transform .15s ease,border-color .15s ease}
+.godo-fab img{display:block;width:100%;height:100%;border-radius:50%}
+.godo-fab:hover{border-color:var(--brand);transform:translateY(-2px)}
+.godo-panel{position:fixed;top:0;right:0;bottom:0;z-index:35;width:min(420px,92vw);display:flex;flex-direction:column;
+  background:var(--panel);color:var(--ink);border-left:1px solid var(--stroke);box-shadow:var(--shadow-pop);
+  transform:translateX(104%);transition:transform .2s ease-out;visibility:hidden}
+.godo-panel.open{transform:none;visibility:visible}
+.godo-head{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 18px;border-bottom:1px solid var(--stroke)}
+.godo-avatar{width:40px;height:40px;border-radius:50%;flex:none}
+.godo-who{display:flex;flex-direction:column;min-width:0;flex:1}
+.godo-who small{color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.godo-name{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.godo-name .pet{font-family:"Mali","Anuphan Variable",sans-serif;font-weight:600;font-size:17px;line-height:1.5;color:var(--brand);letter-spacing:.01em}
+.godo-name .tag{font-size:10px;font-weight:700;letter-spacing:.08em;line-height:1;padding:4px 7px 3px;border-radius:999px;color:var(--brand);
+  background:color-mix(in srgb,var(--brand) 12%,transparent);border:1px solid color-mix(in srgb,var(--brand) 30%,transparent)}
+.godo-name.big{gap:9px;margin-top:4px}.godo-name.big .pet{font-size:26px}.godo-name.big .tag{font-size:11px;padding:5px 9px 4px}
+.godo-icon{flex:none;width:32px;height:32px;padding:6px;border-radius:var(--radius-s,9px);display:grid;place-items:center;border:1px solid transparent;background:none;color:var(--muted);cursor:pointer}
+.app .godo-icon:not(:disabled):hover{background:var(--control);border-color:transparent;color:var(--ink)}
+.godo-history{max-height:46vh;overflow:auto;padding:10px 14px;border-bottom:1px solid var(--stroke);background:var(--control);display:flex;flex-direction:column;gap:6px}
+.godo-chat-row{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:var(--radius-s,9px);cursor:pointer;background:var(--panel);border:1px solid var(--stroke)}
+.godo-chat-row:hover{border-color:var(--brand)}
+.godo-chat-row span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.godo-chat-row small{color:var(--muted)}
+.godo-lines{flex:1;overflow:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:8px}
+.godo-welcome{margin:auto;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:var(--muted);padding:12px}
+.godo-welcome img{width:104px;height:104px;border-radius:50%}
+.godo-welcome p{margin:0 0 8px}
+.godo-example{width:100%;text-align:left;padding:7px 13px;border-radius:12px;border:1px solid var(--stroke);background:var(--panel);color:var(--ink);font-size:13px;cursor:pointer}
+.app .godo-example:not(:disabled):hover{border-color:var(--brand);color:var(--brand)}
+.godo-msg{max-width:88%;padding:9px 13px;border-radius:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.godo-msg.me{align-self:flex-end;background:var(--brand);color:var(--brand-ink,#fff);border-bottom-right-radius:4px}
+.godo-msg.bot{align-self:flex-start;background:var(--control);border-bottom-left-radius:4px}
+.godo-step{align-self:flex-start;max-width:100%;font-size:12px;color:var(--muted);padding:0}
+.godo-step summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px}
+.godo-step summary::-webkit-details-marker{display:none}
+.godo-step summary code{color:inherit;font-size:12px}
+.godo-mark{width:6px;height:6px;border-radius:50%;background:var(--good);font-size:0;flex:none}
+.godo-step.failed summary{color:var(--error)}
+.godo-step.failed .godo-mark{background:var(--error)}
+.godo-step pre{margin:6px 0 0;padding:8px 10px;background:var(--control);border-radius:var(--radius-s,9px);max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11.5px;color:var(--ink)}
+.godo-working{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;padding:6px 2px}
+.godo-dots{display:inline-flex;gap:5px}
+.godo-dots i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:godo-blink 1s infinite}
+.godo-dots i:nth-child(2){animation-delay:.2s}.godo-dots i:nth-child(3){animation-delay:.4s}
+@keyframes godo-blink{0%,100%{opacity:1}50%{opacity:.25}}
+.app .godo-stop{margin-left:auto;padding:4px 10px;font-size:12px;border-color:color-mix(in srgb,var(--error) 40%,transparent);color:var(--error);background:none}
+.godo-approval{margin:0 16px 8px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);background:var(--warn-soft);border-radius:var(--radius)}
+.godo-approval p{margin:0 0 6px}
+.godo-approval ul{margin:8px 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;max-height:150px;overflow:auto;font-size:12.5px}
+.godo-approval li{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.godo-approval li code{color:var(--ink);font-weight:600}
+.godo-approval li span{flex-basis:100%;color:var(--muted);overflow-wrap:anywhere;font-size:11.5px}
+.godo-error{margin:0 16px 8px;color:var(--error);font-size:13px}
+.godo-input{padding:10px 16px 14px;border-top:1px solid var(--stroke);display:flex;flex-direction:column;gap:8px;margin:0}
+.godo-input textarea{width:100%;resize:none;min-height:0;padding:8px 11px;line-height:1.55}
+.godo-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.godo-auto{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;cursor:pointer}
+.skill-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.skill-list li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 12px;border:1px solid var(--stroke);border-radius:var(--radius-s,9px)}
+.skill-list p{margin:4px 0;font-size:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.skill-badge{margin-left:8px;padding:2px 10px;border-radius:999px;font-size:11px;background:var(--brand-soft);color:var(--brand)}
+@media (prefers-reduced-motion: reduce){.godo-panel{transition:none}.godo-dots i{animation:none}}
+@media (max-width:560px){.godo-fab{right:12px;bottom:12px;width:56px;height:56px}}
+/* GODO opens from the side menu (.nav-godo); the floating button stays only as its trigger. */
+.app .godo-fab { display: none; }
+.sidebar nav .nav-godo .nav-icon { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+
+.godo-icon.is-on{background:var(--control);color:var(--brand)}
+.godo-setup{display:flex;flex-direction:column;gap:6px;padding:10px 14px;border-bottom:1px solid var(--stroke);background:var(--control)}
+.godo-setup label{font-size:12.5px;font-weight:600}
+.godo-setup textarea{width:100%;resize:vertical;font:inherit;font-size:13px;min-height:90px}
+.godo-setup small{font-size:11.5px}
+.godo-setup-actions{display:flex;justify-content:flex-end;gap:6px}

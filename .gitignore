@@ -1,0 +1,32 @@
+/target/
+/ui/dist/
+/src-tauri/gen/
+/.work/
+/input/
+/output/
+/temp/
+/PLAN.md
+/WORKLOG.md
+*.sqlite3*
+
+/runtime/
+/app/
+__pycache__/
+*.pyc
+
+# Local installers, desktop application archives and extraction output.
+/*.exe
+/*.7z
+/*.zip
+*.asar
+*.asar.unpacked/
+/data/
+/models/
+/.claude/
+/private/
+
+# The user's own work beside the program (see README): never part of the repository.
+/projects/
+/studio/
+/sound/
+/first-run.json

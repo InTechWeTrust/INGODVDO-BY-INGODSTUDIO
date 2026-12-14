@@ -1,0 +1,46 @@
+/* Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant. */
+.sheet-dialog.asset-editor-dialog {
+  width: min(620px, 94vw);
+  max-height: 86vh;
+  overflow-y: auto;
+}
+.sheet-dialog h2 { flex: 1 1 220px; }
+.sheet-identity, .sheet-result, .wardrobe-row, .wardrobe-plans {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+  padding: .8rem;
+  border: 1px solid var(--stroke);
+  background-color: var(--stripe);
+  border-radius: var(--radius);
+}
+.sheet-identity { grid-template-columns: minmax(72px, 24%) 1fr; align-items: center; }
+.sheet-identity p { margin: .25rem 0; }
+.sheet-identity img, .sheet-result img, .wardrobe-pair img, .wardrobe-note {
+  display: block;
+  width: 100%;
+  object-fit: contain;
+  background: var(--control);
+  border-radius: var(--radius);
+}
+.sheet-identity img { height: 8rem; }
+.sheet-result img { max-height: 40vh; }
+.wardrobe-fields {
+  display: grid;
+  min-width: 0;
+  padding: 0;
+  margin: .8rem 0;
+  border: 0;
+  gap: .8rem;
+}
+.wardrobe-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: .55rem;
+}
+.wardrobe-pair label, .wardrobe-pair select { min-width: 0; max-width: 100%; }
+.wardrobe-pair img, .wardrobe-note { height: 7rem; }
+.wardrobe-note { display: grid; place-items: center; color: var(--muted); }
+.wardrobe-scope { display: flex; align-items: center; gap: .5rem; }
+.wardrobe-scope input[type=checkbox] { flex: 0 0 auto; width: auto; }
+.wardrobe-plans p { white-space: pre-wrap; overflow-wrap: anywhere; }

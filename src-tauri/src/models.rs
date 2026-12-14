@@ -1,0 +1,396 @@
+// Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
+
+use crate::{
+    commands::blocking,
+    desktop::{Desktop, hold_models},
+};
+use anyhow::{Context, Result, bail, ensure};
+use ingod_contracts::{ModelEntry, ModelInventory, ModelKind, ModelLicense, Settings, SoundModel};
+use std::{
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicBool, Ordering},
+};
+use tauri::{AppHandle, Emitter, State};
+
+/// Set by Stop: the download in progress ends at its next progress step.
+static STOP_DOWNLOAD: AtomicBool = AtomicBool::new(false);
+
+pub fn inventory(desktop: &Desktop, pending_root: Option<&str>) -> Result<ModelInventory> {
+    let mut settings = desktop.settings()?;
+    let models = ingod_tela::isolated_root(pending_root.unwrap_or(&settings.model_root))?;
+    // The chosen Models folder always gets the same kind folders.
+    crate::model_layout::ensure_layout(&models, settings.diffusion_elsewhere())?;
+    settings.model_root = models.to_string_lossy().into_owned();
+    let root = ingod_tela::isolated_root(&settings.model_dir(ModelKind::Diffusion).to_string_lossy())?;
+    let mut report = ingod_tela::inventory(&root, fs2::available_space(&root).ok())?;
+    report.root = settings.model_root.clone();
+    report.unsorted = crate::model_layout::unsorted(&models)?
+        .into_iter()
+        .map(|(name, kind)| format!("{name} → {}", kind.folder()))
+        .collect();
+    for pack in crate::speech::Pack::ALL {
+        let (folder, name, repo, license) = pack.info();
+        let state = crate::model_layout::status(&settings, pack.model());
+        let bytes = state.ready.then(|| pack.weights(std::path::Path::new(&state.path))).flatten();
+        report.log.push(format!(
+            "{folder}: {} · {:?} · {}",
+            state.path,
+            state.source,
+            if bytes.is_some() {
+                "พบไฟล์"
+            } else {
+                "ยังไม่ครบ"
+            }
+        ));
+        let id = if folder == "ASR" { "asr" } else { "tts" };
+        report.entries.push(ModelEntry {
+            folder: format!("extra:{id}"), file: state.path, name: name.into(),
+            group: if folder == "ASR" { "ASR · ถอดเสียง" } else { "TTS · สร้างและโคลนเสียง" }.into(),
+            bytes, expected_bytes: crate::install_extras::bytes(id),
+            source: Some(format!("https://huggingface.co/{repo}")),
+            detail: Some(if folder == "ASR" { "CPU INT8 · ไทยและหลายภาษา" } else { "CPU หรือ NVIDIA GPU · ไทยและหลายภาษา · Voice Master" }.into()),
+            license: ModelLicense {
+                name: license.into(),
+                usage: if license == "MIT" {
+                    "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคง copyright และคำอนุญาต MIT"
+                } else {
+                    "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ Apache-2.0; ข้อตกลงโมเดลห้ามแอบอ้าง สร้างข้อมูลบิดเบือน หรือฉ้อโกง"
+                }.into(),
+                url: Some(format!("https://huggingface.co/{repo}")),
+            },
+            manual_install: false, directory: true,
+            needed: true, consent: false, bundled: false,
+        });
+    }
+    drama_entries(&settings, &mut report);
+    other_entries(&settings, &mut report);
+    let stems = crate::model_layout::status(&settings, SoundModel::Stems);
+    report.log.push(format!("Audio: {} · {:?} · {}", stems.path, stems.source, if stems.ready { "พร้อม" } else { stems.problem.as_str() }));
+    let bundled = stems.ready && stems.source == ingod_contracts::ModelSource::Bundled;
+    report.entries.push(ModelEntry {
+        folder: "Audio".into(), file: stems.path, name: stems.name,
+        group: "Audio · แยกเสียงพูด เพลง SFX".into(),
+        bytes: stems.ready.then_some(149_188_142), expected_bytes: Some(149_188_142),
+        source: Some("https://github.com/kwatcharasupat/bandit-v2".into()),
+        detail: Some(if bundled {
+            "CPU · ONNX · มากับโปรแกรม ไม่ต้องดาวน์โหลด · Bandit v2: Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife (แปลงเป็น ONNX)".into()
+        } else {
+            "CPU · ONNX · มากับตัวติดตั้ง ถ้าไม่มีให้วางไฟล์ไว้ใน Models\\Audio แล้วสแกน · Bandit v2: Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife".into()
+        }),
+        license: ModelLicense {
+            name: "CC BY-SA 4.0 (weights) · Apache-2.0 (code)".into(),
+            usage: "ใช้เชิงพาณิชย์และแจกจ่ายได้เมื่อให้เครดิตผู้สร้าง และไฟล์โมเดล (รวมฉบับแปลง ONNX) แจกต่อภายใต้ CC BY-SA 4.0".into(),
+            url: Some("https://zenodo.org/records/12701995".into()),
+        },
+        manual_install: true, directory: false,
+        needed: true, consent: false, bundled,
+    });
+    Ok(report)
+}
+
+/// Drama-3 Thai, Built with Fish Audio: the person downloads it from its own page into
+/// Models\TTS\drama-3-thai (the app downloads and ships none of it).
+fn drama_entries(settings: &ingod_contracts::Settings, report: &mut ModelInventory) {
+    use crate::speech::drama;
+    let dir = drama::folder(settings);
+    let license = || ModelLicense {
+        name: "Fish Audio Community License v1.0 · Built with Fish Audio".into(),
+        usage: "เสียงของตัวเองหรือเสียงที่เจ้าของยินยอมเท่านั้น ห้ามแอบอ้างเป็นบุคคลจริง ห้ามสร้างข้อมูลบิดเบือนหรือฉ้อโกง; ใช้เชิงพาณิชย์ตามเงื่อนไขใบอนุญาต (กดยอมรับในตั้งค่าก่อนใช้)".into(),
+        url: Some(drama::LICENSE.into()),
+    };
+    // Any GPU is the default edition; Max is optional. Downloading is not accepting the terms:
+    // the person ticks those in Settings before Drama-3 speaks.
+    for (id, (edition, file, need), default) in
+        [("drama3-anygpu", drama::EDITIONS[3], true), ("drama3-max", drama::EDITIONS[0], false)]
+    {
+        let path = dir.join(file);
+        let bytes = std::fs::metadata(&path).ok().filter(|m| m.is_file()).map(|m| m.len());
+        report.log.push(format!("TTS: {} · {}", path.display(), if bytes.is_some() { "พบไฟล์" } else { "ยังไม่มี" }));
+        report.entries.push(ModelEntry {
+            folder: format!("extra:{id}"), file: path.to_string_lossy().into_owned(),
+            name: format!("Drama-3 Thai {edition} · Built with Fish Audio"),
+            group: "TTS · สร้างและโคลนเสียง".into(),
+            bytes, expected_bytes: crate::install_extras::bytes(id),
+            source: Some(drama::PAGE.into()),
+            detail: Some(format!(
+                "เสียงไทย{} · NVIDIA GPU {}+ GB · ใช้ได้หลังกดยอมรับเงื่อนไขในตั้งค่า",
+                if default { "ค่าเริ่มต้น" } else { " รุ่นใหญ่ (เลือกในตั้งค่า)" },
+                need / 1000
+            )),
+            license: license(),
+            manual_install: false, directory: false,
+            needed: default, consent: false, bundled: false,
+        });
+    }
+    let runtime = drama::runtime(settings);
+    // Remove takes the whole runtime folder, not only the server program in it.
+    let runtime_dir = runtime
+        .as_ref()
+        .and_then(|exe| exe.parent().filter(|parent| *parent != dir).map(Path::to_path_buf));
+    report.entries.push(ModelEntry {
+        folder: format!("TTS\\{}\\runtime", drama::FOLDER),
+        file: runtime_dir.clone().or_else(|| runtime.clone()).unwrap_or_else(|| dir.join("runtime").join(drama::SERVER)).to_string_lossy().into_owned(),
+        name: "Drama-3 Thai runtime (audio.cpp v4 Any GPU)".into(),
+        group: "TTS · สร้างและโคลนเสียง".into(),
+        // Installed = the server and the CUDA 12 runtime beside it (the zip alone cannot speak on GPU).
+        bytes: runtime
+            .as_ref()
+            .filter(|path| path.with_file_name("cudart64_12.dll").is_file())
+            .and_then(|path| std::fs::metadata(path).ok())
+            .map(|m| m.len()),
+        expected_bytes: crate::install_extras::bytes("drama3-runtime"),
+        source: Some(format!("{}/tree/main/runtime", drama::PAGE)),
+        detail: Some("audio.cpp v4 Any GPU · แอปแตกไฟล์ไว้ในโฟลเดอร์ runtime ให้ พร้อม CUDA 12 DLL ของ NVIDIA (cudart, cuBLAS, cuFFT) · ไม่ต้องติดตั้ง CUDA เอง".into()),
+        license: ModelLicense {
+            name: "Apache-2.0".into(),
+            usage: "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ Apache-2.0".into(),
+            url: Some(format!("{}/blob/main/LICENSE-AUDIOCPP-APACHE2", drama::PAGE)),
+        },
+        manual_install: false, directory: runtime_dir.is_some(),
+        needed: true, consent: false, bundled: false,
+    });
+}
+
+/// MoveNet (control maps, default) and the Qwen4 brain (optional: GODO needs it or a ChatGPT /
+/// Codex subscription).
+fn other_entries(settings: &ingod_contracts::Settings, report: &mut ModelInventory) {
+    let (file, present) = crate::control_maps::pose_status(settings);
+    report.entries.push(ModelEntry {
+        folder: "extra:movenet".into(), file, name: "MoveNet · จับท่าทาง".into(),
+        group: "Other · ตัวช่วย".into(),
+        bytes: present.then_some(ingod_media::MOVE_BYTES), expected_bytes: Some(ingod_media::MOVE_BYTES),
+        source: Some("https://huggingface.co/Xenova/movenet-singlepose-lightning".into()),
+        detail: Some("ทำ control map ท่าทางจากคลิป".into()),
+        license: ModelLicense {
+            name: "Apache-2.0".into(),
+            usage: "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ Apache-2.0".into(),
+            url: Some("https://huggingface.co/Xenova/movenet-singlepose-lightning".into()),
+        },
+        manual_install: false, directory: false,
+        needed: true, consent: false, bundled: false,
+    });
+    let brain = crate::basalt_install::default_model_path(&settings.model_dir(ModelKind::Llm));
+    let present = std::fs::metadata(&brain).is_ok_and(|m| m.len() == crate::basalt_install::MODEL_BYTES);
+    report.entries.push(ModelEntry {
+        folder: "extra:brain".into(), file: brain.to_string_lossy().into_owned(),
+        name: "Qwen4-35B-A3B Basalt · สมอง GODO ในเครื่อง".into(),
+        group: "LLM · สมอง AI".into(),
+        bytes: present.then_some(crate::basalt_install::MODEL_BYTES),
+        expected_bytes: Some(crate::basalt_install::MODEL_BYTES),
+        source: Some("https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt".into()),
+        detail: Some("ไม่บังคับ · ถ้าไม่ติดตั้ง LLM ในเครื่อง และไม่มีบัญชี ChatGPT / Codex จะใช้ GODO agent ไม่ได้".into()),
+        license: ModelLicense {
+            name: "ดูหน้าโมเดล".into(),
+            usage: "ตรวจเงื่อนไขของโมเดลต้นทางก่อนใช้เชิงพาณิชย์".into(),
+            url: Some("https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt".into()),
+        },
+        manual_install: false, directory: false,
+        needed: false, consent: false, bundled: false,
+    });
+}
+
+/// The Diffusion folder (Tela's model root) of the saved Models folder.
+fn selected_root(desktop: &Desktop, expected_root: Option<&str>) -> Result<PathBuf> {
+    let settings = desktop.settings()?;
+    let saved = ingod_tela::isolated_root(&settings.model_root)?;
+    if let Some(expected) = expected_root {
+        ensure!(
+            ingod_tela::isolated_root(expected)? == saved,
+            "บันทึกโฟลเดอร์ Models ก่อนจัดการไฟล์"
+        );
+    }
+    crate::model_layout::ensure_layout(&saved, settings.diffusion_elsewhere())?;
+    ingod_tela::isolated_root(&settings.model_dir(ModelKind::Diffusion).to_string_lossy())
+}
+
+pub fn download(
+    desktop: &Desktop,
+    expected_root: Option<&str>,
+    folder: &str,
+    file: &str,
+    mut progress: impl FnMut(u64, u64),
+) -> Result<()> {
+    if let Some(id) = folder.strip_prefix("extra:") {
+        let _task = desktop.task()?;
+        selected_root(desktop, expected_root)?;
+        STOP_DOWNLOAD.store(false, Ordering::SeqCst);
+        let _ = file;
+        return crate::install_extras::install(desktop, id, progress);
+    }
+    let _task = desktop.task()?;
+    let root = selected_root(desktop, expected_root)?;
+    let _models = hold_models(&root, false)?;
+    STOP_DOWNLOAD.store(false, Ordering::SeqCst);
+    ingod_tela::download_model(
+        &root,
+        folder,
+        file,
+        || Ok(fs2::available_space(&root)?),
+        |received, total| {
+            progress(received, total);
+            ensure!(!STOP_DOWNLOAD.load(Ordering::SeqCst), "หยุดดาวน์โหลดแล้ว");
+            Ok(())
+        },
+    )
+}
+
+/// What Remove may take away: a Tela file named by its group folder, or a model file or folder
+/// inside one of the kind folders. Never a kind folder itself, a folder that holds one, a Tela
+/// group folder or the Models lock file.
+pub(crate) fn removable(settings: &Settings, folder: &str, file: &str) -> Result<PathBuf> {
+    let tela = settings.model_dir(ModelKind::Diffusion);
+    if ingod_tela::MODEL_FOLDERS.contains(&folder) {
+        let root = ingod_tela::isolated_root(&tela.to_string_lossy())?;
+        return ingod_tela::regular_model(&root, folder, file);
+    }
+    let path = Path::new(file);
+    ensure!(path.is_absolute(), "เลือกไฟล์หรือโฟลเดอร์โมเดลในโฟลเดอร์ Models");
+    let (Some(parent), Some(name)) = (path.parent(), path.file_name()) else {
+        bail!("เลือกไฟล์หรือโฟลเดอร์โมเดลในโฟลเดอร์ Models");
+    };
+    std::fs::symlink_metadata(path).with_context(|| format!("ไม่พบ {file}"))?;
+    // The item itself is not resolved: a link goes to the Recycle Bin, never what it points to.
+    let parent = dunce::canonicalize(parent).with_context(|| format!("ไม่พบ {file}"))?;
+    let target = parent.join(name);
+    let kinds: Vec<PathBuf> = ModelKind::ALL
+        .into_iter()
+        .filter_map(|kind| dunce::canonicalize(settings.model_dir(kind)).ok())
+        .collect();
+    let tela = dunce::canonicalize(&tela).ok();
+    let lowered = name.to_string_lossy().to_ascii_lowercase();
+    ensure!(
+        !kinds.iter().any(|kind| kind.starts_with(&target)),
+        "นำโฟลเดอร์ประเภทโมเดลออกไม่ได้"
+    );
+    ensure!(
+        !(tela.as_deref() == Some(parent.as_path()) && ingod_tela::MODEL_FOLDERS.contains(&lowered.as_str())),
+        "นำโฟลเดอร์กลุ่มของ Tela ออกไม่ได้"
+    );
+    ensure!(!lowered.starts_with('.'), "ไฟล์นี้เป็นของแอป");
+    ensure!(
+        kinds.iter().any(|kind| parent.starts_with(kind)),
+        "นำออกได้เฉพาะโมเดลในโฟลเดอร์ Models"
+    );
+    Ok(target)
+}
+
+/// Move a model to the Windows Recycle Bin (never a permanent delete).
+pub fn remove(
+    desktop: &Desktop,
+    expected_root: Option<&str>,
+    folder: &str,
+    file: &str,
+) -> Result<()> {
+    let _task = desktop.idle()?;
+    let root = selected_root(desktop, expected_root)?;
+    let _models = hold_models(&root, true)?;
+    desktop.warm.free()?;
+    let path = removable(&desktop.settings()?, folder, file)?;
+    trash::delete(&path)
+        .with_context(|| format!("ย้ายไปถังรีไซเคิลไม่ได้: {}", path.display()))
+}
+
+#[tauri::command]
+pub async fn scan_model_library(
+    desktop: State<'_, Desktop>,
+    root: Option<String>,
+) -> Result<ModelInventory, String> {
+    let desktop = desktop.inner().clone();
+    blocking(move || inventory(&desktop, root.as_deref())).await
+}
+
+#[tauri::command]
+pub async fn download_model_file(
+    app: AppHandle,
+    desktop: State<'_, Desktop>,
+    root: String,
+    folder: String,
+    file: String,
+) -> Result<(), String> {
+    let desktop = desktop.inner().clone();
+    blocking(move || {
+        download(&desktop, Some(&root), &folder, &file, |received, total| {
+            let _ = app.emit(
+                "model-download",
+                serde_json::json!({
+                    "file": file, "received": received, "total": total
+                }),
+            );
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn remove_model_file(
+    desktop: State<'_, Desktop>,
+    root: String,
+    folder: String,
+    file: String,
+) -> Result<(), String> {
+    // Off the window thread, like the skill uninstall: the shell's Recycle Bin call can take a while.
+    let desktop = desktop.inner().clone();
+    blocking(move || remove(&desktop, Some(&root), &folder, &file)).await
+}
+
+/// Stop the model download in progress.
+#[tauri::command]
+pub fn stop_model_download() {
+    STOP_DOWNLOAD.store(true, Ordering::SeqCst);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    /// The Remove button sent the Drama-3 rows (folder `TTS\drama-3-thai`, an absolute file) and
+    /// would send speech packs to a Tela-only check, which refused them as an unknown group.
+    #[test]
+    fn remove_takes_tela_files_and_kind_folder_models_but_nothing_else() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let models = dunce::canonicalize(dir.path())?;
+        let settings = Settings {
+            model_root: models.to_string_lossy().into_owned(),
+            ..Settings::default()
+        };
+        let tela = models.join("Diffusion");
+        fs::create_dir_all(tela.join("diffusion_models"))?;
+        fs::write(tela.join("diffusion_models").join("own.safetensors"), [0u8; 16])?;
+        fs::write(tela.join(".ingodvdo-models.lock"), b"")?;
+        let drama = models.join("TTS").join("drama-3-thai");
+        fs::create_dir_all(drama.join("runtime"))?;
+        fs::write(drama.join("drama3-thai-max-12gb.gguf"), [0u8; 16])?;
+        let whisper = models.join("ASR").join("faster-whisper-large-v3");
+        fs::create_dir_all(&whisper)?;
+        let outside = tempfile::tempdir()?;
+        fs::write(outside.path().join("x.gguf"), b"x")?;
+        let text = |path: &Path| path.to_string_lossy().into_owned();
+
+        assert_eq!(
+            removable(&settings, "diffusion_models", "own.safetensors")?,
+            tela.join("diffusion_models").join("own.safetensors")
+        );
+        let gguf = drama.join("drama3-thai-max-12gb.gguf");
+        assert_eq!(removable(&settings, "TTS\\drama-3-thai", &text(&gguf))?, gguf);
+        assert_eq!(removable(&settings, "", &text(&drama.join("runtime")))?, drama.join("runtime"));
+        assert_eq!(removable(&settings, "ASR", &text(&whisper))?, whisper);
+
+        for refused in [
+            models.clone(),
+            models.join("ASR"),
+            tela.clone(),
+            tela.join("diffusion_models"),
+            tela.join(".ingodvdo-models.lock"),
+            outside.path().join("x.gguf"),
+            models.join("ASR").join("missing"),
+        ] {
+            assert!(removable(&settings, "", &text(&refused)).is_err(), "{}", refused.display());
+        }
+        assert!(removable(&settings, "", "ASR\\faster-whisper-large-v3").is_err());
+        assert!(removable(&settings, "diffusion_models", "..\\..\\ASR\\x.safetensors").is_err());
+        assert!(removable(&settings, "", &text(&whisper.join("..").join("..").join("ASR"))).is_err());
+
+        Ok(())
+    }
+}

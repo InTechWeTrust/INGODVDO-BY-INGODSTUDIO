@@ -1,0 +1,404 @@
+/* Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant. */
+
+.voice-file-list { display: grid; gap: 8px; padding: 0; list-style: none; }
+.voice-file-list li {
+  display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap;
+  padding: 8px 0; border-top: 1px solid var(--stroke);
+}
+.voice-file-list li>div { flex: 1 1 190px; min-width: 0; overflow-wrap: anywhere; }
+.voice-file-list small { display: block; color: var(--muted); }
+.voice-file-list audio { flex: 0 1 260px; max-width: 100%; }
+.speech-master-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.speech-master-preview audio { flex: 1 1 12rem; }
+.queue-workspace,
+.speech-workspace {
+  min-width: 0;
+  max-width: 1370px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.queue-page-head {
+  margin-bottom: 22px;
+}
+
+.queue-workspace {
+  container-type: inline-size;
+}
+
+.queue-page-head h2 {
+  margin: 0 0 5px;
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+}
+
+.queue-page-head > div {
+  min-width: 0;
+}
+
+.queue-metrics,
+.queue-report-grid,
+.speech-tools,
+.speech-results {
+  display: grid;
+  gap: 12px;
+}
+
+.queue-metrics {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+
+.queue-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+}
+
+.queue-metric strong {
+  font-size: clamp(1.35rem, 3.2vw, 2rem);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+}
+
+.queue-metric span {
+  font-size: .88rem;
+  color: var(--muted);
+}
+
+.queue-panel {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.queue-panel h3 {
+  margin: 0 0 9px;
+  font-size: 1.12rem;
+}
+
+.queue-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: min(100%, 410px);
+}
+
+.queue-filters label {
+  display: grid;
+  gap: 4px;
+  min-width: 122px;
+  flex: 1;
+  font-size: .84rem;
+  color: var(--muted);
+}
+
+.queue-filters select {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: var(--control);
+  text-overflow: ellipsis;
+}
+
+.queue-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--brand-soft, var(--stripe));
+}
+
+.queue-callout p,
+.speech-tool-title p,
+.queue-report p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.queue-status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 12px 10px;
+}
+
+.queue-status-filters button {
+  font-size: .88rem;
+}
+
+.queue-empty {
+  margin-block: 8px;
+  padding: 14px;
+  border: 1px dashed var(--stroke);
+  border-radius: 10px;
+  color: var(--muted);
+  background: var(--control);
+}
+
+.queue-job-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.queue-job {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(80px, auto);
+  align-items: start;
+  gap: 8px 12px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--stroke);
+}
+
+.queue-job-title,
+.queue-job-state {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.queue-job-actions {
+  justify-self: end;
+  min-width: 0;
+}
+
+.queue-job-detail {
+  grid-column: 1 / -1;
+}
+
+.queue-job-detail > pre {
+  max-height: 12rem;
+  overflow: auto;
+  margin: 6px 0 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--control);
+}
+
+.queue-badge {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: .82rem;
+  font-weight: 650;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.queue-neutral {
+  background: var(--control);
+  color: var(--muted);
+}
+
+.queue-success {
+  background: var(--brand-soft, var(--stripe));
+  color: var(--blue);
+}
+
+.queue-working {
+  background: var(--stripe);
+  color: var(--blue);
+}
+
+.queue-warning {
+  background: color-mix(in srgb, var(--error) 10%, var(--panel));
+  color: var(--error);
+}
+
+.queue-report-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+
+.queue-report {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: var(--control);
+}
+
+.queue-report-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 6px;
+  font-size: .86rem;
+  align-items: baseline;
+}
+
+.queue-report-progress progress {
+  grid-column: 1 / -1;
+}
+
+.queue-report-progress progress,
+.queue-report > progress {
+  height: 8px;
+}
+
+.queue-hardware > summary {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.queue-hardware[open] > summary {
+  margin-bottom: 10px;
+}
+
+.model-library h3,
+.update-panel h3 {
+  font-size: 1.12rem;
+}
+
+.model-library .model-group {
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+
+.model-item {
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) auto;
+  align-items: start;
+  padding-top: 10px;
+}
+
+.model-item > a {
+  overflow-wrap: anywhere;
+}
+
+.model-item .queue-badge {
+  max-width: min(100%, 184px);
+}
+
+.speech-tools {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  align-items: start;
+}
+
+.speech-results {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 325px), 1fr));
+  align-items: start;
+}
+
+.speech-tool {
+  align-content: start;
+  gap: 12px;
+  margin-top: 0;
+}
+
+.speech-tool-title h3 {
+  margin: 0 0 4px;
+  font-size: 1.12rem;
+}
+
+.speech-tool .field,
+.speech-result .field {
+  display: grid;
+  gap: 4px;
+}
+
+.speech-tool .field input,
+.speech-tool .field textarea,
+.speech-result .field textarea {
+  width: 100%;
+  min-width: 0;
+  background: var(--control);
+  color: var(--ink);
+}
+
+.speech-tool .primary {
+  width: 100%;
+}
+
+.speech-tool audio,
+.speech-result audio {
+  width: 100%;
+  min-width: 0;
+}
+
+.speech-result textarea {
+  min-height: 125px;
+}
+
+.speech-output {
+  display: grid;
+  gap: 3px;
+}
+
+.update-panel .update-available {
+  align-items: center;
+}
+
+@media (max-width: 960px) {
+  .model-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .model-item .model-label {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 680px) {
+  .queue-job {
+    grid-template-columns: minmax(0, 1fr) minmax(74px, auto);
+  }
+
+  .queue-job-title {
+    grid-column: 1 / -1;
+  }
+
+  .speech-tool .path-field > label {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 410px) {
+  .model-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .model-item > button {
+    justify-self: start;
+  }
+}
+
+@container (max-width: 805px) {
+  .queue-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 395px) {
+  .queue-metrics {
+    gap: 8px;
+  }
+
+  .queue-metric {
+    padding: 10px;
+  }
+}
+
+@container (max-width: 272px) {
+  .queue-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Smart Audit weights in Settings */
+.audit-weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px; margin: 8px 0 4px; }
+.audit-weights input { width: 100%; }

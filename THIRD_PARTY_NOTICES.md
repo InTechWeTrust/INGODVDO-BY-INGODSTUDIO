@@ -1,0 +1,80 @@
+# ส่วนประกอบภายนอก / Third-party notices
+
+INGODVDO's own code and artwork are under [LICENSE](LICENSE) (BSL 1.1 with INGODSTUDIO's Additional Use Grant).
+The components below belong to their authors and keep their own licenses. Credit and license for each one:
+
+## In the installer / อยู่ในตัวติดตั้ง
+
+| Component | Version | Author | License | Where |
+| --- | --- | --- | --- | --- |
+| [Anuphan](https://github.com/cadsondemak/Anuphan) (UI typeface, variable weight; Thai, Latin and Latin Extended subsets as woff2 from Fontsource 5.3.0) | 5.3.0 package | Copyright 2019 The Anuphan Project Authors | [SIL OFL 1.1](ui/fonts/OFL-Anuphan.txt) | `ui/fonts`, inside the app's web files |
+| [Mali](https://github.com/cadsondemak/Mali) (GODO's name, SemiBold; Thai and Latin subsets as woff2 from Fontsource 5.3.0) | 5.3.0 package | Copyright 2018 The Mali Project Authors | [SIL OFL 1.1](ui/fonts/OFL-Mali.txt) | `ui/fonts`, inside the app's web files |
+| [face_yolov8n](https://huggingface.co/Bingsu/adetailer) (FaceFix face detector), exported to ONNX by INGODSTUDIO, weights unchanged | `face_yolov8n.pt` SHA-256 `70b640f8…` | Bingsu | [Apache-2.0](resources/face/LICENSE-face_yolov8n.txt) | `resources/face/face_yolov8n.onnx`, run by ONNX Runtime on the CPU; license and change note in `resources/face/LICENSE-face_yolov8n.txt` |
+| Rust crates | per `Cargo.lock` | their authors | MIT / Apache-2.0 and others | owner, license and source of each in [`third-party/DEPENDENCIES.txt`](third-party/DEPENDENCIES.txt), installed with the app |
+
+## Downloaded by the installer from this project's release / ตัวติดตั้งดาวน์โหลดจาก Release ของโปรเจ้คนี้
+
+Release tag [`runtime-v1`](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/tag/runtime-v1). The installer runs
+`ingodvdo.exe --setup-runtime` after copying the program. Each file is pinned by size and SHA-256 in `src-tauri/src/runtime_setup.rs`;
+every Basalt file is checked again against `tools/basalt-runtime.sha256` before it runs.
+ตัวติดตั้งรัน `ingodvdo.exe --setup-runtime` หลังคัดลอกโปรแกรม แต่ละไฟล์ล็อกขนาดและ SHA-256 ไว้
+
+| Component | Version | Author | License | Where |
+| --- | --- | --- | --- | --- |
+| [Basalt](https://github.com/jesdga95/basalt/releases/tag/v0.7.3) (local LLM engine) | v0.7.3 (latest release, 11 Dec 2026) | Copyright (c) 2026 Jesús Gulfo | [MIT](https://github.com/jesdga95/basalt/blob/v0.7.3/LICENSE) | `runtime/basalt-v0.7.3` with its `LICENSE`, `THIRD_PARTY_LICENSES` and package notices |
+| [CPython embeddable package](https://www.python.org/downloads/release/python-3147/) (Basalt's private Python) | 3.14.7 | Python Software Foundation | [PSF License 2.0](https://docs.python.org/3/license.html) | `runtime/basalt-v0.7.3/python`, full text in `python/LICENSE.txt` |
+| `libffi-8.dll` (inside that Python, SHA-256 `eff52743…`, identical to python.org's file) | as shipped in CPython 3.14.7 | Copyright (c) 1996–2022 Anthony Green, Red Hat, Inc and others | [MIT-style libffi license](https://github.com/libffi/libffi/blob/master/LICENSE) | `runtime/basalt-v0.7.3/python/libffi-8.dll`; keep its permission notice and disclaimer in `python/LICENSE.txt` beside the DLL |
+| `libssl-3.dll`, `libcrypto-3.dll` (inside that Python) | OpenSSL 3 | The OpenSSL Project Authors | [Apache-2.0](https://www.openssl.org/source/license.html) | same folder, notice in `python/LICENSE.txt` |
+| [Bandit v2 multi](https://github.com/kwatcharasupat/bandit-v2) (split speech, music and SFX), converted to ONNX | `checkpoint-multi.ckpt`, [Zenodo 12701995](https://doi.org/10.5281/zenodo.12701995); ONNX SHA-256 `319b6293…` | Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife | weights [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode) (the ONNX file stays under CC BY-SA 4.0); code Apache-2.0 | `bundled/bandit-v2-multi.onnx` beside the app (also release `runtime-v1`), run on the CPU; credit and change note in `bundled/LICENSE-bandit-v2.txt` |
+
+## Downloaded by the installer from each publisher / ตัวติดตั้งดาวน์โหลดจากผู้เผยแพร่โดยตรง
+
+Not redistributed by INGODVDO: the installer fetches the official files, checks them and puts them beside the program.
+INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่านี้ ตัวติดตั้งโหลดจากต้นทางทางการแล้วตรวจก่อนวาง
+
+| Component | Version | Author | License | Where |
+| --- | --- | --- | --- | --- |
+| [Tela](https://github.com/sfumato-ai/tela/tree/v0.5.20) (video engine) | 0.5.20, official Windows ZIP (cu134 when the driver runs CUDA 13.4 or newer, else cu128), pinned SHA-256 | ScrapeGraphAI Inc. (d/b/a Sfumato AI) | [Business Source License 1.1](https://github.com/sfumato-ai/tela/blob/v0.5.20/LICENSE) with its own Additional Use Grant (USD 1M Total Finances threshold, hosting limits) | `runtime/Tela-0.5.20` with its `LICENSE` and `THIRD_PARTY_NOTICES.txt` |
+| [uv](https://github.com/astral-sh/uv/releases/tag/0.12.10) (Python installer) | 0.12.10, pinned SHA-256 | Astral Software Inc. | [MIT](https://github.com/astral-sh/uv/blob/main/LICENSE-MIT) or [Apache-2.0](https://github.com/astral-sh/uv/blob/main/LICENSE-APACHE) | `runtime/uv` |
+| CPython for speech ([python-build-standalone](https://github.com/astral-sh/python-build-standalone), installed by uv) | 3.12.14 | Python Software Foundation; build by Astral | [PSF License 2.0](https://docs.python.org/3/license.html) and the licenses of its bundled libraries | `runtime/python` of the workspace |
+| Speech Python packages from [PyPI](https://pypi.org) and [PyTorch](https://download.pytorch.org/whl/cpu), 155 packages, every file pinned by hash in `src-tauri/src/speech/requirements.txt` | as pinned | their authors | each its own; main ones: PyTorch and torchaudio (BSD-style), faster-whisper (MIT), CTranslate2 (MIT), VoxCPM (Apache-2.0), FunASR (MIT), ModelScope (Apache-2.0), Transformers (Apache-2.0), ONNX Runtime (MIT), NumPy, SciPy, soundfile and PyAV (BSD), librosa (ISC), Pillow (MIT-CMU) | `runtime/speech-python` of the workspace; each package's license is in its `*.dist-info` folder |
+
+## Downloaded by the app when chosen / แอปดาวน์โหลดเมื่อผู้ใช้เลือก
+
+- **Model weights** chosen in the installer (standard, none or all) or on the Models page: each under its publisher's license, shown
+  beside it on the Models page. Not in this repository or installer. โมเดลแต่ละตัวใช้ไลเซนส์ของผู้เผยแพร่ ดูได้ในหน้าโมเดล
+- **[Drama-3 Thai](https://huggingface.co/SanookAi/drama-3-thai)** (Built with Fish Audio): weights under the
+  [Fish Audio Community License v1.0](https://huggingface.co/SanookAi/drama-3-thai/blob/main/LICENSE) (own or consented voices only,
+  accepted in the app first); its audio.cpp runtime under Apache-2.0; NVIDIA's CUDA 12 runtime DLLs from NVIDIA's own packages
+  under NVIDIA's license, each pinned by SHA-256.
+
+## Other components / ส่วนประกอบอื่น
+
+- **[h3-prompt-writing skill](https://github.com/MiniMax-AI/MiniMax-H3/tree/main/skills/h3-prompt-writing)**: MiniMax (MiniMax-AI/MiniMax-H3).
+  Not included in INGODVDO. On first start the app downloads it from MiniMax's repository at commit `199b7d0`, checks each file's
+  SHA-256, and installs it into `data\skills` on the user's own PC, the same way as MiniMax's own install command
+  (`npx skills add https://github.com/MiniMax-AI/MiniMax-H3 --skill h3-prompt-writing`). The repository names no license for the
+  skill files, so INGODVDO does not redistribute them. Uninstall it in Settings → Skills.
+  สกิลนี้เป็นของ MiniMax แอปไม่แจกจ่ายไฟล์ แต่ดาวน์โหลดจากเรโปทางการตอนเปิดครั้งแรกและตรวจ SHA-256 ก่อนติดตั้ง
+- **[MiniMax H3](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) and [MiniMax-H3-Image](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE)** weights:
+  separate Community Licenses. They exclude the EU, UK, Republic of Korea and US, including use of outputs. Prior permission is
+  required for H3 video above USD 20M annual product/service revenue, and for H3 Image above USD 1M annualized revenue including
+  affiliates or for third-party hosting. Both have commercial UI attribution, acceptable use and redistribution terms.
+  Pika Flex and community merges: check each component's terms in addition to the MiniMax H3 license.
+- **[Qwen4-35B-A3B for Basalt](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt)** (GODO's default brain): downloaded on request under its publisher's license.
+- **PixelAI Labs H3 FaceFix** ([ComfyUI-H3-FaceFix-PixelAILabs](https://github.com/Pixelailabs/ComfyUI-H3-FaceFix-PixelAILabs), MIT,
+  Copyright (c) 2026 PixelAI Labs): INGODVDO's FaceFix follows the method of this free workflow (follow one face, redraw a zoomed
+  768 px square, paste it back through a soft mask, fade the fix out on faces of 110 to 180 px on a 1080-high frame). The code is
+  INGODVDO's own (`crates/media/src/faces/follow.py`); no file of the workflow is included. Thanks to PixelAI Labs for sharing it.
+  FaceFix ของ INGODVDO ทำตามวิธีของ PixelAI Labs (MIT) โค้ดเขียนเองทั้งหมด
+- **Speech weights** ([docs/VOICE.md](docs/VOICE.md)): Whisper large-v3 for faster-whisper (MIT) and VoxCPM2 (Apache-2.0).
+- **[Codex CLI](https://developers.openai.com/codex/noninteractive/)**: optional brain, installed separately. Model availability and quotas depend on the signed-in account.
+- **FFmpeg / FFprobe**: chosen by the user under the license of the build they install. Not bundled.
+- **WebView2 Runtime**: Microsoft's license. The installer uses the WebView2 already on Windows or Microsoft's installer.
+
+## ประกาศสำหรับไฟล์ INGODVDO ที่ใส่ความเห็นไม่ได้ / Files that cannot carry a header
+
+Copyright © 2026 INGODSTUDIO. This notice applies to INGODVDO configuration files and original artwork, including
+`src-tauri/tauri.conf.json`, `src-tauri/capabilities/desktop.json`, `crates/tela/src/model_sources.json`, `src-tauri/icons/`,
+`ui/brand-mark.png`, `ui/godo.png` and `docs/images/` (the GODO character and INGOD Studio artwork were made for INGODSTUDIO).
+See [LICENSE](LICENSE).

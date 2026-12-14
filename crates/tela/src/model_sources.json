@@ -1,0 +1,247 @@
+[
+  {
+    "repo": "Comfy-Org/MiniMax-H3",
+    "license": "h3",
+    "revision": "4b53a35191437de05370da548e59aeabe2a5a09a",
+    "files": [
+      {
+        "folder": "diffusion_models",
+        "path": "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "title": "MiniMax H3 FL2VA · INT8",
+        "bytes": 20970379616,
+        "sha256": "e889202c41dafb67b10d67b97f0d8541508036a6090af23425a5c2615d03c47a"
+      },
+      {
+        "folder": "diffusion_models",
+        "path": "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "title": "MiniMax H3 Ref2VA · INT8",
+        "bytes": 20970379616,
+        "sha256": "9255f52b6677845ad238f20dfaafa94727053694127ab7f255c048f0f9365779"
+      },
+      {
+        "folder": "text_encoders",
+        "path": "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+        "title": "Qwen3-VL 32B · INT8",
+        "bytes": 27141342152,
+        "sha256": "bc2ced0fbea64757fa9acddccfc0b3f4819d1dcf1da6c124d690d368be283923"
+      },
+      {
+        "folder": "text_encoders",
+        "path": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "title": "Qwen3-VL 32B · NVFP4 AWQ",
+        "bytes": 15687142551,
+        "sha256": "35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6",
+        "note": "RTX 50 / Blackwell"
+      },
+      {
+        "folder": "vae",
+        "path": "vae/minimax_h3_audio_vae_fp32.safetensors",
+        "title": "H3 Audio VAE",
+        "bytes": 605254808,
+        "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48"
+      },
+      {
+        "folder": "vae",
+        "path": "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+        "title": "H3 Video VAE · INT8",
+        "bytes": 2811065184,
+        "sha256": "52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e"
+      },
+      {
+        "folder": "loras",
+        "path": "loras/pika_h3_flex_fl2va_v1_bf16.safetensors",
+        "title": "Pika Flex · FL2VA",
+        "bytes": 1956172304,
+        "sha256": "cc5453aeecd6189468409003fe4cf1b57e52ff3a830a0a154b87decbe07358b7"
+      },
+      {
+        "folder": "loras",
+        "path": "loras/pika_h3_flex_ref2va_v1_bf16.safetensors",
+        "title": "Pika Flex · Ref2VA",
+        "bytes": 1956172304,
+        "sha256": "de3745ceb7d8d5c20898dd8fa3a05f1c0b00089ccd55297b2a8bab95c766b0e0"
+      }
+    ]
+  },
+  {
+    "repo": "Comfy-Org/MiniMax-H3-Image",
+    "license": "h3_image",
+    "revision": "bacff39403ac8e4a4cb6e34d5a130455b3da3bf2",
+    "files": [
+      {
+        "folder": "diffusion_models",
+        "path": "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "title": "MiniMax H3 Image · INT8",
+        "bytes": 20979314802,
+        "sha256": "83eb140f1ff95c068f8a6886e6d3f3d0d4ab2e07bb2fe6d2ef992a51146ee622"
+      },
+      {
+        "folder": "vae",
+        "path": "vae/minimax_h3_image_vae_fp16.safetensors",
+        "title": "H3 Image VAE · FP16",
+        "bytes": 1168505312,
+        "sha256": "d80e9c2e5cfc9844869961ff5a58c9a9e52182df6bfb30b26018dd7f348721af"
+      }
+    ]
+  },
+  {
+    "repo": "TenStrip/10Eros-Max",
+    "license": "merge",
+    "revision": "e2411fbe43e7a4629e271aba9aad68fe3a5c0137",
+    "files": [
+      {
+        "folder": "diffusion_models",
+        "path": "10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors",
+        "title": "10ErosMax 8-step Turbo v1.0 · INT8",
+        "bytes": 20197375632,
+        "sha256": "267331410282a5dab628632d62db1fbac4e96f4e3f8d488099cf33a58bb8e1d2",
+        "note": "Default video model · realistic drama · 8 steps"
+      }
+    ]
+  },
+  {
+    "repo": "Nebsh/Seedreamstyle-H3-6K",
+    "license": "h3_image",
+    "revision": "9d94f273067f0c8d277de8eee88ad2d7a35ba217",
+    "files": [
+      {
+        "folder": "loras",
+        "path": "Seedreamstyle_H3_Resume_6K.safetensors",
+        "title": "Seedream style · H3 Image LoRA",
+        "bytes": 149194304,
+        "sha256": "3e1d306c8a392d9cb53540c8f6b853042e008a1f604992a3800ecc99075e2fe8",
+        "note": "Realistic look on pictures"
+      }
+    ]
+  },
+  {
+    "repo": "sfumato-ai/MiniMax-H3-INT4",
+    "license": "h3",
+    "revision": "7b3aca37f1a8447cf60e64108a0e6ae12a5cec2b",
+    "files": [
+      {
+        "folder": "diffusion_models",
+        "path": "dit/minimax-h3-fl2va-int4.safetensors",
+        "title": "MiniMax H3 FL2VA · INT4",
+        "bytes": 11776375210,
+        "sha256": "2ac9f51e2aa70aa4e2808fd0c8d3f8d45965a5b5bf2e2242728fb0bccee47153"
+      },
+      {
+        "folder": "diffusion_models",
+        "path": "dit/minimax-h3-ref2va-int4.safetensors",
+        "title": "MiniMax H3 Ref2VA · INT4",
+        "bytes": 11773628456,
+        "sha256": "158ea7d687b3d91a71a99eb6ebbac342b11a651d8c34481331be88ecac69d7ea"
+      },
+      {
+        "folder": "diffusion_models",
+        "path": "dit/minimax-h3-image-int4.safetensors",
+        "title": "MiniMax H3 Image · INT4",
+        "bytes": 11785306586,
+        "sha256": "4dadf4aaef6200671e774066249eaa2faf06aa3184bef11f913f4230930ffa05"
+      },
+      {
+        "folder": "text_encoders",
+        "path": "text_encoders/qwen3vl_32b_minimax_h3_int4.safetensors",
+        "title": "Qwen3-VL 32B · INT4",
+        "bytes": 14725124160,
+        "sha256": "55aa13b2a012ca32f09f1c898e93f66344f3b897559068d11733dabff6ac0a6b"
+      }
+    ]
+  },
+  {
+    "repo": "sfumato-ai/MiniMax-H3-NVFP4",
+    "license": "h3",
+    "revision": "6af851af6324d21d9791bda0a7492effe707185e",
+    "files": [
+      {
+        "folder": "diffusion_models",
+        "path": "dit/minimax-h3-fl2va-nvfp4.safetensors",
+        "title": "MiniMax H3 FL2VA · NVFP4",
+        "bytes": 12830127120,
+        "sha256": "3128710e4f35bf059a66aa2ffa35c3c85054ded666a80ade8792f37d871b6f1a",
+        "note": "RTX 50 / Blackwell"
+      },
+      {
+        "folder": "diffusion_models",
+        "path": "dit/minimax-h3-ref2va-nvfp4.safetensors",
+        "title": "MiniMax H3 Ref2VA · NVFP4",
+        "bytes": 12827374648,
+        "sha256": "060c38e988c9796789fe6c1934bad439912112d2f3a33f520af7edc4bbda82ac",
+        "note": "RTX 50 / Blackwell"
+      },
+      {
+        "folder": "diffusion_models",
+        "path": "dit/minimax-h3-image-nvfp4.safetensors",
+        "title": "MiniMax H3 Image · NVFP4",
+        "bytes": 12839052920,
+        "sha256": "30a4154ec5f1ccf6ddff5f03f1e0d08b27c82425a2e05a08d090d544ffb615b8",
+        "note": "RTX 50 / Blackwell"
+      }
+    ]
+  },
+  {
+    "repo": "Comfy-Org/RelayVSR",
+    "license": "apache",
+    "revision": "202c35eb0a5bb64b7017d5a09ea9acea87b7a081",
+    "files": [
+      {
+        "folder": "diffusion_models",
+        "path": "diffusion_models/relayvsr_x2_lightx2v_int8_convrot.safetensors",
+        "title": "RelayVSR ×2 · INT8",
+        "bytes": 5163295248,
+        "sha256": "240e75e0c17cf2845d559b25254a230ff7458f81449d7a8c5e7e3fb8275c7b3c"
+      },
+      {
+        "folder": "vae",
+        "path": "vae/relayvsr_flash_vae_x2_fp32.safetensors",
+        "title": "RelayVSR ×2 VAE",
+        "bytes": 127759464,
+        "sha256": "b5bb0339acb5b52545911ea29a51b4c5b805776a779222b5a14591571f42e21c"
+      },
+      {
+        "folder": "diffusion_models",
+        "path": "diffusion_models/relayvsr_x4_int8_convrot.safetensors",
+        "title": "RelayVSR ×4 · INT8",
+        "bytes": 5164179952,
+        "sha256": "21303b3c5f9ab4e1fd3fe00df5dd2e0b343f0cf2e3d269e03a9872000a313a2e"
+      },
+      {
+        "folder": "vae",
+        "path": "vae/relayvsr_flash_vae_x4_fp32.safetensors",
+        "title": "RelayVSR ×4 VAE",
+        "bytes": 127759784,
+        "sha256": "7b8b8c99275fd5c4501b0589cc7b4c4506456a5df83160ef4e207e147b30f714"
+      }
+    ]
+  },
+  {
+    "repo": "Viggle/Viggle-Remake",
+    "license": "h3",
+    "manual_install": true,
+    "revision": "7e5be143702dd53b9154482de673b8519ed2d4d6",
+    "files": [
+      {
+        "folder": "diffusion_models",
+        "path": "int8/viggle_remake_swap_pruned_int8_convrot.safetensors",
+        "title": "Viggle Remake Swap · INT8",
+        "bytes": 20970379616,
+        "sha256": "7ba8cf79f8f09944f743f99b69d85300a70a4bc9493156cb1fff3a68a9716a47"
+      }
+    ]
+  },
+  {
+    "repo": "Lakonik/pi-H3",
+    "license": "h3",
+    "revision": "dc5e89e06d898f014f705e6b1108fa5b25f3b396",
+    "files": [
+      {
+        "folder": "adapters",
+        "path": "pi_h3_1_5_4step_dwd_adapter_int8_convrot.safetensors",
+        "title": "pi-H3 DWD · 4 steps",
+        "bytes": 2192176240,
+        "sha256": "107f17aa1b6e4e228f0fdfd7620090546c6b23fdc6a90d515a33dcfff7b7f3a6"
+      }
+    ]
+  }
+]

@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/contracts",
+    "crates/project",
+    "crates/process",
+    "crates/tela",
+    "crates/director",
+    "crates/media",
+    "crates/godo",
+    "src-tauri",
+    "ui",
+]
+default-members = ["crates/contracts", "crates/project", "crates/process", "crates/tela", "crates/director", "crates/media", "crates/godo"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "BUSL-1.1"
+authors = ["INGODSTUDIO"]
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ingod-contracts = { path = "crates/contracts" }
+ingod-project = { path = "crates/project" }
+ingod-process = { path = "crates/process" }
+ingod-tela = { path = "crates/tela" }
+ingod-director = { path = "crates/director" }
+ingod-media = { path = "crates/media" }
+ingod-godo = { path = "crates/godo" }

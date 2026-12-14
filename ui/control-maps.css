@@ -1,0 +1,13 @@
+/* Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant. */
+.control-builder {
+  display: grid;
+  gap: .55rem;
+  padding: .8rem 0;
+  min-width: 0;
+  border-block: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.control-builder fieldset { display: grid; gap: .45rem; min-width: 0; border: 0; padding: 0; margin: 0; }
+.control-builder fieldset .join-fields { flex-wrap: wrap; }
+.control-builder :is(video, img) { width: 100%; object-fit: contain; max-height: 12rem; background: #080909; border-radius: .45rem; }
+.control-builder label { display: grid; grid-template-columns: 1fr minmax(6rem, 40%); align-items: center; }
+.control-builder small { overflow-wrap: anywhere; }

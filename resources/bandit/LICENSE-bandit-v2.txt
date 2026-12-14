@@ -1,0 +1,18 @@
+bandit-v2-multi.onnx
+====================
+
+Bandit v2 multi (cinematic audio source separation: speech, music, effects)
+Authors: Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife
+Source:  "Model Weights for 'Remastering Divide and Remaster'", Zenodo record 12701995
+         https://doi.org/10.5281/zenodo.12701995  (checkpoint-multi.ckpt)
+Code:    https://github.com/kwatcharasupat/bandit-v2 (Apache-2.0)
+
+License of this file: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+         https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Changes: the checkpoint was converted to ONNX for CPU inference. This ONNX file is
+distributed under the same CC BY-SA 4.0 license. It is a separate file that INGODVDO
+loads at run time; INGODVDO's own code stays under its own LICENSE.
+
+ไฟล์นี้คือโมเดล Bandit v2 multi (ผู้สร้าง Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife)
+แปลงเป็น ONNX และแจกจ่ายภายใต้ CC BY-SA 4.0 เหมือนต้นฉบับ

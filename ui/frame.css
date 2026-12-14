@@ -1,0 +1,460 @@
+/* Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant. */
+/* Loaded last: the app frame for a 16:9 window (wins over look.css). Compact controls, the machine's
+   state in one slim row on top, notices that float instead of pushing the page, and the Timeline
+   Editor: details | picture | take actions, with the timeline across the bottom. */
+
+/* ---- Compact controls everywhere: 32 px high instead of 38-48, so pages fit without scrolling. */
+:root:lang(th) .app { font-size: 14px; }
+:where(.app) button, :where(.app) select, :where(.app) input { min-height: 32px; }
+:where(.app) button { padding: 5px 12px; }
+:where(.app) select, :where(.app) input { padding: 5px 9px; }
+.app button.small { min-height: 28px; padding: 3px 10px; font-size: 12.5px; }
+
+/* ---- Side menu. */
+.app .sidebar { gap: 10px; padding-block: 12px 8px; }
+.app .sidebar nav { gap: 6px; }
+.app .sidebar nav button { min-height: 36px; padding-block: 3px; }
+.app .sidebar .nav-label { margin-block: 4px 2px; }
+.app .sidebar-header { gap: 10px; }
+
+/* ---- The machine's state: one slim row pinned to the top of every page. */
+.app main#main-panel { padding: 0 26px 30px; }
+.app main#main-panel > .system-status {
+  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: nowrap; align-items: center; gap: 18px;
+  margin: 0 -26px 12px; padding: 5px 26px; min-height: 40px; font-size: 12px;
+  background: color-mix(in srgb, var(--bg, #f5f7fb) 92%, transparent); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--stroke);
+}
+.app main#main-panel > .system-status .system-engine { flex: none; gap: 6px; }
+.app main#main-panel > .system-status .standby-strip { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; gap: 8px; overflow: hidden; }
+.app main#main-panel > .system-status .standby-quick { flex-wrap: nowrap; gap: 6px; }
+.app main#main-panel > .system-status .standby-quick .segments button { min-height: 26px; padding: 2px 9px; }
+.app main#main-panel > .system-status .system-resources { flex: none; flex-wrap: nowrap; gap: 14px; margin-left: auto; }
+.app main#main-panel > .system-status .memory-readout dt small { display: none; }
+.app main#main-panel:has(.tl-editor) { padding-bottom: 12px; }
+
+/* ---- Notices float in the corner and never move the page under them. */
+.app .task-notice {
+  position: fixed; right: 18px; bottom: 18px; z-index: 90; margin: 0; max-width: min(440px, 70vw);
+  padding: 8px 10px 8px 14px; background: var(--panel); box-shadow: 0 10px 30px rgba(10, 18, 36, .22);
+}
+
+/* ---- Delete ×: a small dark chip in the picture's corner, shown when the card is pointed at. */
+.app .asset-card-visual > .remove-icon, .app .film-tiles > li > .remove-icon {
+  top: 6px; right: 6px; width: 24px; height: 24px; min-height: 24px; padding: 0; border: 0; border-radius: 6px;
+  background: rgba(12, 18, 30, .62); color: #fff; font-size: 15px; font-weight: 500; line-height: 1;
+  box-shadow: none; opacity: 0; transform: none; transition: opacity .12s, background .12s;
+}
+.app :is(.asset-card, .asset-card-visual, .film-tiles > li):hover > .remove-icon,
+.app :is(.asset-card, .asset-card-visual):hover .asset-card-visual > .remove-icon,
+.app :is(.asset-card-visual, .film-tiles > li) > .remove-icon:focus-visible { opacity: 1; }
+.app :is(.asset-card-visual, .film-tiles > li) > .remove-icon:not(:disabled):hover { background: var(--error); transform: none; }
+.app .remove-icon { min-height: 28px; width: 28px; padding: 0; }
+
+/* ---- Timeline Editor. Height comes from timeline::fit (the window less the heading). */
+.episode-desk-layout.tl-editor {
+  display: grid; gap: 8px; min-height: 380px; align-items: stretch;
+  grid-template-columns: minmax(230px, 1fr) minmax(0, 1.75fr) minmax(230px, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "left center right" "track track track";
+}
+.tl-editor[data-aspect=portrait] { grid-template-columns: minmax(250px, 1fr) minmax(0, 1.25fr) minmax(250px, 1fr); }
+.tl-editor > .tl-track, .tl-editor > .clip-index-empty { grid-area: track; }
+.tl-editor > .clip-index-empty { grid-area: auto; grid-column: 1 / -1; }
+/* Scene details and the add forms take the whole top. */
+.tl-editor > .tl-stage { grid-column: 1 / -1; grid-row: 1; position: relative; min-height: 0; overflow: auto; padding: 10px 14px; }
+/* A clip: the stage's boxes step aside so its three parts sit on the grid. */
+.tl-editor > .tl-stage:has(> .tl-clip), .tl-editor > .tl-stage > .tl-clip { display: contents; }
+.tl-editor > .tl-stage:has(> .tl-clip) > .clip-return-bar { display: none; }
+.tl-left, .tl-right {
+  min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 12px; border: 1px solid var(--stroke); border-radius: var(--radius); background: var(--panel);
+}
+.tl-left { grid-area: left; }
+.tl-right { grid-area: right; }
+.tl-center { grid-area: center; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.tl-editor:has(.tl-batch) .tl-left { display: none; }
+.tl-editor .tl-batch { grid-area: left; overflow: auto; }
+
+/* Left: heading, notes and the clip's settings with its prompt; Save stays in reach at the bottom. */
+.tl-left .clip-detail-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin: 0; }
+.tl-left .clip-detail-heading > div:first-child { min-width: 0; }
+.tl-left .clip-detail-heading p { margin: 0; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-left .clip-detail-heading h3 { margin: 0; font-size: 14px; color: var(--ink); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-left .clip-heading-actions { flex: none; flex-wrap: nowrap; gap: 4px; }
+.tl-left .clip-hint { margin: 0; font-size: 12px; }
+.clip-settings { display: grid; gap: 8px; }
+.clip-settings .fields { gap: 8px; font-size: 12.5px; }
+.clip-rename { display: flex; gap: 6px; }
+.clip-rename input { flex: 1; min-width: 0; }
+.clip-settings textarea { min-height: 96px; }
+.clip-save-bar { position: sticky; bottom: -10px; z-index: 1; padding: 6px 0 8px; background: var(--panel); }
+
+/* Middle: the picture on black, letterboxed (a 9:16 clip gets black at the sides); ⤢ or a double
+   click shows it over the whole window. */
+.tl-center .clip-preview-media {
+  position: relative; flex: 1 1 0; min-height: 0; display: grid; place-items: center; overflow: hidden;
+  background: #000; border-radius: 10px;
+}
+.tl-center .clip-preview-media :is(video, img) { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.app .tl-expand {
+  position: absolute; top: 8px; right: 8px; z-index: 2; min-height: 28px; padding: 2px 10px; border: 0; border-radius: 7px;
+  background: rgba(255, 255, 255, .16); color: #fff; font-size: 14px; opacity: .75;
+}
+.app .tl-expand:hover { opacity: 1; background: rgba(255, 255, 255, .28); color: #fff; }
+.tl-center.big .clip-preview-media { position: fixed; inset: 0; z-index: 85; border-radius: 0; }
+.tl-center .clip-detail-toolbar { flex: none; display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; }
+.tl-center .take-chips { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; }
+.app .tl-center .take-chip { flex: none; padding: 2px 8px; min-height: 28px; font-size: 12px; }
+.take-used { margin-left: 3px; color: var(--brand); font-weight: 700; }
+.tl-center .clip-preview-empty { flex: 1; min-height: 0; display: grid; place-content: center; gap: 10px; text-align: center; background: #0b0f17; color: #cbd3e1; border-radius: 10px; }
+.tl-center .clip-preview-empty h4 { margin: 0; }
+.tl-editor > .tl-stage:has(> .tl-clip) > .tl-player { grid-area: center; position: relative; inset: auto; width: auto; z-index: 5; }
+
+/* Right: use / approve / delete the take, then tools folded away. */
+.tl-right .clip-take-actions { display: grid; gap: 6px; }
+.tl-right .clip-take-actions > .toolbar { flex-wrap: wrap; gap: 6px; }
+.tl-right .clip-secondary { margin: 0; padding: 0; border: 0; font-size: 12.5px; }
+.tl-right .clip-secondary > summary { padding: 6px 0; font-size: 12.5px; }
+.tl-right .clip-secondary small { font-size: 11.5px; }
+.tl-right .tl-more > :not(summary) { margin-top: 6px; }
+.tl-right .toolbar { gap: 6px; }
+
+/* Timeline: tiles move with the mouse; the gap where a dragged tile would land is marked. */
+.tl-scroll.dragging, .tl-scroll.dragging * { cursor: grabbing !important; user-select: none; }
+.app .tl-tile.lifted { opacity: .4; }
+.app .tl-tile.drop-before { box-shadow: -5px 0 0 0 var(--brand); }
+.tl-row.drop-end > .tl-add { border-color: var(--brand); border-style: solid; background: color-mix(in srgb, var(--brand) 12%, transparent); }
+.tl-tile { touch-action: none; }
+
+/* The menu of the three joins, above the mark that was clicked. */
+.tl-join-backdrop { position: fixed; inset: 0; z-index: 70; }
+.tl-join-menu {
+  position: fixed; z-index: 71; transform: translate(-50%, calc(-100% - 8px)); width: 290px;
+  display: grid; gap: 2px; padding: 6px; border: 1px solid var(--stroke); border-radius: 10px;
+  background: var(--panel); box-shadow: 0 12px 32px rgba(10, 18, 36, .25);
+}
+.app .tl-join-menu button { display: grid; gap: 1px; justify-items: start; text-align: left; padding: 6px 10px; border: 0; border-radius: 7px; background: none; }
+.app .tl-join-menu button:hover { background: var(--control); }
+.app .tl-join-menu button.on { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); }
+.tl-join-menu small { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+
+@media (max-width: 900px) {
+  .episode-desk-layout.tl-editor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(260px, 1fr) auto auto;
+    grid-template-areas: "center center" "left right" "track track"; height: auto !important; }
+}
+/* Outside links (licenses, model pages) get a taller hit area than their text. */
+.app main a[target=_blank] { display: inline-block; padding-block: 5px; }
+.app main#main-panel > .system-status .standby-quick { flex: none; }
+.app main#main-panel > .system-status .standby-quick strong { white-space: nowrap; font-size: 12px; }
+.app main#main-panel > .system-status .model-ticker { flex: 1 1 auto; min-width: 0; max-width: 340px; overflow: hidden; }
+.app main#main-panel > .system-status .system-engine small { white-space: nowrap; }
+.app main#main-panel > .system-status .memory-readout { white-space: nowrap; }
+.tl-right .qc-notes { max-height: 220px; overflow: auto; font-size: 11.5px; white-space: pre-wrap; }
+/* The 9:16 or 16:9 picture is pinned to its black box, so it is letterboxed, never cropped. */
+.tl-center .clip-preview-media { display: block; }
+.tl-center .clip-preview-media > :is(video, img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+/* Page titles a size down: more of each page fits without scrolling. */
+:where(.app) h1 { font-size: 26px; }
+:where(.app) .page-heading { margin-bottom: 10px; }
+/* Memory budget: one small line with a thin bar. */
+.app .cost-meter { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; font-size: 12px; }
+.app .cost-meter .cost-head { flex: none; display: inline; margin: 0; color: var(--muted); }
+.app .cost-meter .cost-bar { flex: 1; min-width: 40px; height: 4px; margin: 0; }
+.app .cost-meter .cost-warning { flex-basis: 100%; margin: 0; font-size: 12px; }
+.app .cost-meter { flex-wrap: wrap; }
+.audit-score { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 650; background: var(--control); }
+/* ---- Draft an episode: one box. */
+.draft-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.draft-heading h1 { margin: 0; }
+.draft-desk { display: grid; gap: 10px; padding: 14px 16px; }
+.draft-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.draft-row .draft-title { flex: 1 1 240px; min-width: 0; }
+.draft-row select { flex: 0 1 auto; width: auto; max-width: 260px; }
+.draft-text { width: 100%; min-height: 200px; resize: vertical; }
+.draft-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.app .draft-attach { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--panel); cursor: pointer; font-size: 13px; font-weight: 500; }
+.app .draft-attach:hover { border-color: var(--brand); }
+.app .draft-attach:focus-within { box-shadow: 0 0 0 3px var(--ring); }
+.draft-file { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border-radius: 999px; background: var(--control); font-size: 12.5px; }
+.draft-file .icon-button { min-height: 22px; width: 22px; min-width: 22px; border: 0; background: none; }
+.draft-desk .film-plan-error { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ---- Timeline, left: the prompt large on top (it can be dragged taller), small choices under it. */
+.clip-settings > form.fields { display: grid; gap: 8px; }
+.clip-prompt textarea { min-height: 150px; resize: vertical; font-size: 13px; line-height: 1.5; }
+.clip-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+.clip-controls .clip-fields { display: contents; }
+.clip-controls .field { font-size: 12px; gap: 2px; margin: 0; }
+.clip-controls select, .clip-controls input { min-height: 30px; padding: 3px 8px; font-size: 12.5px; }
+.clip-settings details > summary { font-size: 12.5px; padding: 4px 0; }
+.clip-rename { margin-top: 4px; }
+.clip-rename input { min-height: 30px; font-size: 12.5px; }
+
+/* ---- Timeline, right: one row to use / approve / delete, then a 2-column tool grid, then the fix box. */
+.tl-take-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tl-tool-grid { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 6px; align-items: center; }
+.tl-tool-grid button { justify-content: flex-start; text-align: left; }
+.tl-tool-grid select { min-height: 28px; padding: 2px 6px; font-size: 12px; }
+.tl-fix { display: grid; gap: 6px; }
+.tl-fix textarea { min-height: 56px; font-size: 12.5px; resize: vertical; }
+.tl-fix button { justify-self: end; }
+.tl-right .audit-score { justify-self: start; }
+
+/* ---- Timeline, middle: A/B side by side, watch only. */
+.tl-versus { display: flex !important; flex-direction: column; gap: 6px; padding: 6px; }
+.tl-versus-bar { display: flex; align-items: center; gap: 6px; color: #e6e9ef; }
+.tl-versus-bar select { min-height: 28px; width: auto; padding: 2px 8px; font-size: 12px; }
+.tl-versus-bar .tl-sound { min-width: 32px; padding: 2px 6px; }
+.tl-versus-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tl-versus-pick select { min-height: 26px; padding: 1px 6px; font-size: 12px; width: 100%; }
+.tl-versus-pair { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tl-versus-pair figure { position: relative; margin: 0; min-height: 0; display: flex; flex-direction: column; }
+.tl-versus-pair figcaption { flex: none; font-size: 11.5px; color: #cbd3e1; padding: 0 2px 3px; }
+.tl-versus-pair :is(video, img) { position: static !important; flex: 1; min-height: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+
+/* ---- Studio / Fine-tune: prompt | preview | create and settings, each column scrolls on its own;
+   the height comes from fill.rs. */
+.studio .studio-grid {
+  grid-template-areas: "inputs result side";
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.5fr) minmax(250px, 0.95fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 10px;
+}
+.studio .studio-column { min-height: 0; overflow: auto; align-content: start; gap: 10px; padding-right: 2px; }
+.studio .studio-side { grid-area: side; display: grid; }
+.studio .studio-panel { padding: 12px 14px; gap: 8px; }
+.studio .studio-panel h3 { font-size: 13px; margin: 0; }
+.studio .studio-submit { position: sticky; top: 0; z-index: 2; }
+.studio .studio-submit .render-button { min-height: 38px; }
+.studio .stage { max-height: none; }
+.studio .studio-main .result-panel { min-height: 0; }
+.studio .studio-heading { margin-bottom: 8px; }
+.studio-size-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.studio-size-row .field { font-size: 12px; gap: 2px; margin: 0; }
+.studio-size-row select { min-height: 30px; padding: 3px 6px; font-size: 12.5px; }
+.studio .segments button { padding: 5px 6px; }
+@media (max-width: 960px) {
+  .studio .studio-grid { grid-template-areas: "inputs" "side" "result"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto !important; }
+  .studio .studio-column { overflow: visible; }
+}
+.studio .studio-side { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; }
+.studio .studio-side > * { grid-area: auto; }
+.studio .studio-submit { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; align-items: center; }
+.studio .studio-submit > :not(button) { grid-column: 1 / -1; }
+.studio .studio-grid { align-items: stretch; }
+.studio .studio-grid > .studio-column { align-self: stretch; height: auto; max-height: 100%; }
+.studio .studio-column > * { margin: 0 !important; }
+.studio .studio-submit { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.studio .studio-submit .render-button { order: -1; width: 100%; white-space: nowrap; }
+.studio .studio-submit > button:not(.render-button) { align-self: flex-start; min-height: 28px; padding: 3px 10px; font-size: 12.5px; }
+.studio .studio-submit .studio-mode-guide { font-size: 12px; }
+.studio .studio-grid { margin-bottom: 0; }
+.app .tl-tile.drop-after { box-shadow: 5px 0 0 0 var(--brand); }
+.app .tl-tile.drop-before, .app .tl-tile.drop-after { outline: 2px solid var(--brand); outline-offset: 2px; }
+.app .tl-tile { user-select: none; -webkit-user-drag: none; touch-action: none; }
+.app .tl-tile img { -webkit-user-drag: none; pointer-events: none; }
+
+/* ---- Left panel: frames / refs / advanced as three small buttons; one part opens under them. */
+.clip-parts { display: flex; flex-wrap: wrap; gap: 4px; }
+.app .clip-parts button { min-height: 26px; padding: 2px 8px; font-size: 12px; }
+.app .clip-parts button[aria-pressed=true] { background: var(--brand-soft, var(--stripe)); color: var(--blue); border-color: var(--blue); }
+.clip-part { border: 1px solid var(--stroke); border-radius: 8px; padding: 8px; }
+.clip-part .field, .clip-part label { font-size: 12px; }
+.clip-advanced { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.clip-advanced label:first-child { grid-column: 1 / -1; }
+.clip-advanced input { min-height: 28px; padding: 2px 6px; font-size: 12px; }
+.tl-left .clip-save-bar { position: sticky; bottom: -12px; padding: 6px 0; margin-top: 2px; }
+.tl-left .clip-prompt textarea { min-height: 120px; }
+
+/* ---- Right panel: clip check and FaceFix share the tool grid; their findings open under it. */
+.tl-tool-grid .clip-check { display: contents; }
+.tl-tool-grid .clip-check .face-check { display: contents; }
+.tl-tool-grid .clip-check > button, .tl-tool-grid .face-check > button { justify-content: flex-start; }
+.tl-tool-grid .clip-check-result, .tl-tool-grid .face-check > :not(button) { grid-column: 1 / -1; font-size: 12px; }
+.tl-tool-grid .clip-check-result:empty { display: none; }
+.tl-tool-grid .clip-check-result p { margin: 0; }
+.tl-tool-grid .clip-check-result .toolbar button, .tl-tool-grid .face-check-list button { min-height: 26px; font-size: 11.5px; padding: 2px 6px; }
+.tl-right { position: relative; }
+.tl-confirm { position: absolute; left: 8px; right: 8px; top: 40px; z-index: 6; display: grid; gap: 6px; padding: 12px; border: 1px solid var(--blue); border-radius: 10px; background: var(--panel); box-shadow: 0 10px 28px rgba(0,0,0,.22); }
+.tl-confirm small { color: var(--muted, #6b7280); font-size: 12px; }
+.tl-confirm-buttons { display: flex; justify-content: flex-end; gap: 6px; }
+
+/* ---- Timeline toolbar: small episode buttons; the hunt panel opens above, inside the window. */
+.app .tl-toolbar > button.small, .app .tl-tools > button.small { min-height: 28px; padding: 3px 9px; font-size: 12.5px; white-space: nowrap; }
+.tl-tools .episode-options-body { width: 340px; max-width: calc(100vw - 40px); right: 0; left: auto; padding: 12px; }
+.hunt-options { display: grid; gap: 8px; }
+.hunt-options .toolbar { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.hunt-options .toolbar button { min-height: 30px; font-size: 12.5px; }
+.hunt-limits { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; align-items: end; }
+.hunt-limits .field { font-size: 12px; margin: 0; }
+.hunt-limits input { min-height: 30px; padding: 3px 8px; }
+.hunt-options small { font-size: 11.5px; }
+.app button.danger { background: var(--error, #d14343); border-color: var(--error, #d14343); color: #fff; }
+
+/* ---- Add a clip: the same three columns as a clip. */
+.clip-new-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.clip-new-head :is(select, input) { min-height: 30px; padding: 3px 8px; font-size: 12.5px; }
+form.tl-clip .tl-right { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+form.tl-clip .tl-right .toggle-row { font-size: 12.5px; }
+form.tl-clip .tl-right > button.small { align-self: flex-start; }
+
+.clip-rename { margin: 0; }
+.clip-rename input { min-height: 26px; width: 100%; padding: 1px 4px; border: 1px solid transparent; background: transparent; font-size: 14px; font-weight: 700; color: var(--ink); }
+.clip-rename input:hover, .clip-rename input:focus { border-color: var(--stroke); background: var(--control); }
+/* ---- Right panel: tighter rows. */
+.tl-right { gap: 6px; }
+.tl-right .clip-take-actions { display: grid; gap: 6px; }
+.tl-tool-grid { grid-template-columns: minmax(0, 1fr) 92px; gap: 5px; }
+.app .tl-tool-grid button { min-height: 28px; padding: 2px 8px; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-fix { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 5px; }
+.tl-fix textarea { min-height: 44px; }
+/* ---- Timeline toolbar on one line. */
+.tl-toolbar { flex-wrap: nowrap !important; gap: 6px; }
+.tl-tools { flex: none; }
+.tl-tools .clip-search input { width: 90px; }
+.tl-tools .clip-search select { max-width: 104px; }
+.tl-left .clip-detail-heading { flex-wrap: nowrap; }
+.tl-left .clip-detail-heading > div:first-child { flex: 1; }
+.tl-toolbar > small, .tl-toolbar .tl-pass { flex: none; white-space: nowrap; }
+.app .tl-tools .episode-options summary { padding: 4px 10px; font-size: 12.5px; }
+.tl-tools .clip-search input { width: 80px; }
+.tl-tools .clip-search select { max-width: 96px; }
+.tl-zoom button { min-width: 26px; padding: 0 6px; }
+
+/* ---- Left panel, one plain stack: name, prompt (drag its corner to make it taller),
+   four small choices in a 2×2 grid, the three part buttons, then Save with the memory line. */
+.tl-left { display: block; }
+.tl-left .clip-detail-heading { flex-wrap: nowrap; align-items: center; }
+.tl-left .clip-detail-heading > div:first-child { flex: 1; min-width: 0; }
+.tl-left > .clip-settings > form.fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 4px; }
+.tl-left .clip-prompt { display: block; margin: 0; }
+.tl-left .clip-prompt textarea { display: block; width: 100%; height: 112px; min-height: 60px; resize: vertical; font-size: 12.5px; line-height: 1.45; padding: 6px 8px; }
+.tl-left .clip-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px; }
+.tl-left .clip-controls .field { font-size: 0; gap: 0; margin: 0; }
+.tl-left .clip-controls :is(select, input) { width: 100%; min-height: 28px; padding: 2px 6px; font-size: 12.5px; }
+.tl-left .clip-save-bar { position: static; display: flex; align-items: center; gap: 8px; padding: 0; background: none; }
+.tl-left .clip-save-bar .cost-meter { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+.tl-left .clip-hint { font-size: 11.5px; }
+
+/* ---- Dragging a clip (CapCut-like): the clip lifts and follows the pointer, its place closes,
+   and the clips where it will land slide apart to open a gap. */
+.app .tl-tile { transition: transform .16s ease, opacity .12s ease; }
+.app .tl-scroll.dragging .tl-tile.lifted { opacity: 0; }
+.app .tl-scroll.dragging .tl-join, .app .tl-scroll.dragging .tl-add { opacity: 0; pointer-events: none; transition: opacity .1s; }
+.app .tl-scroll.dragging { cursor: grabbing; }
+.app .tl-scroll.dragging .tl-row.drop-end { box-shadow: inset -4px 0 0 var(--brand); }
+.tl-ghost { position: fixed; z-index: 90; pointer-events: none; width: 150px; transform: translate(-50%, -60%) rotate(-2deg) scale(1.04);
+  border: 2px solid var(--brand, #2563eb); border-radius: 10px; overflow: hidden; background: var(--panel); box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.tl-ghost img { display: block; width: 100%; height: 72px; object-fit: cover; }
+.tl-ghost small { display: block; padding: 3px 6px; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-left .clip-prompt textarea { height: 96px; }
+.tl-tools .clip-search input { width: 70px; }
+.tl-tools .clip-search select { max-width: 90px; }
+.tl-toolbar { overflow: hidden; }
+/* Studio columns stack their panels at natural height and scroll; grid rows had squeezed them. */
+.studio .studio-grid > .studio-column { display: flex; flex-direction: column; gap: 10px; }
+.studio .studio-grid > .studio-column > * { flex: none; }
+/* Clip check and FaceFix outside the Timeline: two small buttons in a row. */
+.clip-check { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.clip-check .face-check { display: contents; }
+.clip-check .clip-check-result, .clip-check .face-check > :not(button) { flex-basis: 100%; }
+.clip-check .clip-check-result:empty { display: none; }
+
+/* ---- The main (diffusion) model: its own row above the small choices, label kept visible. */
+.clip-controls .clip-model { grid-column: 1 / -1; }
+.tl-left .clip-controls .clip-model { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted, #667085); white-space: nowrap; }
+.tl-left .clip-controls .clip-model select { flex: 1; min-width: 0; font-weight: 600; border-color: var(--accent, #2f6bff); }
+
+/* ---- Studio / Fine-tune, made plainer: the kind, method and main model in one small block on
+   top of the left column, the create button first on the right, the result tools as small icons. */
+.studio .studio-mode h3 { font-size: 13px; margin: 0; }
+.studio .studio-mode .segments { min-height: 0; padding: 3px; }
+.studio .studio-mode .segments button { min-height: 30px; padding: 3px 8px; font-size: 12.5px; line-height: 1.2; white-space: nowrap; }
+.studio-pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.studio-pick .field { margin: 0; font-size: 12px; gap: 3px; min-width: 0; }
+.studio-pick select { min-height: 32px; padding: 3px 8px; font-size: 12.5px; width: 100%; }
+.studio-main-model select { font-weight: 600; border-color: var(--accent, #2f6bff); }
+.studio-submit-row { display: flex; gap: 6px; align-items: stretch; }
+.studio-submit-row .render-button { flex: 1; min-width: 0; }
+.studio .result-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.studio .result-tools button.small { min-width: 32px; min-height: 30px; padding: 2px 8px; }
+.studio .result-tools .studio-result-name { flex: 1 1 100%; font-size: 12px; }
+
+/* ---- Studio / Fine-tune v2: the Timeline Editor's three columns. Left: kind, main model, method,
+   size, prompt, then one extra part at a time. Centre: the picture. Right: create, job, checks. */
+.studio.st-v2 .studio-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; min-height: 0; }
+.studio.st-v2 .studio-heading h2 { font-size: 20px; margin: 0; }
+.studio.st-v2 .studio-tools { gap: 6px; }
+.studio.st-v2 .setup-callout { padding: 6px 10px; margin: 0 0 8px; display: flex; align-items: center; gap: 10px; }
+.studio .studio-grid.st-grid {
+  grid-template-areas: none;
+  grid-template-columns: minmax(270px, 0.95fr) minmax(0, 1.55fr) minmax(240px, 0.8fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 10px;
+}
+.st-grid > .studio-column {
+  grid-area: auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px;
+  padding: 10px; border: 1px solid var(--line, #e3e7ef); border-radius: 12px; background: var(--panel, #fff);
+}
+.st-grid > .studio-column > * { flex: none; }
+.st-left .st-kind { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; gap: 3px; }
+.st-left .st-kind button { min-height: 30px; padding: 2px 4px; font-size: 12.5px; white-space: nowrap; }
+.st-left .st-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.st-left .st-controls .clip-model, .st-left .st-controls .st-method { grid-column: 1 / -1; }
+.st-left .st-controls .field { font-size: 0; gap: 0; margin: 0; }
+.st-left .st-controls .clip-model { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted, #667085); white-space: nowrap; }
+.st-left .st-controls .st-method { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted, #667085); white-space: nowrap; }
+.st-left .st-controls :is(select, input) { width: 100%; min-width: 0; min-height: 30px; padding: 2px 6px; font-size: 12.5px; }
+.st-left .st-controls .clip-model select { flex: 1; font-weight: 600; border-color: var(--accent, #2f6bff); }
+.st-left .st-controls .st-method select { flex: 1; }
+.st-left .prompt-panel { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; gap: 6px; }
+.st-left .prompt-panel .prompt-head h3 { display: none; }
+.st-left .prompt-panel .prompt-head .segments button { min-height: 26px; padding: 1px 8px; font-size: 12px; }
+.st-left .prompt-panel .studio-prompt { min-height: 130px; font-size: 13px; line-height: 1.5; }
+.st-left .prompt-panel .prompt-brain { display: none; }
+.st-left .prompt-panel input[name=studio_title] { min-height: 28px; font-size: 12.5px; }
+.st-left .clip-part { border-top: 1px solid var(--line, #e3e7ef); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.st-left .clip-part .panel { border: 0; padding: 0; background: none; box-shadow: none; }
+.st-left .clip-part h3 { font-size: 13px; margin: 0; }
+.st-center { padding: 8px !important; }
+.st-center .stage { flex: 1 1 auto !important; min-height: 200px; border-radius: 10px; overflow: hidden; background: #0b0f17; display: flex; align-items: center; justify-content: center; }
+.st-center .stage :is(video, img) { width: 100%; height: 100%; object-fit: contain; }
+.st-result-bar { display: flex; align-items: center; gap: 4px; }
+.st-result-bar .job-history { flex: 1; min-width: 0; min-height: 30px; padding: 2px 8px; font-size: 12.5px; }
+.st-result-bar button.small { min-width: 32px; min-height: 30px; padding: 2px 6px; }
+.st-right .studio-submit-row .render-button { min-height: 44px; font-size: 15px; }
+.st-right .st-note { margin: 0; font-size: 12px; }
+.st-right .cost-meter { margin: 0; }
+.st-job { border: 1px solid var(--line, #e3e7ef); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.st-job-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
+.st-job .progress-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+.st-job .progress-row progress { flex: 1; min-width: 80px; }
+.st-log > summary { font-size: 12px; cursor: pointer; }
+.st-checks .clip-check { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-checks .panel { border: 0; padding: 0; background: none; box-shadow: none; }
+.st-left .prompt-panel .prompt-head .segments button { white-space: nowrap; }
+.st-left .prompt-panel .sub-panel > summary { font-size: 12.5px; padding: 2px 0; }
+.st-left .clip-parts { display: flex; flex-wrap: wrap; gap: 4px; }
+.st-left .clip-parts button.small { min-height: 28px; padding: 2px 8px; font-size: 12px; }
+.studio.st-v2 .studio-heading { margin-bottom: 6px; }
+.studio.st-v2 .studio-heading h2 { font-size: 18px; }
+.tl-left .clip-controls .clip-model, .st-left .st-controls .clip-model, .st-left .st-controls .st-method { flex-direction: row !important; display: flex !important; }
+.tl-left .clip-prompt textarea { height: 84px; }
+.tl-versus-bar { flex-wrap: nowrap; white-space: nowrap; gap: 4px; }
+.tl-versus-bar button.small { padding: 2px 8px; min-height: 28px; }
+.tl-versus-bar select { flex: 1; min-width: 0; }
+.tl-left .clip-detail-heading p.muted { display: none; }
+.tl-left .clip-prompt textarea { height: 76px; }
+.tl-versus-bar select { flex: 0 0 132px; color: #111; background: #fff; opacity: 1; }
+.tl-versus-bar select:disabled { opacity: 0.55; }
+.tl-left .clip-prompt textarea { height: 72px; }
+.st-left .prompt-panel .studio-prompt { min-height: 96px; }
+.studio.st-v2 .studio-episode-caption { font-size: 12px; margin: 0; }
+
+/* Project folders, disk use and clean-ups */
+.project-files{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
+.project-files .folder-button,.project-files .clean-takes,.project-files .clean-temp{font-size:12px;padding:4px 9px;min-height:0}
+.project-files .project-size{margin-left:4px}
+.project-files .clean-takes.danger{border-color:var(--danger,#d9534f);color:var(--danger,#d9534f)}
+.clip-heading-actions .folder-button{font-size:12px;padding:4px 8px;min-height:0}

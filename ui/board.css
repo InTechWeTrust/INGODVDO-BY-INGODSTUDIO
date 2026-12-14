@@ -1,0 +1,13 @@
+
+/* Resolution of a take: 480P, 720P …; an upscaled one is marked with ↑. */
+.res-badge { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 4px; border: 1px solid var(--stroke); color: var(--muted);
+  font: 700 10px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .02em; vertical-align: middle; }
+.res-badge.up { color: #0b6b3a; border-color: #2e9e62; background: rgba(46, 158, 98, .12); }
+.clip-row-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.clip-row-tags .res-badge { margin-left: 0; }
+
+/* Join choice: hard cut or last frame. */
+.join-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.join-choices { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.app .join-choice { min-height: 28px; padding: 3px 10px; font-size: 12.5px; border-radius: 999px; border: 1px solid var(--stroke); background: var(--panel); color: var(--ink); }
+.app .join-choice.on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }

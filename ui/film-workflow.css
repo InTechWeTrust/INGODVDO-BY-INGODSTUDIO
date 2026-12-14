@@ -1,0 +1,215 @@
+.film-form-page {
+  width: min(100%, 60rem);
+  margin-inline: auto;
+}
+
+#film-form {
+  display: grid;
+  gap: .55rem;
+  min-width: 0;
+}
+
+.film-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: .9rem;
+  align-items: start;
+}
+
+.film-form-grid > section {
+  min-width: 0;
+  padding: clamp(.95rem, 2.4vw, 1.6rem);
+}
+
+.film-form-grid h2,
+.film-plan-source h2,
+.episode-draft-review h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.film-form-grid h2 { margin-block-end: .35rem; }
+
+.film-form-grid .field {
+  display: grid;
+  gap: .35rem;
+  align-items: start;
+  font-size: .9rem;
+}
+
+.film-form-grid .field > :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  font-size: .95rem;
+}
+
+.film-format-preview {
+  display: grid;
+  place-items: center;
+  min-height: 94px;
+  padding: .55rem;
+  border: 1px solid var(--stroke);
+  border-radius: .6rem;
+  background: var(--control);
+}
+
+.film-format-preview span {
+  display: block;
+  width: 8rem;
+  height: 4.5rem;
+  border: 1px solid var(--blue);
+  border-radius: .3rem;
+  background: color-mix(in srgb, var(--blue) 13%, var(--panel));
+}
+
+.film-format-preview[data-aspect="vertical"] span { width: 2.6rem; }
+.film-format-preview[data-aspect="square"] span { width: 4.5rem; }
+.film-format-preview[data-aspect="scope"] span { height: 3.35rem; }
+
+.film-format-size {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.film-form-actions,
+.film-plan-actions,
+.film-workspace-tools,
+.episode-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+
+.film-form-actions,
+.film-plan-actions {
+  justify-content: flex-end;
+  margin-top: .75rem;
+}
+
+.film-heading-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  margin-block: .25rem;
+  color: var(--muted);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.film-workspace-links {
+  display: grid;
+  gap: .55rem;
+  margin-bottom: 1.45rem;
+}
+
+.film-reference-links {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.film-reference-links button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .3rem;
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.film-reference-links button span {
+  flex: none;
+  color: var(--blue);
+}
+
+.episode-card-synopsis {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+.episode-synopsis {
+  max-width: 72ch;
+  margin: .4rem 0 .85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.episode-file-actions {
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.episode-rows .episode-file-actions {
+  padding: .3rem .65rem;
+  border-top: 1px solid var(--stroke);
+}
+
+.episode-rows .episode-file-actions .cover-actions {
+  padding: 0;
+  border: 0;
+}
+
+.episode-heading .episode-file-actions {
+  justify-content: flex-start;
+  padding-block-start: .35rem;
+}
+
+.episode-file-actions .remove-managed { flex: none; }
+
+.film-plan-source,
+.episode-draft-review {
+  margin-block-end: .85rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.film-plan-source p { margin-block: .35rem; }
+
+.planning-page { max-width: 65rem; }
+
+.film-plan-source {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .65rem 1.1rem;
+}
+
+.film-plan-source .film-plan-actions {
+  margin-top: 0;
+}
+
+.film-plan-source > :is(.muted, .film-plan-error) { grid-column: 1 / -1; }
+
+.film-draft-theme {
+  color: var(--blue);
+  font-weight: 650;
+}
+
+.film-draft-brief {
+  display: -webkit-box;
+  max-width: 75ch;
+  white-space: pre-wrap;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.film-plan-error { margin-top: .75rem; }
+.planner-json-tools { margin-block-start: .85rem; }
+.planner-json-tools > summary { margin-block-end: .75rem; }
+.episode-draft-review .story-plan-scene article { padding-block: .6rem; }
+.episode-draft-review .story-plan-scene label { margin-block: .35rem; }
+
+@media (max-width: 680px) {
+  .film-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .film-reference-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .film-plan-source { grid-template-columns: minmax(0, 1fr); }
+}

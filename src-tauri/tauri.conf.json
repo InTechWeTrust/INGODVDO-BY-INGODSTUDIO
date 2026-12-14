@@ -1,0 +1,68 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "INGODVDO",
+  "version": "1.0.0",
+  "identifier": "com.ingodstudio.ingodvdo",
+  "build": {
+    "frontendDist": "../ui/dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "Ingodvdo-Preview-V1.0.0",
+        "width": 1600,
+        "height": 900,
+        "center": true,
+        "minWidth": 360,
+        "minHeight": 520
+      }
+    ],
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      },
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data: asset: http://asset.localhost; media-src 'self' asset: http://asset.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../resources/face/": "resources/face/",
+      "../resources/skills/": "resources/skills/",
+      "../resources/bandit/": "bundled/",
+      "../LICENSE": "LICENSE",
+      "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../third-party/DEPENDENCIES.txt": "third-party/DEPENDENCIES.txt"
+    },
+    "publisher": "INGODSTUDIO",
+    "licenseFile": "../LICENSE",
+    "shortDescription": "จัดคิวผลิตและตัดต่อวิดีโอหลายเรื่องในเครื่อง",
+    "windows": {
+      "nsis": {
+        "installerHooks": "windows/installer-hooks.nsh"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk1MTg5NDc1NTY2MTlBMjMKUldRam1tRldkWlFZbGJqMGQrc1lhMXBrZndXWlJwOWtWR3dPSzI5R2RsbTl6TnNGdm9jTkdFNDIK",
+      "windows": {
+        "installMode": "quiet"
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+[package]
+name = "ingodvdo-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+ingod-contracts.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde-wasm-bindgen = "0.6"
+js-sys = "0.3"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = { version = "0.3", features = ["CanvasRenderingContext2d", "Clipboard", "CssStyleDeclaration", "Blob", "DataTransfer", "DragEvent", "File", "FileList", "Document", "DomRect", "Element", "HtmlCanvasElement", "HtmlDialogElement", "MouseEvent", "HtmlImageElement", "HtmlInputElement", "HtmlTextAreaElement", "HtmlSelectElement", "HtmlFormElement", "HtmlMediaElement", "FormData", "Navigator", "PointerEvent", "Storage", "SubmitEvent", "Window"] }
+yew = { version = "0.21", features = ["csr"] }
+gloo-timers = "0.3"
+
+[dev-dependencies]
+ingod-contracts.workspace = true
