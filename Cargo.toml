@@ -14,7 +14,7 @@ members = [
 default-members = ["crates/contracts", "crates/project", "crates/process", "crates/tela", "crates/director", "crates/media", "crates/godo"]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 license = "BUSL-1.1"
 authors = ["INGODSTUDIO"]
