@@ -85,6 +85,11 @@ fn dll_name(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
+/// Every CUDA 12 DLL the Drama-3 server needs is beside it (a stopped download leaves some out).
+pub(crate) fn cuda_ready(runtime: &std::path::Path) -> bool {
+    CUDA12.iter().flat_map(|wheel| wheel.dlls.iter()).all(|dll| runtime.join(dll_name(dll)).is_file())
+}
+
 /// Put the CUDA 12 DLLs beside the Drama-3 server: each wheel is downloaded, checked, and only its
 /// named DLLs are taken out of it.
 fn fetch_cuda(runtime: &std::path::Path, done: u64, total: u64, progress: &mut impl FnMut(u64, u64)) -> Result<()> {

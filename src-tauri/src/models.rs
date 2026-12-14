@@ -129,7 +129,7 @@ fn drama_entries(settings: &ingod_contracts::Settings, report: &mut ModelInvento
         .and_then(|exe| exe.parent().filter(|parent| *parent != dir).map(Path::to_path_buf));
     let runtime_ready = runtime
         .as_ref()
-        .filter(|path| path.with_file_name("cudart64_12.dll").is_file())
+        .filter(|path| path.parent().is_some_and(crate::install_extras::cuda_ready))
         .and_then(|path| std::fs::metadata(path).ok())
         .map(|m| m.len());
     report.entries.push(ModelEntry {
