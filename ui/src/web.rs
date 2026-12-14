@@ -406,6 +406,19 @@ pub fn app() -> Html {
             || ()
         });
     }
+    // Checks GitHub once at start; a newer signed release shows a banner that opens Settings.
+    let new_version = use_state(|| None::<String>);
+    {
+        let new_version = new_version.clone();
+        use_effect_with((), move |()| {
+            spawn_local(async move {
+                if let Ok(info) = invoke::<Value>("check_app_update", json!({})).await {
+                    new_version.set(info["version"].as_str().map(str::to_owned));
+                }
+            });
+            || ()
+        });
+    }
     let current_page = use_mut_ref(|| *page);
     *current_page.borrow_mut() = *page;
     let last_workspace = use_mut_ref(|| None::<Page>);
@@ -860,6 +873,15 @@ pub fn app() -> Html {
                 </div>
             </main>
             <godo::Godo {lang}/>
+            if let Some(version) = (*new_version).clone() {
+                <div class="update-banner" role="status">
+                    <span>{format!("{} v{version}", lang.t("มีรุ่นใหม่", "New version"))}</span>
+                    <button type="button" class="primary" onclick={let (page, new_version) = (page.clone(), new_version.clone());
+                        move |_| { new_version.set(None); page.set(Page::Settings); }}>{lang.t("อัปเดต", "Update")}</button>
+                    <button type="button" aria-label={lang.t("ปิด", "Close")} onclick={let new_version = new_version.clone();
+                        move |_| new_version.set(None)}>{"×"}</button>
+                </div>
+            }
             if *first_run {
                 <div class="first-run" role="dialog" aria-modal="true" aria-labelledby="first-run-title">
                     <section class="panel first-run-panel">

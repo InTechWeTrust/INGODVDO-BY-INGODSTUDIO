@@ -44,7 +44,7 @@ pub fn update_panel(props: &UpdateProps) -> Html {
     });
     let check = {
         let (update, state) = (update.clone(), state.clone());
-        move |_| {
+        move |_: ()| {
             let (update, state) = (update.clone(), state.clone());
             state.set(UpdateState::Checking);
             spawn_local(async move {
@@ -68,6 +68,14 @@ pub fn update_panel(props: &UpdateProps) -> Html {
             });
         }
     };
+    // Settings shows the answer at once: the panel checks when it opens.
+    {
+        let check = check.clone();
+        use_effect_with((), move |()| {
+            check(());
+            || ()
+        });
+    }
     let install = {
         let version = update.as_ref().and_then(|info| info.version.clone());
         let (state, progress) = (state.clone(), progress.clone());
@@ -97,7 +105,7 @@ pub fn update_panel(props: &UpdateProps) -> Html {
                 <h3>{lang.t("อัปเดต INGODVDO", "INGODVDO updates")}</h3>
                 <p class="muted">{format!("{} v{}", lang.t("รุ่นปัจจุบัน", "Current version"),
                     update.as_ref().map_or(env!("CARGO_PKG_VERSION"),|info|info.current.as_str()))}</p>
-            </div><button type="button" disabled={busy} onclick={check}>{lang.t("ตรวจอัปเดต", "Check for updates")}</button></div>
+            </div><button type="button" disabled={busy} onclick={let check = check.clone(); move |_| check(())}>{lang.t("ตรวจอัปเดต", "Check for updates")}</button></div>
             if let Some(info) = update.as_ref() {
                 if let Some(version)=&info.version {
                     <div class="queue-callout update-available">
