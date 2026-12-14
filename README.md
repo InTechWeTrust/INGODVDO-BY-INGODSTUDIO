@@ -83,6 +83,12 @@ This license covers INGODSTUDIO's own work only. **Tela, Basalt, FFmpeg and ever
 
 > สรุปนี้ช่วยให้อ่านง่าย ข้อความใน [LICENSE](LICENSE) เป็นตัวที่มีผล · This summary is for reading ease; the [LICENSE](LICENSE) text governs.
 
+## ตัวอย่างงาน · Sample clip
+
+คลิปตัวอย่าง 60 วินาที ทำด้วย INGODVDO โดยทีม Ingodstudio (กดเล่นได้บนหน้านี้) · A 60-second sample made with INGODVDO by the Ingodstudio team (plays on this page).
+
+https://github.com/user-attachments/assets/562d7781-8634-4d60-b513-8216da2b058c
+
 ## ภาพหน้าจอ · Screenshots
 
 | คลังโปรเจ้ค + GODO · Projects + GODO | คิวงาน · Job queue |
