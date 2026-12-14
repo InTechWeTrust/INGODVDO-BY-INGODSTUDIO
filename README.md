@@ -14,10 +14,10 @@ Tela 0.5.20 (MiniMax H3), and **GODO** is an assistant that can run the whole ap
 
 | | ภาษาไทย | English |
 | --- | --- | --- |
-| ตัวติดตั้ง · Installer | 17.8 MB (18,625,464 ไบต์) ตัวโปรแกรมเปล่า ไม่มีโมเดลหรือมีเดีย | 17.8 MB (18,625,464 bytes), the bare program: no models, no media |
-| ระหว่างติดตั้ง · During setup | ดาวน์โหลด runtime ให้เองราว **1.8 GB** (Tela, สมอง GODO, ตัวแยกเสียง Bandit v2, Python สำหรับเสียง) | downloads about **1.8 GB** of runtimes by itself (Tela, GODO's engine, Bandit v2 sound splitter, speech Python) |
+| ตัวติดตั้ง · Installer | 17.8 MB (18,640,335 ไบต์) ตัวโปรแกรมเปล่า ไม่มีโมเดลหรือมีเดีย | 17.8 MB (18,640,335 bytes), the bare program: no models, no media |
+| ระหว่างติดตั้ง · During setup | ดาวน์โหลด runtime ให้เองราว **1.8 GB** (Tela, สมอง GODO, ตัวแยกเสียง Bandit v2, Python สำหรับเสียง) ข้อ 1 และ 3 แอปโหลด Drama-3 runtime 0.8 GB ตอนเปิดครั้งแรกด้วย (ข้อ 2 ติ๊กเองหลังตั้งโฟลเดอร์ Models) | downloads about **1.8 GB** of runtimes by itself (Tela, GODO's engine, Bandit v2 sound splitter, speech Python), with choices 1 and 3 the app also gets the 0.8 GB Drama-3 runtime on first start (with 2, tick it once your Models folder is set) |
 | พื้นที่หลังติดตั้ง · Disk after setup | ราว 3.5 GB ก่อนโหลดโมเดล | about 3.5 GB before models |
-| ตรวจไฟล์ · Checksums | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/download/v1.0.0/SHA256SUMS.txt) · ทุกรุ่น / all releases: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) | |
+| SHA-256 | `e0b221d6e659f8ac2e72035dd99b3d4887d3975c678c0f9d958f4ef68b8fa3b1` · [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/download/v1.0.0/SHA256SUMS.txt) · ทุกรุ่น / all releases: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) | |
 
 ตอนติดตั้งเลือกได้ว่าจะให้แอปโหลดโมเดลแค่ไหน (โหลดตอนเปิดแอปครั้งแรก ทีละตัว หยุดและต่อได้):
 The installer asks how many models the app should download (on first start, one by one; stop and resume any time):
@@ -123,8 +123,8 @@ This license covers INGODSTUDIO's own work only. **Tela, Basalt, FFmpeg and ever
 
 1. รัน `INGODVDO_1.0.0_x64-setup.exe` เลือกโฟลเดอร์ (แนะนำ `D:\Programs\INGODVDO-INGODSTUDIO\app`) และเลือกชุดโมเดล ตัวติดตั้งดาวน์โหลด runtime ให้เอง
    Run the installer, pick a folder (suggested `D:\Programs\INGODVDO-INGODSTUDIO\app`) and a model set; it downloads the runtimes itself.
-2. เปิดแอปครั้งแรก หน้าโมเดลเปิดเองและเริ่มโหลดชุดที่เลือก ถ้ามีโมเดลอยู่แล้ว ตั้งโฟลเดอร์ Models ใน **ตั้งค่า**
-   On first start the Models page opens and starts the chosen downloads. If you already have models, set the Models folder in **Settings**.
+2. เปิดแอปครั้งแรก หน้าโมเดลเปิดเองและเริ่มโหลดชุดที่เลือก ถ้าเลือก "ไม่โหลดโมเดล" ให้ตั้งโฟลเดอร์ Models ใน **ตั้งค่า** ก่อน แล้วติ๊กเฉพาะที่ขาด (เช่น Drama-3 Thai runtime) กด **ถัดไป**
+   On first start the Models page opens and starts the chosen downloads. With "No models", set your Models folder in **Settings** first, then tick only what is missing (such as the Drama-3 Thai runtime) and press **Next**.
 3. ตั้ง FFmpeg/FFprobe ใน **ตั้งค่า** · Set FFmpeg/FFprobe in **Settings**.
 4. แอปตรวจรุ่นใหม่จาก GitHub ทุกครั้งที่เปิด ไฟล์อัปเดตมีลายเซ็น · The app checks GitHub for signed updates at every start.
 

@@ -258,15 +258,20 @@ pub fn model_library(props: &LibraryProps) -> Html {
                     let Ok(Some(choice)) = invoke::<Option<String>>("first_run", json!({"take": true})).await else {
                         return;
                     };
+                    // "No models": the person has them elsewhere, so nothing is fetched into the default
+                    // folder; the Drama-3 runtime comes once that folder is set, from the ticked list.
+                    if choice == "none" {
+                        notice.set(Some(ModelNotice::Info(lang.t(
+                            "เลือก \"ไม่โหลดโมเดล\" ไว้: ตั้งโฟลเดอร์ Models ที่มีอยู่ใน ตั้งค่า → โมเดล ก่อน แล้วกลับมาที่นี่ ติ๊กเฉพาะที่ยังขาด (เช่น Drama-3 Thai runtime) แล้วกด ถัดไป",
+                            "You chose \"No models\": set your existing Models folder in Settings → Models first, then come back, tick only what is missing (such as the Drama-3 Thai runtime) and press Next.",
+                        ).into())));
+                        return;
+                    }
                     let mut queue: Vec<ModelEntry> = report
                         .entries
                         .iter()
                         .filter(|entry| entry.bytes.is_none() && downloadable(entry))
-                        .filter(|entry| match choice.as_str() {
-                            "all" => true,
-                            "standard" => entry.needed,
-                            _ => false,
-                        })
+                        .filter(|entry| choice == "all" || entry.needed)
                         .cloned()
                         .collect();
                     queue.sort_by_key(|entry| (category_of(entry), entry.name.clone()));
@@ -734,6 +739,7 @@ fn fast_bar(
 }
 
 enum ModelNotice {
+    Info(String),
     Working(bool, String),
     Complete(bool),
     Error(String),
@@ -742,6 +748,7 @@ enum ModelNotice {
 impl ModelNotice {
     fn view(&self, lang: Lang) -> Html {
         let message = match self {
+            Self::Info(text) => text.clone(),
             Self::Working(true, name) => format!("{} {name}…", lang.t("กำลังนำไฟล์ออก", "Removing")),
             Self::Working(false, name) => {
                 format!("{} {name}…", lang.t("กำลังดาวน์โหลด", "Downloading"))

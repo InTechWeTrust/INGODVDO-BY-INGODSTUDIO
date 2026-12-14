@@ -127,17 +127,23 @@ fn drama_entries(settings: &ingod_contracts::Settings, report: &mut ModelInvento
     let runtime_dir = runtime
         .as_ref()
         .and_then(|exe| exe.parent().filter(|parent| *parent != dir).map(Path::to_path_buf));
+    let runtime_ready = runtime
+        .as_ref()
+        .filter(|path| path.with_file_name("cudart64_12.dll").is_file())
+        .and_then(|path| std::fs::metadata(path).ok())
+        .map(|m| m.len());
     report.entries.push(ModelEntry {
-        folder: format!("TTS\\{}\\runtime", drama::FOLDER),
+        // Missing: the installer for the zip and the CUDA DLLs. Installed: the folder, for Remove.
+        folder: if runtime_ready.is_some() {
+            format!("TTS\\{}\\runtime", drama::FOLDER)
+        } else {
+            "extra:drama3-runtime".into()
+        },
         file: runtime_dir.clone().or_else(|| runtime.clone()).unwrap_or_else(|| dir.join("runtime").join(drama::SERVER)).to_string_lossy().into_owned(),
         name: "Drama-3 Thai runtime (audio.cpp v4 Any GPU)".into(),
         group: "TTS · สร้างและโคลนเสียง".into(),
         // Installed = the server and the CUDA 12 runtime beside it (the zip alone cannot speak on GPU).
-        bytes: runtime
-            .as_ref()
-            .filter(|path| path.with_file_name("cudart64_12.dll").is_file())
-            .and_then(|path| std::fs::metadata(path).ok())
-            .map(|m| m.len()),
+        bytes: runtime_ready,
         expected_bytes: crate::install_extras::bytes("drama3-runtime"),
         source: Some(format!("{}/tree/main/runtime", drama::PAGE)),
         detail: Some("audio.cpp v4 Any GPU · แอปแตกไฟล์ไว้ในโฟลเดอร์ runtime ให้ พร้อม CUDA 12 DLL ของ NVIDIA (cudart, cuBLAS, cuFFT) · ไม่ต้องติดตั้ง CUDA เอง".into()),
