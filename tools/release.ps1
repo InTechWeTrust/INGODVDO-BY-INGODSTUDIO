@@ -72,8 +72,11 @@ if ($NoPublish) {
 
 Invoke-Checked git @('push', 'origin', 'main')
 Invoke-Checked git @('push', 'origin', "v$next")
+# A copy without the version in its name: README links to releases/latest/download/INGODVDO_x64-setup.exe.
+$alias = Join-Path $assets 'INGODVDO_x64-setup.exe'
+Copy-Item -LiteralPath $installer -Destination $alias -Force
 Invoke-Checked gh @('release', 'create', "v$next", '--repo', $Repo, '--title', "Ingodvdo-Preview-V$next",
-    '--notes-file', $notes, '--latest', $installer, "$installer.sig",
+    '--notes-file', $notes, '--latest', $installer, "$installer.sig", $alias,
     (Join-Path $assets 'latest.json'), (Join-Path $assets 'SHA256SUMS.txt'))
 
 $feed = Invoke-RestMethod "https://github.com/$Repo/releases/latest/download/latest.json"

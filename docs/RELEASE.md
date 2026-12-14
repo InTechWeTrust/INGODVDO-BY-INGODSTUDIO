@@ -32,6 +32,7 @@ https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/downloa
 6. สร้าง `latest.json` และ `SHA256SUMS.txt` (`tools/prepare-update.ps1`)
 7. commit `release: v{รุ่น}` สร้างแท็ก แล้ว push
 8. ออก GitHub Release ชื่อ `Ingodvdo-Preview-V{รุ่น}` ตั้งเป็น Latest แนบตัวติดตั้ง `.sig`, `latest.json` และ `SHA256SUMS.txt`
+   และสำเนาชื่อ `INGODVDO_x64-setup.exe` (ไม่มีเลขรุ่น) ให้ลิงก์ใน README `releases/latest/download/INGODVDO_x64-setup.exe` ได้รุ่นล่าสุดเสมอ
 9. อ่าน `latest.json` จากลิงก์ข้างบนอีกครั้ง ต้องได้เลขรุ่นใหม่
 
 ตัวเลือก

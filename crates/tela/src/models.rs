@@ -3,13 +3,9 @@
 use super::*;
 mod shards;
 use ingod_contracts::{ModelFamily, ModelLicense, Precision, Sampler};
-use sha2::{Digest, Sha256};
 pub(super) use shards::{resolve_encoder, valid_encoder_name};
 use std::path::Component;
-use std::{
-    io::{Read, Write},
-    time::{Duration, Instant},
-};
+use std::{io::Read, time::Duration};
 
 #[derive(serde::Deserialize)]
 struct ModelSource {
@@ -599,43 +595,16 @@ pub fn download_model(
             }
         }))
         .build()?;
-    let mut response = client.get(&url).send()?.error_for_status()?;
-    ensure!(
-        response
-            .content_length()
-            .is_none_or(|length| length == file.bytes),
-        "ขนาดไฟล์จาก Hugging Face ไม่ตรงกับรายการ"
-    );
     let staging = dir.join(format!(".download-{}.incomplete", uuid::Uuid::new_v4()));
     let mut out = fs::OpenOptions::new()
         .write(true)
+        .read(true)
         .create_new(true)
         .open(&staging)?;
     let result = (|| -> Result<()> {
-        let mut hasher = Sha256::new();
-        let mut received = 0;
-        let mut buffer = vec![0u8; 1024 * 1024];
-        let mut last = Instant::now();
-        progress(0, file.bytes)?;
-        loop {
-            let len = response.read(&mut buffer)?;
-            if len == 0 {
-                break;
-            }
-            received += len as u64;
-            ensure!(received <= file.bytes, "ข้อมูลเกินขนาดโมเดลที่ระบุ");
-            hasher.update(&buffer[..len]);
-            out.write_all(&buffer[..len])?;
-            if last.elapsed() >= Duration::from_millis(400) {
-                progress(received, file.bytes)?;
-                last = Instant::now();
-            }
-        }
-        ensure!(
-            received == file.bytes && format!("{:x}", hasher.finalize()) == file.sha256,
-            "ไฟล์ดาวน์โหลดไม่ผ่านการตรวจ SHA-256 หรือขนาดไม่ครบ"
-        );
-        out.sync_all()?;
+        crate::fetch::fetch_verified(&client, &url, file.bytes, &file.sha256, &mut out, |received| {
+            progress(received, file.bytes)
+        })?;
         let current = model_folder(root, folder)?;
         fs::hard_link(&staging, current.join(name)).context("บันทึกโมเดลไม่ได้ หรือมีไฟล์อยู่แล้ว")?;
         let _ = progress(file.bytes, file.bytes);

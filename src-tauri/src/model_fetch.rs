@@ -3,12 +3,14 @@
 pub(crate) mod storage;
 use anyhow::{Context, Result, ensure};
 use reqwest::{Url, blocking::Client, redirect::Policy};
+#[cfg(test)]
 use sha2::{Digest, Sha256};
+#[cfg(test)]
+use std::io::{Read, Write};
 use std::{
     fs::{self, OpenOptions},
-    io::{Read, Write},
     path::{Component, Path, PathBuf},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 pub(crate) fn safe_folder(folder: &Path) -> Result<()> {
@@ -82,18 +84,39 @@ pub(crate) fn download(
             }
         }))
         .build()?;
-    let response = client
-        .get(url)
-        .send()
-        .and_then(|r| r.error_for_status())
-        .map_err(|error| error.without_url())?;
-    ensure!(
-        response.content_length().is_none_or(|len| len == bytes),
-        "Published model model size changed"
-    );
-    save(response, target, bytes, sha, progress)
+    let mut progress = progress;
+    // Stalls resume where they stopped; size and SHA-256 are checked at the end.
+    publish_with(target, |file| {
+        ingod_tela::fetch::fetch_verified(&client, url, bytes, sha, file, |got| {
+            progress(got);
+            Ok(())
+        })
+    })
 }
 
+/// Fill a new temporary file beside `target` with `fill`, then publish it without replacing
+/// anything: on failure the temporary file goes; on a name clash the verified file is kept.
+fn publish_with(target: &Path, fill: impl FnOnce(&mut fs::File) -> Result<()>) -> Result<()> {
+    let dir = target.parent().context("Missing model folder")?;
+    safe_folder(dir)?;
+    ensure!(!target.try_exists()?, "Model file already exists");
+    let temp = dir.join(format!(".model-{}.incomplete", uuid::Uuid::new_v4()));
+    let mut file = OpenOptions::new().write(true).read(true).create_new(true).open(&temp)?;
+    let result = fill(&mut file);
+    drop(file);
+    if let Err(err) = result {
+        fs::remove_file(&temp)
+            .with_context(|| format!("Failed to clean up incomplete download after {err}"))?;
+        return Err(err);
+    }
+    safe_folder(dir).and_then(|_| storage::publish(&temp, target)).with_context(|| {
+        format!("Cannot publish model without replacing existing files. Verified download retained at {}", temp.display())
+    })?;
+    Ok(())
+}
+
+/// The same checks for bytes from any reader (tests feed it in-memory data).
+#[cfg(test)]
 pub(crate) fn save(
     mut input: impl Read,
     target: &Path,
@@ -101,19 +124,10 @@ pub(crate) fn save(
     expected: &str,
     mut progress: impl FnMut(u64),
 ) -> Result<()> {
-    let dir = target.parent().context("Missing model folder")?;
-    safe_folder(dir)?;
-    ensure!(!target.try_exists()?, "Model file already exists");
-    let temp = dir.join(format!(".model-{}.incomplete", uuid::Uuid::new_v4()));
-    let mut file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&temp)?;
-    let result = (|| -> Result<()> {
+    publish_with(target, |file| {
         let mut digest = Sha256::new();
         let mut buf = vec![0; 1024 * 1024];
         let mut received = 0;
-        let mut last = Instant::now();
         progress(0);
         loop {
             let n = input.read(&mut buf)?;
@@ -124,27 +138,14 @@ pub(crate) fn save(
             ensure!(received <= bytes, "File exceeds expected model pack size");
             file.write_all(&buf[..n])?;
             digest.update(&buf[..n]);
-            if last.elapsed() >= Duration::from_millis(500) {
-                progress(received);
-                last = Instant::now();
-            }
         }
         ensure!(
             received == bytes && format!("{:x}", digest.finalize()) == expected,
             "Invalid model pack size or SHA-256"
         );
         file.sync_all()?;
+        progress(bytes);
         Ok(())
-    })();
-    drop(file);
-    if let Err(err) = result {
-        fs::remove_file(&temp)
-            .with_context(|| format!("Failed to clean up incomplete download after {err}"))?;
-        return Err(err);
-    }
-    safe_folder(dir).and_then(|_|storage::publish(&temp,target)).with_context(|| {
-        format!("Cannot publish model without replacing existing files. Verified download retained at {}",temp.display())
-    })?;
-    progress(bytes);
-    Ok(())
+    })
 }
+

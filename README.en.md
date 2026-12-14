@@ -5,14 +5,14 @@
 A Windows app for planning, rendering, reviewing and editing video on your own PC, made by **[INGODSTUDIO · ingodstudio.com](https://ingodstudio.com)**.
 It renders images and video with the official **Tela 0.5.20** builds, and **GODO** (โกโด), its built-in agent, can run the whole app for you from one request.
 
-[ภาษาไทย + English](README.md) · [Download the Windows 64-bit installer (17.8 MB)](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/download/v1.0.0/INGODVDO_1.0.0_x64-setup.exe) · [License: BSL 1.1](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [CLI](docs/CLI.en.md)
+[ภาษาไทย + English](README.md) · [Download the latest Windows 64-bit installer (~18 MB)](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · [License: BSL 1.1](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [CLI](docs/CLI.en.md)
 
 ![INGODVDO project library](docs/images/projects.png)
 
 ## Install and update
 
-1. Download [INGODVDO_1.0.0_x64-setup.exe](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/download/v1.0.0/INGODVDO_1.0.0_x64-setup.exe)
-   (17.8 MB, Windows 10/11 64-bit, the bare program with no models or media) and run it.
+1. Download the [latest installer](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe)
+   (about 18 MB, Windows 10/11 64-bit, the bare program with no models or media) and run it.
    Recommended location: `D:\Programs\INGODVDO-INGODSTUDIO\app` (any folder whose name starts with `INGODVDO` and holds an `app` folder works).
 2. Choose the models the app downloads on first start: **standard** (about 139 GB, 19 items, recommended), **none** (you already have
    them; set the Models folder in **Settings**) or **every model** (about 295 GB, 31 items).

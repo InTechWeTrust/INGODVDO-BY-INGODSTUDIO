@@ -17,6 +17,7 @@ pub use latent::latent_target;
 mod conditioning;
 #[cfg(test)]
 mod facefix_tests;
+pub mod fetch;
 mod launch;
 mod planning;
 mod preview;
