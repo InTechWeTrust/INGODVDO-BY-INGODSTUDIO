@@ -7,6 +7,7 @@
 pub mod cues;
 mod files;
 pub mod openthai;
+pub mod stems;
 pub mod whisper;
 
 use anyhow::{Context, Result, ensure};

@@ -1,0 +1,10 @@
+[package]
+name = "ingod-onnx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ONNX Runtime for INGODVDO, linked in: one environment and CPU sessions for every model the app runs"
+
+[dependencies]
+anyhow.workspace = true
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "api-31", "tls-native"] }

@@ -8,7 +8,6 @@ pub(super) struct InspectProps {
     pub model: ingod_contracts::SoundModelStatus,
     pub lang: Lang,
     pub pending: UseStateHandle<bool>,
-    pub ready: bool,
 }
 
 #[derive(Deserialize, PartialEq)]
@@ -86,7 +85,8 @@ pub(super) fn inspect(props: &InspectProps) -> Html {
     }
     let stems = use_state_eq(|| Output::<Files>::Empty);
     let qc = use_state_eq(|| Output::<Checked>::Empty);
-    let disabled = *props.pending || !props.ready;
+    // Checking a take and splitting sound run in the app itself: no Python needed.
+    let disabled = *props.pending;
     let choose = {
         let (take, script, qc, stems, takes) = (
             take.clone(),

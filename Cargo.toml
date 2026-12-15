@@ -9,10 +9,11 @@ members = [
     "crates/media",
     "crates/godo",
     "crates/asr",
+    "crates/onnx",
     "src-tauri",
     "ui",
 ]
-default-members = ["crates/contracts", "crates/project", "crates/process", "crates/tela", "crates/director", "crates/media", "crates/godo", "crates/asr"]
+default-members = ["crates/contracts", "crates/project", "crates/process", "crates/tela", "crates/director", "crates/media", "crates/godo", "crates/asr", "crates/onnx"]
 
 [workspace.package]
 version = "1.3.0"
@@ -32,3 +33,4 @@ ingod-director = { path = "crates/director" }
 ingod-media = { path = "crates/media" }
 ingod-godo = { path = "crates/godo" }
 ingod-asr = { path = "crates/asr" }
+ingod-onnx = { path = "crates/onnx" }

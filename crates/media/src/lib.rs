@@ -11,7 +11,7 @@ use std::{
 };
 
 mod control_map;
-pub use control_map::{ControlMap, MOVE_BYTES, MOVE_SHA, verify_pose};
+pub use control_map::{ControlMap, MOVE_BYTES, MOVE_SHA, pose_pictures, verify_pose};
 mod face_mask;
 mod faces;
 pub use face_mask::{FaceMaskFrame, MAX_REPAIR_FRAMES};

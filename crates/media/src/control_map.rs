@@ -1,12 +1,19 @@
 // Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
 use super::*;
 use sha2::{Digest, Sha256};
+mod pose;
 #[cfg(test)]
 mod tests;
 
 pub const MOVE_BYTES: u64 = 9_413_268;
 pub const MOVE_SHA: &str = "1ad4f8d6c2f776a9967db3993c9ca740bc350104f9d37c151dc183fc29a464ad";
-const POSE: &str = include_str!("control_map/pose.py");
+
+/// Dev checks only: MoveNet skeleton PNGs from `dir/frames.rgb` (see [`pose`]).
+#[doc(hidden)]
+pub fn pose_pictures(model: &Path, dir: &Path, width: usize, height: usize, count: usize) -> Result<()> {
+    verify_pose(model)?;
+    pose::render(model, dir, width, height, count)
+}
 
 pub fn verify_pose(path: &Path) -> Result<()> {
     ensure!(
@@ -25,7 +32,7 @@ pub fn verify_pose(path: &Path) -> Result<()> {
 #[derive(Clone, Copy)]
 pub enum ControlMap<'a> {
     Edges(u8),
-    Pose { python: &'a Path, model: &'a Path },
+    Pose { model: &'a Path },
 }
 
 impl ControlMap<'_> {
@@ -94,8 +101,8 @@ impl Media {
                 cmd.args(["-vf", &timed(&vf, still)]);
                 "edges"
             }
-            ControlMap::Pose { python, model } => {
-                pose_frames(&mut cmd, scratch.path(), python, model, size, still)?;
+            ControlMap::Pose { model } => {
+                pose_frames(&mut cmd, scratch.path(), model, size, still)?;
                 cmd = self.ffmpeg(scratch.path(), "pose-control");
                 cmd.args([
                     "-protocol_whitelist",
@@ -177,16 +184,11 @@ fn encode(cmd: &mut Command, path: &Path, frames: u32, still: bool) {
 fn pose_frames(
     cmd: &mut Command,
     dir: &Path,
-    python: &Path,
     model: &Path,
     size: (u32, u32, u32),
     still: bool,
 ) -> Result<()> {
     verify_pose(model)?;
-    ensure!(
-        python.is_absolute() && python.is_file(),
-        "Set Speech Python with CPU ONNX Runtime, Pillow and NumPy"
-    );
     let (w, h, count) = size;
     let prep = format!(
         "scale={w}:{h},scale=192:192:force_original_aspect_ratio=decrease,pad=192:192:(ow-iw)/2:(oh-ih)/2,format=rgb24"
@@ -211,15 +213,5 @@ fn pose_frames(
         bytes.is_multiple_of(bytes_per_frame) && (1..=u64::from(count)).contains(&observed),
         "Incomplete pose input"
     );
-    let count = observed;
-    let mut pose = Command::new(python);
-    pose.args(["-I", "-B", "-X", "utf8", "-c", POSE])
-        .arg(model)
-        .args([MOVE_SHA, &w.to_string(), &h.to_string(), &count.to_string()])
-        .env("CUDA_VISIBLE_DEVICES", "-1")
-        .env("OMP_NUM_THREADS", "2")
-        .current_dir(dir)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null());
-    execute(&mut pose, dir, "pose", 600, || Ok(false))
+    pose::render(model, dir, w as usize, h as usize, observed as usize)
 }

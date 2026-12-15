@@ -9,7 +9,9 @@ description = "Speech to text on the CPU with no Python: OpenThai2.1 ASR Edge fo
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "api-31", "tls-native"] }
+ingod-onnx.workspace = true
+ort = { version = "=2.0.0-rc.15", default-features = false }
+hound = "3"
 realfft = "3"
 similar = "3"
 zip = { version = "9", default-features = false, features = ["deflate"] }

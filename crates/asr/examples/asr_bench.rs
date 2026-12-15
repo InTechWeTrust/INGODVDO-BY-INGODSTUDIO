@@ -13,6 +13,16 @@ fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
     let ffmpeg = Path::new("ffmpeg");
     let threads = std::env::var("ASR_THREADS").ok().and_then(|v| v.parse().ok()).unwrap_or(8);
+    if args[1] == "stems" {
+        // asr_bench stems MODEL input.wav out_dir
+        let started = Instant::now();
+        let mut model = ingod_asr::stems::Bandit::load(Path::new(&args[2]), ingod_onnx::threads(6))?;
+        let loaded = started.elapsed().as_secs_f64();
+        fs::create_dir_all(&args[4])?;
+        model.split(Path::new(&args[3]), Path::new(&args[4]), || Ok(false))?;
+        println!("loaded in {loaded:.2} s, split in {:.2} s", started.elapsed().as_secs_f64() - loaded);
+        return Ok(());
+    }
     if args[1] == "whisper" {
         // asr_bench whisper MODEL_DIR manifest.jsonl out.jsonl [given]
         let started = Instant::now();

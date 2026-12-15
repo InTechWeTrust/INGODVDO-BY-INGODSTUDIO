@@ -9,16 +9,12 @@
 
 use crate::files::{Pieces, read_npz};
 use anyhow::{Context, Result, ensure};
-use ort::{
-    environment::Environment,
-    session::{Session, builder::GraphOptimizationLevel},
-    value::Tensor,
-};
+use ort::{session::Session, value::Tensor};
 use realfft::{RealFftPlanner, RealToComplex};
 use serde::Deserialize;
 use std::{
     path::{Path, PathBuf},
-    sync::{Arc, OnceLock},
+    sync::Arc,
 };
 
 pub const NAME: &str = "OpenThai2.1-ASR-Edge-20261205";
@@ -244,26 +240,7 @@ impl OpenThai {
 }
 
 /// One ONNX Runtime environment for the app, CPU only.
-fn environment() -> Result<&'static Environment> {
-    static ENVIRONMENT: OnceLock<Environment> = OnceLock::new();
-    if let Some(environment) = ENVIRONMENT.get() {
-        return Ok(environment);
-    }
-    let built = ort::init().with_name("ingod-asr").with_telemetry(false).build()?;
-    Ok(ENVIRONMENT.get_or_init(|| built))
-}
-
-pub(crate) fn session(file: &Path, threads: usize) -> Result<Session> {
-    let build = || -> ort::Result<Session> {
-        Session::builder(environment().map_err(|error| ort::Error::new(error.to_string()))?)?
-            .with_optimization_level(GraphOptimizationLevel::Level3)?
-            .with_intra_threads(threads)?
-            .with_inter_threads(1)?
-            .with_config_entry("session.intra_op.allow_spinning", "0")?
-            .commit_from_file(file)
-    };
-    Ok(build()?)
-}
+pub(crate) use ingod_onnx::session;
 
 fn arg_max(values: &[f32]) -> usize {
     // The first of equal values, as NumPy's argmax.

@@ -496,7 +496,7 @@ pub fn speech_panel(props: &SpeechProps) -> Html {
                         <option value="ko">{lang.t("เกาหลี", "Korean")}</option>
                     </datalist>
                 </label>
-                <div class="snd-form-acts"><button class="primary" {disabled}>{lang.t("เริ่มถอดเสียง", "Start")}</button></div>
+                <div class="snd-form-acts"><button class="primary" disabled={*busy}>{lang.t("เริ่มถอดเสียง", "Start")}</button></div>
             </form>
             if let Some(result) = transcript.as_ref() {
                 <section class="panel fields snd-form" id="speech-transcript">
@@ -523,7 +523,7 @@ pub fn speech_panel(props: &SpeechProps) -> Html {
             </header>
             if !props.python_ready {
                 <div class="q-flag">
-                    <span>{lang.t("สร้างเสียงและถอดเสียงต้องตั้ง Python และโมเดลเสียงก่อน (ฟังและจัดไฟล์ได้เลย)", "Making or transcribing audio needs Python and the speech models (playing and organising works now).")}</span>
+                    <span>{lang.t("สร้างเสียงด้วย VoxCPM2 ต้องตั้ง Python ก่อน (ถอดเสียง แยกเสียง ฟัง และจัดไฟล์ใช้ได้เลย)", "Making voices with VoxCPM2 needs Python first (transcribing, splitting sound, playing and organising work now).")}</span>
                     <button onclick={props.settings.clone()}>{lang.t("เปิดการตั้งค่า", "Open settings")}</button>
                 </div>
             }

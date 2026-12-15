@@ -119,10 +119,7 @@ pub(crate) fn build(desktop: &Desktop, request: MapRequest) -> Result<Asset> {
         MapType::Pose => {
             model = pose_file(&settings)?;
             (
-                ControlMap::Pose {
-                    python: settings.speech.python.as_ref(),
-                    model: &model,
-                },
+                ControlMap::Pose { model: &model },
                 "Pose",
             )
         }

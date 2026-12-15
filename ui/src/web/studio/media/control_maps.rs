@@ -110,7 +110,7 @@ pub(super) fn map_builder(props: &MapProps) -> Html {
                     <small class="file-name" title={file.clone()}>{leaf(file)}</small>
                 }
                 if *pose {
-                    <small>{lang.t("ใช้ Speech Python พร้อม ONNX Runtime, NumPy และ Pillow ติดตั้งเฉพาะครั้งแรกจาก Xenova บน Hugging Face","Requires Speech Python with ONNX Runtime, NumPy and Pillow. Install once from Xenova on Hugging Face.")}</small>
+                    <small>{lang.t("ทำงานในแอปบน CPU ไม่ต้องใช้ Python ติดตั้ง MoveNet ครั้งแรกจาก Xenova บน Hugging Face","Runs in the app on the CPU, no Python. Install MoveNet once from Xenova on Hugging Face.")}</small>
                     <button type="button" onclick={process(true)}>{lang.t("ติดตั้ง MoveNet · 9.4 MB","Install MoveNet · 9.4 MB")}</button>
                 }else{
                     <label>{format!("{} · {}%",lang.t("เกณฑ์ตรวจเส้น","Edge threshold"),*threshold)}

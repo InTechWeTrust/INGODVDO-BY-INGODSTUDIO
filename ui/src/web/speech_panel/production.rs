@@ -112,7 +112,7 @@ pub(super) fn production(props: &Props) -> Html {
             if let Some((series,data)) = cast.as_ref().filter(|(series,_)|Some(*series)==*selected) {
                 <div class="sound-modules" key={*series}>
                     <dialogue::Dialogue series={*series} actors={data.actors.clone()} {lang} pending={pending.clone()} ready={props.ready}/>
-                    <inspect::Inspect series={*series} takes={data.takes.clone()} model={data.model.clone()} {lang} pending={pending.clone()} ready={props.ready}/>
+                    <inspect::Inspect series={*series} takes={data.takes.clone()} model={data.model.clone()} {lang} pending={pending.clone()}/>
                 </div>
             }
         </section>

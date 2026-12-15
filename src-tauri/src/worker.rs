@@ -335,7 +335,7 @@ fn render(
     {
         let source = canvas.as_ref().context("Missing input clip")?;
         let clip = desktop.file(spec.input.as_deref().context("Missing input clip")?)?;
-        let follow = ingod_media::FaceFollow::new(std::path::Path::new(&settings.speech.python), &face_model()?)?;
+        let follow = ingod_media::FaceFollow::new(&face_model()?)?;
         let frames = source.repair_frames()?;
         let track = media.face_track(&follow, &clip, &work.join("face"), pick == FacePick::Largest, frames, cancelled)?;
         spec.mask = Some(track.full_mask.to_string_lossy().into_owned());

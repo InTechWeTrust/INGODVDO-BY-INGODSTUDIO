@@ -23,14 +23,10 @@ pub(crate) fn split(
     let model = crate::model_layout::ready(&settings, SoundModel::Stems)?;
     let decoded = scratch(d)?;
     let input = decode(decoded.path(), &settings, &input)?;
-    let work = run_script(
-        d,
-        &settings,
-        SpeechDevice::Cpu,
-        json!({"input":input,"model":model}),
-        "Bandit v2 multi",
-        include_str!("separate.py"),
-    )?;
+    // Bandit runs in the app itself on ONNX Runtime, on the CPU, without Python.
+    let work = scratch(d)?;
+    let mut bandit = ingod_asr::stems::Bandit::load(&model, ingod_onnx::threads(6))?;
+    bandit.split(&input, work.path(), || Ok(false))?;
     publish(
         d,
         series,
