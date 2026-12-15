@@ -286,6 +286,13 @@ enum Request {
         file: String,
     },
     ScanModels,
+    /// The codex.exe used and whether the app's Codex is signed in to ChatGPT.
+    CodexAccount,
+    /// The models of the signed-in ChatGPT account.
+    CodexModels,
+    /// Device sign-in: prints the link and code on stderr, returns once signed in.
+    CodexConnect,
+    CodexLogout,
     ContinuityBook {
         series: Id,
     },
@@ -741,6 +748,20 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
             encode(crate::studio::load_render_spec(desktop, &file)?)
         }
         Request::ScanModels => encode(crate::models::inventory(desktop, None)?),
+        Request::CodexAccount => {
+            encode(ingod_director::subscription::account(&desktop.settings()?.brain.codex_binary)?)
+        }
+        Request::CodexModels => {
+            encode(ingod_director::subscription::models(&desktop.settings()?.brain.codex_binary)?)
+        }
+        Request::CodexConnect => {
+            encode(crate::brain::connect_from_cli(&desktop.settings()?.brain.codex_binary)?)
+        }
+        Request::CodexLogout => {
+            let binary = desktop.settings()?.brain.codex_binary;
+            ingod_director::subscription::logout(&binary)?;
+            encode(ingod_director::subscription::account(&binary)?)
+        }
         Request::GptImage {
             series,
             kind,

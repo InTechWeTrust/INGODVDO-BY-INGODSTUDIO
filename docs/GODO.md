@@ -31,8 +31,14 @@ GODO cannot change settings, delete projects or reach anything outside these ope
 
 ## Brain / สมอง
 
-GODO uses **Settings → AI brain**. The default is Qwen4 on this PC (`qwen4-35b-a3b@basalt`) through the local service on
-`127.0.0.1:1234`, or the bundled Basalt runtime when “managed Basalt” is on. GPT Sub (Codex CLI) also works; then the chat text goes to OpenAI.
+GODO uses **Settings → AI brain** unless its own **Brain** list (under GODO's header) says otherwise: “As in Settings”,
+“This PC” (Qwen4 `qwen4-35b-a3b@basalt` on `127.0.0.1:1234`, or the bundled Basalt runtime when “managed Basalt” is on), or any
+model your ChatGPT account has (“GPT · …”, with its reasoning effort). For GPT, connect the account once in **Settings → AI brain →
+Connect ChatGPT account**: the app shows OpenAI's link and a one-time code (OAuth, the way Hermes Agent does it), you sign in to
+ChatGPT in the browser and enter the code. No Codex CLI is needed; the chat text then goes to OpenAI.
+
+/ GODO เลือกสมองเองได้จากรายการ “สมอง” ใต้หัวแชต: ตามการตั้งค่า, ในเครื่อง หรือโมเดลไหนก็ได้ที่บัญชี ChatGPT มี (เลือกระดับการคิดได้)
+เชื่อมบัญชีครั้งเดียวที่ ตั้งค่า → สมอง → เชื่อมต่อบัญชี ChatGPT: แอปให้ลิงก์และรหัส เข้าสู่ระบบ ChatGPT ในเบราว์เซอร์แล้วใส่รหัส (แบบ Hermes) ไม่ต้องลง Codex CLI
 Long chats are folded into a short summary so they fit the model's context.
 
 ## Skills / สกิล

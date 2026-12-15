@@ -530,6 +530,8 @@ pub struct Settings {
     pub audit: AuditSettings,
     /// The person's own standing instructions for GODO, set from the chat bar.
     pub godo_instructions: String,
+    /// GODO's own brain, chosen in its chat panel. None: GODO uses the AI setting above.
+    pub godo_brain: Option<BrainChoice>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]

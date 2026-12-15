@@ -2121,6 +2121,8 @@ name = "ingod-director"
 version = "1.0.2"
 dependencies = [
  "anyhow",
+ "base64 0.21.7",
+ "dunce",
  "ingod-contracts",
  "ingod-process",
  "reqwest",
@@ -3553,6 +3555,7 @@ dependencies = [
  "rustls-platform-verifier",
  "serde",
  "serde_json",
+ "serde_urlencoded",
  "sync_wrapper",
  "tokio",
  "tokio-rustls",

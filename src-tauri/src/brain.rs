@@ -6,10 +6,88 @@ use crate::{
     desktop::Desktop,
 };
 use anyhow::Result;
-use ingod_contracts::{BrainProvider, BrainSettings, DEFAULT_PROMPT_MODEL, Settings};
+use ingod_contracts::{
+    AccountModel, BrainProvider, BrainSettings, CodexAccount, DEFAULT_PROMPT_MODEL, DeviceCode,
+    Settings,
+};
 use ingod_director::subscription;
 use serde_json::Value;
-use tauri::State;
+use std::sync::atomic::{AtomicBool, Ordering};
+use tauri::{AppHandle, Emitter, State};
+
+static CONNECT_CANCEL: AtomicBool = AtomicBool::new(false);
+static CONNECTING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// The codex.exe found, its version and whether the app's Codex is signed in to ChatGPT.
+#[tauri::command]
+pub async fn codex_account(binary: String) -> Reply<CodexAccount> {
+    blocking(move || subscription::account(&binary)).await
+}
+
+/// The models the signed-in ChatGPT account may use, with their reasoning efforts.
+#[tauri::command]
+pub async fn codex_models(binary: String) -> Reply<Vec<AccountModel>> {
+    blocking(move || subscription::models(&binary)).await
+}
+
+/// Connect a ChatGPT account with a one-time code (device sign-in). The link and the code go to
+/// the window as `codex-device-code` and OpenAI's page opens in the browser; the call returns
+/// once the person has entered the code and Codex reports the sign-in.
+#[tauri::command]
+pub async fn codex_connect(app: AppHandle, binary: String) -> Reply<CodexAccount> {
+    blocking(move || {
+        let _one = CONNECTING
+            .try_lock()
+            .map_err(|_| anyhow::anyhow!("A sign-in is already waiting for its code"))?;
+        CONNECT_CANCEL.store(false, Ordering::SeqCst);
+        subscription::device_login(
+            &binary,
+            |code| {
+                let _ = app.emit("codex-device-code", code);
+                let _ = open_sign_in_page(&code.url);
+            },
+            || CONNECT_CANCEL.load(Ordering::SeqCst),
+        )?;
+        subscription::account(&binary)
+    })
+    .await
+}
+
+#[tauri::command]
+pub fn codex_connect_cancel() {
+    CONNECT_CANCEL.store(true, Ordering::SeqCst);
+}
+
+/// Opens OpenAI's sign-in page again in the default browser.
+#[tauri::command]
+pub fn codex_open_sign_in(url: String) -> Reply<()> {
+    crate::commands::reply(open_sign_in_page(&url))
+}
+
+/// Only OpenAI's own https pages are opened.
+pub(crate) fn open_sign_in_page(url: &str) -> Result<()> {
+    anyhow::ensure!(
+        (url.starts_with("https://auth.openai.com/") || url.starts_with("https://chatgpt.com/"))
+            && url.len() <= 300
+            && !url.chars().any(|c| c.is_control() || c.is_whitespace() || c == '"'),
+        "Not an OpenAI sign-in page"
+    );
+    std::process::Command::new("explorer.exe").arg(url).spawn()?;
+    Ok(())
+}
+
+/// For the CLI: the code is printed on stderr while the sign-in waits.
+pub(crate) fn connect_from_cli(binary: &str) -> Result<CodexAccount> {
+    subscription::device_login(
+        binary,
+        |DeviceCode { url, code }| {
+            eprintln!("Open {url} , sign in to ChatGPT and enter the code: {code}");
+            let _ = open_sign_in_page(url);
+        },
+        || false,
+    )?;
+    subscription::account(binary)
+}
 
 #[tauri::command]
 pub async fn subscription_status(binary: String) -> Reply<bool> {

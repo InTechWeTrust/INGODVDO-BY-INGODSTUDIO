@@ -33,7 +33,8 @@ struct AppBrain<'a>(&'a Desktop);
 
 impl Brain for AppBrain<'_> {
     fn think(&self, instructions: &str, request: &str) -> Result<String> {
-        let settings = self.0.settings()?;
+        let mut settings = self.0.settings()?;
+        settings.brain = settings.brain.with_choice(settings.godo_brain.as_ref());
         if settings.brain.provider == ingod_contracts::BrainProvider::Local {
             // Clips may be rendering: wait for the GPU between renders rather than fail.
             self.0
@@ -459,6 +460,34 @@ pub async fn godo_save_instructions(desktop: State<'_, Desktop>, text: String) -
         anyhow::ensure!(text.chars().count() <= 4000, "คำสั่งยาวเกิน 4000 ตัวอักษร");
         let mut settings = desktop.settings()?;
         settings.godo_instructions = text.trim().to_owned();
+        crate::commands::update_settings(&desktop, &settings)
+    })
+    .await
+}
+
+/// GODO's own brain choice (None: the AI setting) and the AI setting itself.
+#[tauri::command]
+pub async fn godo_brain(desktop: State<'_, Desktop>) -> Reply<Value> {
+    let desktop = desktop.inner().clone();
+    blocking(move || {
+        let settings = desktop.settings()?;
+        Ok(json!({"choice": settings.godo_brain, "app": settings.brain}))
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn godo_set_brain(
+    desktop: State<'_, Desktop>,
+    choice: Option<ingod_contracts::BrainChoice>,
+) -> Reply<()> {
+    let desktop = desktop.inner().clone();
+    blocking(move || {
+        if let Some(choice) = &choice {
+            choice.validate().map_err(anyhow::Error::msg)?;
+        }
+        let mut settings = desktop.settings()?;
+        settings.godo_brain = choice;
         crate::commands::update_settings(&desktop, &settings)
     })
     .await

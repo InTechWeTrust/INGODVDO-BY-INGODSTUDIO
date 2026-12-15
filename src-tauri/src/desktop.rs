@@ -130,6 +130,10 @@ impl Desktop {
             );
         }
         let store = Store::open(database)?;
+        // The app's own ChatGPT sign-in for Codex, apart from the person's Codex CLI.
+        if !cfg!(test) {
+            ingod_director::subscription::set_home(root.join("codex"));
+        }
         // Tests keep every folder inside their own data folder.
         let isolated = cfg!(test) || std::env::var_os("INGODVDO_DATA").is_some();
         let executable_dir = if isolated {

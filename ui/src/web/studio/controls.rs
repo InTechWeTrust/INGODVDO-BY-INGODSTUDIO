@@ -444,7 +444,7 @@ pub fn prompt_panel(props: &PromptProps) -> Html {
         format!(
             "{} GPT Sub {} ({}) · {}",
             lang.t("สมอง:", "Brain:"),
-            props.brain.model.title(),
+            props.brain.model_title(),
             props.brain.effort.as_str(),
             lang.t("ข้อความในกล่องนี้จะถูกส่งไป OpenAI", "this text is sent to OpenAI")
         )

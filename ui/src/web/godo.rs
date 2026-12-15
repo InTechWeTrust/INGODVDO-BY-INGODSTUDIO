@@ -40,6 +40,39 @@ struct Turn {
 
 const AUTOPILOT: &str = "godo-autopilot";
 
+/// GODO's brain as the chat panel shows it: its own choice (None: the AI setting) and the AI setting.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+struct BrainState {
+    choice: Option<BrainChoice>,
+    app: BrainSettings,
+}
+
+/// The value of the brain list: "" follows the AI setting, "local" the PC, "gpt:<model>" the
+/// ChatGPT account ("gpt:" its default model).
+fn brain_value(choice: &Option<BrainChoice>) -> String {
+    match choice {
+        None => String::new(),
+        Some(c) if c.provider == BrainProvider::Local => "local".into(),
+        Some(c) => format!("gpt:{}", c.model),
+    }
+}
+
+fn brain_choice(value: &str, effort: Effort, models: &[AccountModel]) -> Option<Option<BrainChoice>> {
+    Some(match value {
+        "" => None,
+        "local" => Some(BrainChoice { provider: BrainProvider::Local, ..Default::default() }),
+        _ => {
+            let model = value.strip_prefix("gpt:")?.to_owned();
+            let effort = models
+                .iter()
+                .find(|m| m.id == model)
+                .map(|m| m.default_effort)
+                .unwrap_or(effort);
+            Some(BrainChoice { provider: BrainProvider::Subscription, model, effort })
+        }
+    })
+}
+
 #[derive(Properties, PartialEq)]
 pub struct GodoProps {
     pub lang: Lang,
@@ -99,6 +132,69 @@ pub fn godo(props: &GodoProps) -> Html {
             || ASK.with(|ask| *ask.borrow_mut() = None)
         });
     }
+
+    // GODO's brain: the PC or the ChatGPT account (any model the account has).
+    let brain = use_state(|| None::<BrainState>);
+    let gpt_models = use_state(Vec::<AccountModel>::new);
+    let gpt_ready = use_state(|| None::<bool>);
+    {
+        let (brain, gpt_models, gpt_ready, error) = (brain.clone(), gpt_models.clone(), gpt_ready.clone(), error.clone());
+        use_effect_with(*open, move |&is_open| {
+            if is_open {
+                spawn_local(async move {
+                    let state = match invoke::<BrainState>("godo_brain", json!({})).await {
+                        Ok(state) => state,
+                        Err(e) => return error.set(e),
+                    };
+                    let binary = json!({"binary": state.app.codex_binary.trim()});
+                    brain.set(Some(state));
+                    let ready = invoke::<CodexAccount>("codex_account", binary.clone())
+                        .await
+                        .is_ok_and(|a| a.signed_in);
+                    gpt_ready.set(Some(ready));
+                    if ready && let Ok(list) = invoke::<Vec<AccountModel>>("codex_models", binary).await {
+                        gpt_models.set(list);
+                    }
+                });
+            }
+        });
+    }
+    let set_brain = {
+        let (brain, error) = (brain.clone(), error.clone());
+        Callback::from(move |choice: Option<BrainChoice>| {
+            let (brain, error) = (brain.clone(), error.clone());
+            spawn_local(async move {
+                match invoke::<()>("godo_set_brain", json!({"choice": choice})).await {
+                    Ok(()) => {
+                        if let Some(state) = (*brain).clone() {
+                            brain.set(Some(BrainState { choice, ..state }));
+                        }
+                    }
+                    Err(e) => error.set(e),
+                }
+            });
+        })
+    };
+    let pick_brain = {
+        let (brain, gpt_models, set_brain) = (brain.clone(), gpt_models.clone(), set_brain.clone());
+        Callback::from(move |event: Event| {
+            let value = event.target_unchecked_into::<HtmlSelectElement>().value();
+            let effort = brain.as_ref().map(|b| b.app.effort).unwrap_or_default();
+            if let Some(choice) = brain_choice(&value, effort, &gpt_models) {
+                set_brain.emit(choice);
+            }
+        })
+    };
+    let pick_effort = {
+        let (brain, set_brain) = (brain.clone(), set_brain.clone());
+        Callback::from(move |event: Event| {
+            let value = event.target_unchecked_into::<HtmlSelectElement>().value();
+            let (Some(effort), Some(Some(choice))) = (Effort::parse(&value), brain.as_ref().map(|b| b.choice.clone())) else {
+                return;
+            };
+            set_brain.emit(Some(BrainChoice { effort, ..choice }));
+        })
+    };
 
     {
         let chat = chat.clone();
@@ -399,6 +495,9 @@ pub fn godo(props: &GodoProps) -> Html {
                 <button type="button" class="godo-icon" onclick={fresh} title={lang.t("แชตใหม่", "New chat")}>{"＋"}</button>
                 <button type="button" class="godo-icon" onclick={toggle_open} title={lang.t("ปิด", "Close")}>{"✕"}</button>
             </header>
+            if let Some(state) = brain.as_ref() {
+                {brain_bar(lang, state, &gpt_models, *gpt_ready, pick_brain, pick_effort)}
+            }
             if let Some(text) = setup.as_ref() {
                 <div class="godo-setup">
                     <label for="godo-setup-text">{lang.t("คำสั่งประจำ: GODO ทำตามทุกแชต", "Standing instructions: GODO follows them in every chat")}</label>
@@ -496,5 +595,58 @@ pub fn godo(props: &GodoProps) -> Html {
                 </div>
             </form>
         </aside>
+    </>}
+}
+
+/// The brain list under GODO's header: the AI setting, the PC, or a model of the ChatGPT account.
+fn brain_bar(
+    lang: Lang,
+    state: &BrainState,
+    models: &[AccountModel],
+    ready: Option<bool>,
+    pick: Callback<Event>,
+    pick_effort: Callback<Event>,
+) -> Html {
+    let value = brain_value(&state.choice);
+    let follow = if state.app.provider == BrainProvider::Subscription {
+        format!("GPT · {}", state.app.model_title())
+    } else {
+        lang.t("ในเครื่อง", "this PC").to_owned()
+    };
+    let gpt = state.choice.as_ref().filter(|c| c.provider == BrainProvider::Subscription);
+    let listed = gpt.is_none_or(|c| c.model.is_empty() || models.iter().any(|m| m.id == c.model));
+    let efforts = gpt
+        .map(|c| efforts_for(models, &c.model))
+        .unwrap_or_default();
+    html! {<>
+        <div class="godo-brain">
+            <label for="godo-brain">{lang.t("สมอง", "Brain")}</label>
+            <select id="godo-brain" key={format!("{value}-{}", models.len())} onchange={pick}
+                title={lang.t("GODO คิดด้วยสมองไหน: ในเครื่อง หรือบัญชี ChatGPT (เลือกโมเดลตามที่บัญชีมี)", "What GODO thinks with: this PC or your ChatGPT account (any model the account has)")}>
+                <option value="" selected={value.is_empty()}>{format!("{} ({follow})", lang.t("ตามการตั้งค่า", "As in Settings"))}</option>
+                <option value="local" selected={value == "local"}>{lang.t("ในเครื่อง · Qwen4 / localhost", "This PC · Qwen4 / localhost")}</option>
+                <option value="gpt:" selected={value == "gpt:"}>{lang.t("GPT · ค่าเริ่มต้นของบัญชี", "GPT · account default")}</option>
+                {for models.iter().map(|m| {
+                    let v = format!("gpt:{}", m.id);
+                    html! {<option value={v.clone()} selected={v == value}>{format!("GPT · {}", m.title)}</option>}
+                })}
+                if !listed {
+                    <option value={value.clone()} selected=true>{format!("GPT · {}", gpt.map(|c| c.model.as_str()).unwrap_or_default())}</option>
+                }
+            </select>
+            if let Some(choice) = gpt {
+                <select key={format!("effort-{}-{}", choice.model, models.len())} onchange={pick_effort}
+                    aria-label={lang.t("ระดับการคิด", "Reasoning effort")}>
+                    {for efforts.iter().map(|e| html! {
+                        <option value={e.as_str()} selected={*e == choice.effort}>{e.as_str()}</option>
+                    })}
+                </select>
+            }
+        </div>
+        if gpt.is_some() && ready == Some(false) {
+            <small class="godo-brain-note error-text">{lang.t(
+                "ยังไม่ได้เชื่อมต่อบัญชี ChatGPT: ไปที่ ตั้งค่า → สมอง แล้วกด เชื่อมต่อบัญชี ChatGPT",
+                "No ChatGPT account connected: open Settings → AI brain and press Connect ChatGPT account")}</small>
+        }
     </>}
 }

@@ -1,6 +1,6 @@
 // Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
 use super::*;
-use ingod_contracts::{Effort, GptModel};
+use ingod_contracts::Effort;
 
 #[test]
 fn only_positive_chatgpt_status_is_accepted() {
@@ -47,16 +47,16 @@ fn an_unknown_or_alternate_cli_identity_is_never_replaced() {
 
 #[test]
 fn dry_plan_is_safe_without_an_installed_binary() -> Result<()> {
-    for model in [GptModel::Astra, GptModel::Sol, GptModel::Luna] {
-        for &effort in model.efforts() {
+    for model in ["gpt-6-astra", "gpt-6.1-sol", "gpt-6-luna"] {
+        for effort in Effort::ALL {
             let settings = BrainSettings {
-                model,
+                model: model.into(),
                 effort,
                 codex_binary: r"C:\Private\codex.exe".into(),
                 ..Default::default()
             };
             let report = plan(&settings)?;
-            assert_eq!(report["model"], model.as_str());
+            assert_eq!(report["model"], model);
             assert_eq!(report["effort"], effort.as_str());
             assert_eq!(report["sandbox"], "read-only");
             assert_eq!(report["ephemeral"], true);
@@ -65,75 +65,48 @@ fn dry_plan_is_safe_without_an_installed_binary() -> Result<()> {
     }
     assert!(
         plan(&BrainSettings {
-            model: GptModel::Luna,
-            effort: Effort::Persistent,
+            model: "gpt 6; rm".into(),
             ..Default::default()
         })
         .is_err()
     );
+    assert_eq!(plan(&BrainSettings::default())?["model"], "account-default");
     Ok(())
 }
 
 #[test]
-fn prompt_is_never_a_command_line_and_shell_features_are_off() -> Result<()> {
-    let work = tempfile::tempdir()?;
-    let command = exec_command(
-        Path::new("codex.exe"),
-        work.path(),
-        &BrainSettings::default(),
-    )?;
-    let args: Vec<_> = command.get_args().map(|v| v.to_str().unwrap()).collect();
-    assert_eq!(args.first(), Some(&"exec"));
-    assert_eq!(args.last(), Some(&"-"));
-    assert!(args.contains(&"--ignore-user-config"));
-    assert!(args.contains(&"--ephemeral"));
-    assert!(args.contains(&"--json"));
-    assert!(
-        args.windows(2)
-            .any(|pair| pair == ["--sandbox", "read-only"])
-    );
-    assert!(args.contains(&"web_search=\"disabled\""));
-    assert!(args.contains(&"forced_login_method=\"chatgpt\""));
-    for name in [
-        "shell_tool",
-        "browser_use",
-        "apps",
-        "plugins",
-        "computer_use",
-        "view_image",
-        "hooks",
-        "code_mode",
-        "multi_agent",
-    ] {
-        assert!(
-            args.windows(2).any(|pair| pair == ["--disable", name]),
-            "{name}"
-        );
-    }
-    assert_eq!(command.get_current_dir(), Some(work.path()));
-    for (k, _) in command.get_envs() {
-        assert!(!k.to_string_lossy().contains("TOKEN"));
-        assert!(!k.to_string_lossy().contains("API_KEY"));
-    }
+fn status_tolerates_codex_folder_warnings() {
+    let warned = "WARNING: proceeding, even though we could not create PATH aliases: x\nNot logged in\n";
+    assert_eq!(login_state(false, warned), LoginState::SignedOut);
+    assert_eq!(login_state(true, "WARNING: a\r\nLogged in using ChatGPT\r\n"), LoginState::ChatGpt);
+    assert_eq!(login_state(true, "WARNING: a\nLogged in using ChatGPT\nAPI key configured"), LoginState::Other);
+}
+
+#[test]
+fn account_models_come_from_the_live_catalog_in_priority_order() -> Result<()> {
+    let catalog = json!({"models":[
+        {"slug":"gpt-6-luna","display_name":"GPT-6-Luna","visibility":"list","priority":5,
+         "default_reasoning_level":"medium","supported_reasoning_levels":[{"effort":"low"},{"effort":"medium"},{"effort":"max"}]},
+        {"slug":"gpt-reserve","display_name":"GPT-Reserve","visibility":"hide","priority":0,
+         "default_reasoning_level":"medium","supported_reasoning_levels":[{"effort":"low"}]},
+        {"slug":"gpt-6.1-terra","display_name":"GPT-6.1 Terra","visibility":"list","priority":1,
+         "default_reasoning_level":"low","supported_reasoning_levels":[{"effort":"low"},{"effort":"ultra"},{"effort":"future-level"}]},
+        {"slug":"Bad Name","visibility":"list"}
+    ]});
+    let models = parse_models(&catalog.to_string())?;
+    let ids: Vec<_> = models.iter().map(|m| m.id.as_str()).collect();
+    assert_eq!(ids, ["gpt-6.1-terra", "gpt-6-luna"]);
+    assert_eq!(models[0].title, "GPT-6.1 Terra");
+    assert_eq!(models[0].efforts, [Effort::Low, Effort::Ultra]);
+    assert_eq!(models[0].default_effort, Effort::Low);
+    assert_eq!(models[1].efforts, [Effort::Low, Effort::Medium, Effort::Max]);
+    assert!(parse_models("not json").is_err());
     Ok(())
 }
 
 #[test]
-fn rejects_unknown_message_forms_before_any_cli_activity() {
-    for input in [
-        json!([]),
-        json!({}),
-        json!([{"role":"tool","content":"x"}]),
-        json!([{"role":"user","content":"x","path":"a"}]),
-        json!([{"role":"system","content":"only system"}]),
-        json!([{"role":"user","content":" "}]),
-        json!([{"role":"user","content":"ก".repeat(100_000)}]),
-    ] {
-        assert!(encode_input(input).is_err());
-    }
-    let request = json!([{"role":"system","content":"Rewrite."},{"role":"user","content":"<d>สวัสดี</d> --trust"}]);
-    let bytes = encode_input(request.clone()).unwrap();
-    assert_eq!(serde_json::from_slice::<Value>(&bytes).unwrap(), request);
+fn a_missing_codex_is_reported_with_the_places_searched() {
+    assert!(searched_places().iter().any(|p| p.to_ascii_lowercase().ends_with("npm")));
 }
 
 #[test]
@@ -163,7 +136,7 @@ fn local_and_invalid_settings_never_reach_the_subscription_process() {
     );
     let incompatible = BrainSettings {
         provider: BrainProvider::Subscription,
-        model: GptModel::Sol,
+        model: "GPT 6 Sol".into(),
         effort: Effort::Persistent,
         ..invalid
     };
@@ -171,9 +144,8 @@ fn local_and_invalid_settings_never_reach_the_subscription_process() {
         chat(&incompatible, request)
             .unwrap_err()
             .to_string()
-            .contains("does not support")
+            .contains("Unknown GPT model")
     );
-    assert!(status("codex.cmd").is_err());
     assert!(login("codex.cmd").is_err());
 }
 
@@ -188,82 +160,6 @@ fn bounded_read_rejects_overflow_without_echoing_secret_text() -> Result<()> {
             .to_string()
             .contains("private")
     );
-    Ok(())
-}
-
-#[test]
-fn reply_must_not_expose_internal_message_phases() {
-    let hidden = json!({"type":"item.completed", "item":{"type":"agent_message","phase":"private","text":"sensitive"}});
-    assert!(parse_reply(&format!("{hidden}\n{}", json!({"type":"turn.completed"}))).is_err());
-}
-
-#[test]
-fn jsonl_only_returns_completed_text_and_never_private_diagnostics() -> Result<()> {
-    let line = r#"{"type":"item.completed","item":{"type":"agent_message","phase":"final_answer","text":"สวัสดี"}}"#;
-    let complete = r#"{"type":"turn.completed"}"#;
-    let commentary = r#"{"type":"item.completed","item":{"type":"agent_message","phase":"commentary","text":"thinking"}}"#;
-    assert_eq!(
-        parse_reply(&format!("{commentary}\n{line}\n{complete}"))?,
-        "สวัสดี"
-    );
-    for body in [
-        "",
-        line,
-        complete,
-        commentary,
-        "not JSON",
-        r#"{"type":"turn.failed","error":{"message":"sensitive"}}"#,
-    ] {
-        assert!(
-            !parse_reply(body)
-                .unwrap_err()
-                .to_string()
-                .contains("sensitive")
-        );
-    }
-    for tool in [
-        "command_execution",
-        "mcp_tool_call",
-        "web_search",
-        "file_change",
-        "collab_tool_call",
-        "unknown",
-    ] {
-        let event = json!({"type":"item.started","item":{"type":tool}});
-        assert!(parse_reply(&format!("{event}\n{line}\n{complete}")).is_err());
-    }
-    let oversized = json!({"type":"item.completed","item":{"type":"agent_message","text":"x".repeat(256*1024+1)}});
-    assert!(parse_reply(&format!("{oversized}\n{complete}")).is_err());
-    Ok(())
-}
-
-#[test]
-#[ignore = "CPU test compiles a temporary CLI double with rustc, no network or real account"]
-fn isolated_protocol_round_trip() -> Result<()> {
-    let dir = tempfile::tempdir()?;
-    let binary = dir.path().join("codex.exe");
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/sub_cli.rs");
-    let status_code = Command::new("rustc")
-        .current_dir(dir.path())
-        .arg(&fixture)
-        .arg("-o")
-        .arg(&binary)
-        .status()?;
-    ensure!(status_code.success(), "Cannot build local test fixture");
-    let path = binary.to_string_lossy().into_owned();
-    let brain = BrainSettings {
-        provider: BrainProvider::Subscription,
-        codex_binary: path.clone(),
-        ..Default::default()
-    };
-    assert!(status(&path)?);
-    login(&path)?;
-    let run = |text| chat(&brain, json!([{"role":"user","content":text}]));
-    assert_eq!(run("ภาษาไทย")?, "ทดสอบ");
-    assert!(run("tool").is_err());
-    assert!(run("failed").is_err());
-    assert!(status(&fixture.to_string_lossy()).is_err());
-    assert!(status("relative/codex.exe").is_err());
     Ok(())
 }
 

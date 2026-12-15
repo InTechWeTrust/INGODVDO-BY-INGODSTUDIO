@@ -4,6 +4,7 @@ pub mod audit;
 mod offline;
 pub mod story_edits;
 pub use offline::compose as offline_episode;
+pub mod chatgpt;
 pub mod subscription;
 pub use offline::{has_cues, offline_h3};
 

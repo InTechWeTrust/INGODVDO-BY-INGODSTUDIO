@@ -256,7 +256,7 @@ fn ai_routing_plan_never_contacts_services() -> Result<()> {
         assert!(plan.to_string().contains(model));
         assert!(plan.to_string().contains(effort));
     }
-    let invalid = json!({"op":"brain_plan","brain":{"provider":"subscription","model":"gpt-6-luna","effort":"ultra"}});
+    let invalid = json!({"op":"brain_plan","brain":{"provider":"subscription","model":"GPT 6 Luna","effort":"ultra"}});
     assert!(
         run_request(serde_json::from_value(invalid)?, || panic!(
             "opened profile"
@@ -267,13 +267,13 @@ fn ai_routing_plan_never_contacts_services() -> Result<()> {
 }
 
 #[test]
-fn subscription_uses_catalog_default_when_effort_is_omitted() -> Result<()> {
+fn subscription_uses_medium_when_effort_is_omitted() -> Result<()> {
     let request =
         json!({"op":"brain_plan","brain":{"provider":"subscription","model":"gpt-6.2-sol"}});
     let plan = run_request(serde_json::from_value(request)?, || {
         panic!("unexpected profile")
     })?;
-    assert_eq!(plan["effort"], "low");
+    assert_eq!(plan["effort"], "medium");
     assert_eq!(plan["gpu_used"], false);
     assert_eq!(plan["dry_run"], true);
     Ok(())
@@ -293,10 +293,10 @@ fn saved_subscription_binds_to_prompt_and_cannot_silently_switch_providers() -> 
         )
     };
     save("gpt-6.2-sol", "high")?;
-    assert!(save("gpt-6-luna", "ultra").is_err());
+    assert!(save("GPT 6 Luna", "ultra").is_err());
     let desktop = Desktop::open(root()?)?;
     let settings = desktop.settings()?;
-    assert_eq!(settings.brain.model, ingod_contracts::GptModel::Sol);
+    assert_eq!(settings.brain.model, "gpt-6.2-sol");
     assert_eq!(
         crate::brain::director_model(&settings),
         settings.prompt_model()
@@ -306,9 +306,10 @@ fn saved_subscription_binds_to_prompt_and_cannot_silently_switch_providers() -> 
         ..settings
     };
     assert_eq!(crate::brain::director_model(&other), "other");
+    // Tests never set the app's sign-in folder, so no account is used (never the person's own).
     let err = crate::studio::rewrite_prompt(&desktop, "Quiet river", 4, false).unwrap_err();
     assert!(
-        format!("{err:#}").contains("Cannot find codex.exe"),
+        format!("{err:#}").contains("Connect a ChatGPT account"),
         "{err:?}"
     );
     let saved = run_request(serde_json::from_value(json!({"op":"get_settings"}))?, root)?;

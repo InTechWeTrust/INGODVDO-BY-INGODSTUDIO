@@ -16,7 +16,7 @@ use tauri::State;
 #[tauri::command]
 pub async fn gpt_image_ready(desktop: State<'_, Desktop>) -> Result<bool, String> {
     let desktop = desktop.inner().clone();
-    blocking(move || Ok(subscription::status(&desktop.settings()?.brain.codex_binary).unwrap_or(false))).await
+    blocking(move || Ok(subscription::image_ready(&desktop.settings()?.brain.codex_binary).unwrap_or(false))).await
 }
 
 #[tauri::command]

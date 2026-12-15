@@ -90,7 +90,10 @@ pub async fn save_settings(
     let desktop = desktop.inner().clone();
     blocking(move || {
         // The Settings page does not hold GODO's instructions (the chat bar does): keep the saved ones.
-        settings.godo_instructions = desktop.settings().map(|saved| saved.godo_instructions).unwrap_or_default();
+        // The same for GODO's own brain choice, set in its chat panel.
+        let saved = desktop.settings().unwrap_or_default();
+        settings.godo_instructions = saved.godo_instructions;
+        settings.godo_brain = saved.godo_brain;
         update_settings(&desktop, &settings)?;
         // A projects folder chosen just now plays in the app without a restart.
         use tauri::Manager;
@@ -103,6 +106,9 @@ pub async fn save_settings(
 pub(crate) fn update_settings(desktop: &Desktop, settings: &Settings) -> Result<()> {
     settings.budget.validate().map_err(anyhow::Error::msg)?;
     settings.brain.validate().map_err(anyhow::Error::msg)?;
+    if let Some(choice) = &settings.godo_brain {
+        choice.validate().map_err(anyhow::Error::msg)?;
+    }
     settings.audit.validate().map_err(anyhow::Error::msg)?;
     if !settings.model_root.trim().is_empty() {
         // Whatever folder the user picks, the kind folders are made inside it.

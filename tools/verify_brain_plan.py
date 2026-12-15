@@ -10,13 +10,10 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra", "persistent")
-# Independent acceptance matrix. Changing the app's enum must not silently shrink this test.
-MODELS = {
-    "gpt-6.3-astra": ("medium", EFFORTS),
-    "gpt-6.2-sol": ("low", EFFORTS[:6]),
-    "gpt-6-luna": ("medium", EFFORTS[:5]),
-}
+EFFORTS = ("minimal", "low", "medium", "high", "xhigh", "max", "ultra", "persistent")
+# Any model the ChatGPT account lists is accepted (the list is the account's, read live), so the
+# plan only checks the name's form. A missing effort is "medium".
+MODELS = ("gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna")
 SUBSCRIPTION = {
     "provider": "subscription",
     "sandbox": "read-only",
@@ -40,15 +37,14 @@ def cases():
     yield "existing llama-swap", {"provider": "local", "managed_basalt": False}, LOCAL
     yield "managed Basalt", {"provider": "local", "managed_basalt": True}, MANAGED
     sub = {"provider": "subscription"}
-    yield "default subscription", sub, dict(SUBSCRIPTION, model="gpt-6.3-astra", effort="medium")
-    for model, (default, supported) in MODELS.items():
+    yield "default subscription", sub, dict(SUBSCRIPTION, model="account-default", effort="medium")
+    for model in MODELS:
         settings = dict(sub, model=model)
         expected = dict(SUBSCRIPTION, model=model)
-        yield f"{model} default", settings, dict(expected, effort=default)
+        yield f"{model} default", settings, dict(expected, effort="medium")
         for effort in EFFORTS:
-            check = dict(expected, effort=effort) if effort in supported else f"does not support {effort}"
-            yield f"{model} {effort}", dict(settings, effort=effort), check
-    yield "unknown model", dict(sub, model="unlisted"), "unknown variant"
+            yield f"{model} {effort}", dict(settings, effort=effort), dict(expected, effort=effort)
+    yield "malformed model", dict(sub, model="GPT 6; rm"), "Unknown GPT model"
     yield "unknown effort", dict(sub, effort="faster"), "unknown variant"
     yield "unknown provider", {"provider": "unlisted"}, "unknown variant"
     yield "unknown option", dict(sub, unexpected=True), "unknown field"

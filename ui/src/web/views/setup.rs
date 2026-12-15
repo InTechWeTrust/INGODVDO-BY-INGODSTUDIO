@@ -285,6 +285,7 @@ fn read_settings(d: &FormData, brain: BrainSettings) -> Settings {
         audit: audit::read_audit(d),
         // Set from GODO's chat bar; the app keeps the saved text when this page saves.
         godo_instructions: String::new(),
+        godo_brain: None,
         gpu_ids: d
             .get_all("gpu")
             .iter()
