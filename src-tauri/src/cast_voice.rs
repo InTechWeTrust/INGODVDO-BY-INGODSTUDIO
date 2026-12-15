@@ -64,13 +64,7 @@ fn voice(desktop: &Desktop, settings: &Settings, job: &Job, spec: &mut RenderSpe
         return Ok(Cast { note: Some("ไม่มีบทพูด <d>…</d> ในคลิปนี้ ใช้เสียงที่ Tela สร้าง".into()), ..Cast::default() });
     }
     // Text-to-speech is needed to voice the lines, or to make a voice for a character without one.
-    let speech_ready = || -> Result<()> {
-        ensure!(
-            !settings.speech.python.trim().is_empty(),
-            "ยังไม่ได้ตั้ง Python สำหรับเสียงพูดในตั้งค่า"
-        );
-        model_layout::ready(settings, SoundModel::Tts).map(|_| ())
-    };
+    let speech_ready = || -> Result<()> { model_layout::ready(settings, SoundModel::Tts).map(|_| ()) };
     if settings.speech.exact_voice {
         speech_ready()?;
     }

@@ -11,8 +11,6 @@ mod shelf;
 pub struct SpeechProps {
     pub visible: bool,
     pub output: String,
-    pub python_ready: bool,
-    pub settings: Callback<MouseEvent>,
     pub lang: Lang,
 }
 
@@ -272,7 +270,7 @@ pub fn speech_panel(props: &SpeechProps) -> Html {
             });
         })
     };
-    let disabled = *busy || !props.python_ready;
+    let disabled = *busy;
     let device = |current: UseStateHandle<SpeechDevice>| {
         html! {
             <label class="field">{lang.t("อุปกรณ์สร้างเสียง", "Processing device")}<select name="device"
@@ -509,7 +507,7 @@ pub fn speech_panel(props: &SpeechProps) -> Html {
                 </section>
             }
         </div>
-        <production::Production visible={props.visible && *tab == Tab::Words} ready={props.python_ready && !*busy} {lang}/>
+        <production::Production visible={props.visible && *tab == Tab::Words} ready={!*busy} {lang}/>
     </>};
     html! {
         <section class="snd-page" hidden={!props.visible}>
@@ -521,12 +519,6 @@ pub fn speech_panel(props: &SpeechProps) -> Html {
                 </div>
                 <button onclick={go(Tab::Words)}>{lang.t("ถอดเสียง · ทำซับ", "Transcribe · Subtitles")}</button>
             </header>
-            if !props.python_ready {
-                <div class="q-flag">
-                    <span>{lang.t("สร้างเสียงด้วย VoxCPM2 ต้องตั้ง Python ก่อน (ถอดเสียง แยกเสียง ฟัง และจัดไฟล์ใช้ได้เลย)", "Making voices with VoxCPM2 needs Python first (transcribing, splitting sound, playing and organising work now).")}</span>
-                    <button onclick={props.settings.clone()}>{lang.t("เปิดการตั้งค่า", "Open settings")}</button>
-                </div>
-            }
             if let Some(status) = status.as_ref() {{status_view(status, lang)}}
             <nav class="snd-tabs" role="tablist" aria-label={lang.t("ชั้นในคลังเสียง", "Library shelves")}>
                 {for Tab::ALL.into_iter().map(|item| html! {

@@ -275,31 +275,15 @@ pub fn model_library(props: &LibraryProps) -> Html {
                         .cloned()
                         .collect();
                     queue.sort_by_key(|entry| (category_of(entry), entry.name.clone()));
-                    let speech = invoke::<Value>("speech_runtime", json!({})).await.unwrap_or_default();
-                    let need_speech = speech["ready"] == false && speech["can_install"] == true;
-                    let mut steps: Vec<(String, Step)> = Vec::new();
-                    if need_speech {
-                        steps.push((lang.t("Python สำหรับเสียง (ติดตั้งครั้งแรก)", "Speech Python (first setup)").into(), Step::Waiting));
-                    }
-                    steps.extend(queue.iter().map(|entry| (entry.name.clone(), Step::Waiting)));
+                    let mut steps: Vec<(String, Step)> =
+                        queue.iter().map(|entry| (entry.name.clone(), Step::Waiting)).collect();
                     if steps.is_empty() {
                         return;
                     }
                     *stop.borrow_mut() = false;
                     fast.set(steps.clone());
                     notice.set(None);
-                    let mut index = 0;
-                    if need_speech {
-                        steps[0].1 = Step::Running;
-                        fast.set(steps.clone());
-                        steps[0].1 = match invoke::<String>("setup_speech_runtime", json!({})).await {
-                            Ok(_) => Step::Done,
-                            Err(error) => Step::Failed(error),
-                        };
-                        fast.set(steps.clone());
-                        index = 1;
-                    }
-                    for entry in &queue {
+                    for (index, entry) in queue.iter().enumerate() {
                         if *stop.borrow() {
                             for step in &mut steps[index..] {
                                 step.1 = Step::Stopped;
@@ -317,7 +301,6 @@ pub fn model_library(props: &LibraryProps) -> Html {
                             Err(error) => Step::Failed(error),
                         };
                         fast.set(steps.clone());
-                        index += 1;
                     }
                     fast.set(steps);
                     busy.set(None);

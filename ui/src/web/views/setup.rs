@@ -177,11 +177,10 @@ pub fn settings_view(props: &SettingsProps) -> Html {
                 <details class="panel settings-detail">
                     <summary>{lang.t("โมเดลเสียงในเครื่อง (ASR · TTS · Audio)", "Local sound models (ASR · TTS · Audio)")}</summary>
                     <div class="fields">
-                    <PathField {lang} name="speech_python" label={lang.t("Python สำหรับ Speech", "Python for speech")} kind="program" initial={settings.speech.python.clone()}/>
                     <SpeechSetup {lang}/>
                     <small class="muted">{lang.t(
-                        "แอปหาโมเดลเสียงแต่ละตัวตามลำดับเดียวกัน: พาธที่ตั้งไว้ด้านล่าง → ตัวแปร INGOD_ASR_MODEL / INGOD_THAI_ASR_MODEL / INGOD_TTS_MODEL / INGOD_BANDIT_ONNX → โฟลเดอร์ Models\\ASR, Models\\TTS, Models\\Audio เว้นว่างไว้ถ้าวางไฟล์ในโฟลเดอร์ Models แล้ว ถอดเสียงทำในแอปเองบน CPU ไม่ใช้ Python: เสียงไทยใช้ OpenThai ภาษาอื่นใช้ Whisper",
-                        "Each sound model is found in the same order: the path below → INGOD_ASR_MODEL / INGOD_THAI_ASR_MODEL / INGOD_TTS_MODEL / INGOD_BANDIT_ONNX → Models\\ASR, Models\\TTS, Models\\Audio. Leave a path blank when the model is in the Models folder. Speech to text runs inside the app on the CPU, with no Python: Thai uses OpenThai, other languages Whisper.")}</small>
+                        "แอปหาโมเดลเสียงแต่ละตัวตามลำดับเดียวกัน: พาธที่ตั้งไว้ด้านล่าง → ตัวแปร INGOD_ASR_MODEL / INGOD_THAI_ASR_MODEL / INGOD_TTS_MODEL / INGOD_BANDIT_ONNX → โฟลเดอร์ Models\\ASR, Models\\TTS, Models\\Audio เว้นว่างไว้ถ้าวางไฟล์ในโฟลเดอร์ Models แล้ว ทุกอย่างทำในแอปเอง ไม่ใช้ Python: ถอดเสียงบน CPU (ไทยใช้ OpenThai ภาษาอื่นใช้ Whisper) และสร้างเสียงด้วย VoxCPM2 บน audio.cpp (ติดตั้งโมเดลกับ runtime จากคลัง Model)",
+                        "Each sound model is found in the same order: the path below → INGOD_ASR_MODEL / INGOD_THAI_ASR_MODEL / INGOD_TTS_MODEL / INGOD_BANDIT_ONNX → Models\\ASR, Models\\TTS, Models\\Audio. Leave a path blank when the model is in the Models folder. Everything runs in the app, with no Python: speech to text on the CPU (OpenThai for Thai, Whisper for other languages) and voices with VoxCPM2 on audio.cpp (install the model and its runtime from the model checklist).")}</small>
                     <PathField {lang} name="thai_asr_model" label={lang.t("ASR ไทย · โฟลเดอร์ OpenThai2.1-ASR-Edge-20261205 (ไม่บังคับ)", "Thai ASR · OpenThai2.1-ASR-Edge-20261205 folder (optional)")} kind="folder" initial={settings.speech.thai_asr_model.clone()}/>
                     <PathField {lang} name="asr_model" label={lang.t("ASR ภาษาอื่น · โฟลเดอร์ whisper-large-v3-onnx (ไม่บังคับ)", "ASR, other languages · whisper-large-v3-onnx folder (optional)")} kind="folder" initial={settings.speech.asr_model.clone()}/>
                     <fieldset class="drama3-terms" id="openthai-settings">
@@ -287,7 +286,7 @@ fn read_settings(d: &FormData, brain: BrainSettings) -> Settings {
         export_folder: field(d, "export_folder"),
         projects_folder: field(d, "projects_folder"),
         speech: SpeechSettings {
-            python: field(d, "speech_python"),
+            python: String::new(),
             asr_model: field(d, "asr_model"),
             thai_asr_model: field(d, "thai_asr_model"),
             openthai_terms: d.has("openthai_terms"),
@@ -413,12 +412,12 @@ struct SpeechSetupProps {
     lang: Lang,
 }
 
-/// "Install for me": the installer's download step again (uv, Tela, Bandit v2, the speech Python,
-/// each pinned) for a step that failed; fills the Python field above.
+/// "Install for me": the installer's download step again (Tela, Basalt, Bandit v2, each pinned) for
+/// a step that failed.
 #[function_component(SpeechSetup)]
 fn speech_setup(props: &SpeechSetupProps) -> Html {
     let lang = props.lang;
-    let state = use_state(|| None::<Result<String, String>>);
+    let state = use_state(|| None::<Result<(), String>>);
     let busy = use_state(|| false);
     let install = {
         let (state, busy) = (state.clone(), busy.clone());
@@ -426,20 +425,7 @@ fn speech_setup(props: &SpeechSetupProps) -> Html {
             let (state, busy) = (state.clone(), busy.clone());
             busy.set(true);
             spawn_local(async move {
-                let result = match invoke::<Value>("setup_runtimes", json!({})).await {
-                    Ok(_) => invoke::<Value>("speech_runtime", json!({}))
-                        .await
-                        .map(|status| status["python"].as_str().unwrap_or_default().to_owned()),
-                    Err(error) => Err(error),
-                };
-                if let Ok(path) = &result
-                    && let Some(input) = web_sys::window()
-                        .and_then(|w| w.document())
-                        .and_then(|d| d.query_selector("input[name=speech_python]").ok().flatten())
-                        .and_then(|e| e.dyn_into::<web_sys::HtmlInputElement>().ok())
-                {
-                    input.set_value(path);
-                }
+                let result = invoke::<Value>("setup_runtimes", json!({})).await.map(|_| ());
                 state.set(Some(result));
                 busy.set(false);
             });
@@ -448,11 +434,11 @@ fn speech_setup(props: &SpeechSetupProps) -> Html {
     html! {
         <div class="speech-setup">
             <button type="button" class="small" disabled={*busy} onclick={install}>
-                if *busy { <span class="spin" aria-hidden="true"></span>{lang.t(" กำลังติดตั้ง… (ราว 1 GB, หลายนาที)", " Installing… (about 1 GB, several minutes)")} }
-                else { {lang.t("ติดตั้ง runtime ให้อัตโนมัติ (Tela · Bandit v2 · Python เสียง)", "Install the runtimes for me (Tela · Bandit v2 · speech Python)")} }
+                if *busy { <span class="spin" aria-hidden="true"></span>{lang.t(" กำลังติดตั้ง… (หลายนาที)", " Installing… (several minutes)")} }
+                else { {lang.t("ติดตั้ง runtime ให้อัตโนมัติ (Tela · Basalt · Bandit v2)", "Install the runtimes for me (Tela · Basalt · Bandit v2)")} }
             </button>
             {match &*state {
-                Some(Ok(path)) => html! {<small class="muted">{format!("{} {path}", lang.t("ติดตั้งแล้ว:", "Installed:"))}</small>},
+                Some(Ok(())) => html! {<small class="muted">{lang.t("ติดตั้งแล้ว", "Installed")}</small>},
                 Some(Err(error)) => html! {<small class="error-text">{error.clone()}</small>},
                 None => Html::default(),
             }}

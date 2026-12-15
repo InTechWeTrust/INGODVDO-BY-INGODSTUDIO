@@ -537,6 +537,8 @@ pub struct Settings {
 #[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct SpeechSettings {
+    /// No longer used: nothing in the app runs on Python. Kept so settings saved by older versions
+    /// still load.
     pub python: String,
     /// Optional paths set by the user; empty means look in the Models folder.
     /// Whisper large-v3 (ggml) for every language but Thai.

@@ -37,9 +37,6 @@ INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่าน�
 | Component | Version | Author | License | Where |
 | --- | --- | --- | --- | --- |
 | [Tela](https://github.com/sfumato-ai/tela/tree/v0.5.20) (video engine) | 0.5.20, official Windows ZIP (cu134 when the driver runs CUDA 13.4 or newer, else cu128), pinned SHA-256 | ScrapeGraphAI Inc. (d/b/a Sfumato AI) | [Business Source License 1.1](https://github.com/sfumato-ai/tela/blob/v0.5.20/LICENSE) with its own Additional Use Grant (USD 1M Total Finances threshold, hosting limits) | `runtime/Tela-0.5.20` with its `LICENSE` and `THIRD_PARTY_NOTICES.txt` |
-| [uv](https://github.com/astral-sh/uv/releases/tag/0.12.10) (Python installer) | 0.12.10, pinned SHA-256 | Astral Software Inc. | [MIT](https://github.com/astral-sh/uv/blob/main/LICENSE-MIT) or [Apache-2.0](https://github.com/astral-sh/uv/blob/main/LICENSE-APACHE) | `runtime/uv` |
-| CPython for speech ([python-build-standalone](https://github.com/astral-sh/python-build-standalone), installed by uv) | 3.12.14 | Python Software Foundation; build by Astral | [PSF License 2.0](https://docs.python.org/3/license.html) and the licenses of its bundled libraries | `runtime/python` of the workspace |
-| Speech Python packages from [PyPI](https://pypi.org) and [PyTorch](https://download.pytorch.org/whl/cpu), 150 packages, every file pinned by hash in `src-tauri/src/speech/requirements.txt` | as pinned | their authors | each its own; main ones: PyTorch and torchaudio (BSD-style), VoxCPM (Apache-2.0), FunASR (MIT), ModelScope (Apache-2.0), Transformers (Apache-2.0), NumPy, SciPy and soundfile (BSD), librosa (ISC), Pillow (MIT-CMU). Used for VoxCPM2 voices only; speech to text, the sound split, FaceFix and pose maps run in the app without Python | `runtime/speech-python` of the workspace; each package's license is in its `*.dist-info` folder |
 
 ## Downloaded by the app when chosen / แอปดาวน์โหลดเมื่อผู้ใช้เลือก
 
@@ -79,7 +76,12 @@ INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่าน�
     ใช้ฟรีเชิงพาณิชย์เมื่อรายได้รวมทั้งกลุ่มไม่เกิน 10 ล้านดอลลาร์สหรัฐต่อปี เกินนั้นต้องขอ Enterprise License จาก iApp ก่อน
   - **[Whisper large-v3](https://huggingface.co/openai/whisper-large-v3)** (every other language): OpenAI, Apache-2.0; the int8 ONNX
     export by [onnx-community](https://huggingface.co/onnx-community/whisper-large-v3-ONNX), weights unchanged.
-  - **VoxCPM2** (Apache-2.0).
+  - **[VoxCPM2](https://huggingface.co/openbmb/VoxCPM2)** (OpenBMB, Apache-2.0): voices, as the q8_0 GGUF of
+    [audio-cpp/audio.cpp-gguf](https://huggingface.co/audio-cpp/audio.cpp-gguf) (pinned revision and SHA-256), with the portable
+    Windows build of **[audio.cpp](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.8-mr3-acemusic)** 0.9.8-mr3-acemusic
+    (ShugoAI LLC, Apache-2.0; ggml, MIT; the Microsoft C++ runtime DLLs under Microsoft's redistribution terms) in its `runtime`
+    folder with audio.cpp's `LICENSE`. No Python: older versions ran VoxCPM2 in a speech Python (CPython, PyTorch and 150
+    packages); the app no longer installs it.
 - **[Codex CLI](https://developers.openai.com/codex/noninteractive/)**: optional brain, installed separately. Model availability and quotas depend on the signed-in account.
 - **FFmpeg / FFprobe**: chosen by the user under the license of the build they install. Not bundled.
 - **WebView2 Runtime**: Microsoft's license. The installer uses the WebView2 already on Windows or Microsoft's installer.

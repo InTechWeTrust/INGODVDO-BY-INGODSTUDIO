@@ -15,8 +15,8 @@ Tela 0.5.20 (MiniMax H3), and **GODO** is an assistant that can run the whole ap
 | | ภาษาไทย | English |
 | --- | --- | --- |
 | ตัวติดตั้ง · Installer | ราว 18 MB ตัวโปรแกรมเปล่า ไม่มีโมเดลหรือมีเดีย ลิงก์นี้ให้รุ่นล่าสุดเสมอ ขนาดจริงทุกไบต์ดูได้ในหน้า Release | about 18 MB, the bare program: no models, no media. The link always gives the latest version; exact sizes are on the release page |
-| ระหว่างติดตั้ง · During setup | ดาวน์โหลด runtime ให้เองราว **1.8 GB** (Tela, สมอง GODO, ตัวแยกเสียง Bandit v2, Python สำหรับเสียง) ข้อ 1 และ 3 แอปโหลด Drama-3 runtime 0.8 GB ตอนเปิดครั้งแรกด้วย (ข้อ 2 ติ๊กเองหลังตั้งโฟลเดอร์ Models) | downloads about **1.8 GB** of runtimes by itself (Tela, GODO's engine, Bandit v2 sound splitter, speech Python), with choices 1 and 3 the app also gets the 0.8 GB Drama-3 runtime on first start (with 2, tick it once your Models folder is set) |
-| พื้นที่หลังติดตั้ง · Disk after setup | ราว 3.5 GB ก่อนโหลดโมเดล | about 3.5 GB before models |
+| ระหว่างติดตั้ง · During setup | ดาวน์โหลด runtime ให้เองราว **0.8 GB** (Tela, สมอง GODO, ตัวแยกเสียง Bandit v2) ไม่มี Python สำหรับเสียงแล้ว ข้อ 1 และ 3 แอปโหลด Drama-3 runtime 0.8 GB ตอนเปิดครั้งแรกด้วย (ข้อ 2 ติ๊กเองหลังตั้งโฟลเดอร์ Models) | downloads about **0.8 GB** of runtimes by itself (Tela, GODO's engine, Bandit v2 sound splitter; no speech Python any more), with choices 1 and 3 the app also gets the 0.8 GB Drama-3 runtime on first start (with 2, tick it once your Models folder is set) |
+| พื้นที่หลังติดตั้ง · Disk after setup | ราว 1.3 GB ก่อนโหลดโมเดล | about 1.3 GB before models |
 | SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (รุ่นล่าสุด · latest) · ทุกรุ่น / all releases: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) | |
 
 ตอนติดตั้งเลือกได้ว่าจะให้แอปโหลดโมเดลแค่ไหน (โหลดตอนเปิดแอปครั้งแรก ทีละตัว หยุดและต่อได้):
@@ -144,8 +144,8 @@ With `ingodvdo.exe` in `<an INGODVDO… folder>\app`, everything is kept next to
 
 | โฟลเดอร์ · Folder | เก็บอะไร · Holds |
 | --- | --- |
-| `app\` | โปรแกรม Tela, Basalt, uv, Bandit v2 · the program, Tela, Basalt, uv, Bandit v2 |
-| `runtime\` | Python สำหรับเสียง · the speech Python |
+| `app\` | โปรแกรม Tela, Basalt, Bandit v2 · the program, Tela, Basalt, Bandit v2 |
+| `runtime\` | Python สำหรับเสียงของรุ่นก่อน 1.5 ไม่ใช้แล้ว ลบได้ · the speech Python of versions before 1.5, no longer used, safe to delete |
 | `projects\` `studio\` `sound\` `input\` `output\` | โปรเจ้ค งานสตูดิโอ คลังเสียง ไฟล์นำเข้าและส่งมอบ · projects, studio work, sounds, imports, deliveries |
 | `data\` `temp\` | ฐานข้อมูล แชต สกิล ไฟล์ชั่วคราว · database, chats, skills, temporary files |
 | `models\` | โฟลเดอร์ Models เริ่มต้น ย้ายได้ในตั้งค่า · default Models folder, can be moved in Settings |
@@ -182,10 +182,10 @@ cargo tauri build -- --locked
 ## ขอบคุณ · Credits
 
 ขอบคุณผู้สร้าง Tela (Sfumato AI), Basalt (Jesús Gulfo), MiniMax H3, Bandit v2 (Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife),
-uv (Astral), Drama-3 Thai, OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM, PyTorch, ONNX Runtime, ฟอนต์ Anuphan และ Mali, face_yolov8n (Bingsu),
+audio.cpp (ShugoAI), Drama-3 Thai, OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, ฟอนต์ Anuphan และ Mali, face_yolov8n (Bingsu),
 PixelAI Labs และทุกโครงการโอเพนซอร์สที่ INGODVDO ใช้ รายชื่อ เวอร์ชัน และไลเซนส์ครบใน [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
-Thanks to the authors of Tela, Basalt, MiniMax H3, Bandit v2, uv, Drama-3 Thai, OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM, PyTorch, ONNX Runtime, the
+Thanks to the authors of Tela, Basalt, MiniMax H3, Bandit v2, audio.cpp, Drama-3 Thai, OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, the
 Anuphan and Mali typefaces, face_yolov8n, PixelAI Labs and every open-source project INGODVDO uses. Names, versions and licenses:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

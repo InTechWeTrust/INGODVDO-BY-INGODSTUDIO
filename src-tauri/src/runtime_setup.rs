@@ -2,20 +2,20 @@
 
 //! `ingodvdo.exe --setup-runtime`: run by the installer after it copies the program, so the
 //! installer stays small. It downloads the runtimes from their publishers, each file pinned by size
-//! and SHA-256, into the program folder, then builds the speech Python. Every step is skipped when
+//! and SHA-256, into the program folder. Every step is skipped when
 //! already in place; the app can run it again (Settings) when a step failed. Lines go to the
 //! installer's details box.
 //!
-//! - uv 0.12.10 (Astral, MIT or Apache-2.0) → `runtime\uv`
 //! - Tela 0.5.20 (Sfumato AI, BSL 1.1), cu134 when the driver runs CUDA 13.4, else cu128 →
 //!   `runtime\Tela-0.5.20`
 //! - Basalt 0.7.3 runtime (MIT, GODO's local brain) from this project's release →
 //!   `runtime\basalt-v0.7.3`
 //! - Bandit v2 multi ONNX (CC BY-SA 4.0) from this project's release → `bundled`
-//! - the speech Python (`first_run::build`) → `runtime\python`, `runtime\speech-python` of the
-//!   program folder's parent workspace
+//!
+//! No Python: the speech runtime that older versions built here is gone (VoxCPM2 runs on audio.cpp,
+//! installed with its model from the model checklist).
 
-use crate::{desktop::Desktop, model_fetch};
+use crate::model_fetch;
 use anyhow::{Context, Result, ensure};
 use std::{
     fs, io,
@@ -29,11 +29,6 @@ struct Pinned {
     sha: &'static str,
 }
 
-const UV: Pinned = Pinned {
-    url: "https://github.com/astral-sh/uv/releases/download/0.12.10/uv-x86_64-pc-windows-msvc.zip",
-    bytes: 16_989_876,
-    sha: "f65744f94072152b1f86ba2aace4d01f1124d9a8ecb235805039e3718c36cac2",
-};
 const TELA_CU134: Pinned = Pinned {
     url: "https://github.com/sfumato-ai/tela/releases/download/v0.5.20/tela-windows-x86_64-cu134.zip",
     bytes: 476_224_651,
@@ -156,16 +151,6 @@ pub fn run() -> Result<()> {
         }
     };
 
-    let uv = runtime.join("uv");
-    step(
-        "uv",
-        if uv.join("uv.exe").is_file() {
-            Ok(())
-        } else {
-            archive(&uv, &UV, "uv", |_| true)
-        },
-    );
-
     let tela = runtime.join(format!("Tela-{}", ingod_tela::VERSION));
     step(
         "Tela",
@@ -201,12 +186,6 @@ pub fn run() -> Result<()> {
         },
     );
 
-    say("Speech Python: setting up (about 1 GB, several minutes)");
-    let speech = crate::desktop::data_root()
-        .and_then(Desktop::open)
-        .and_then(|desktop| crate::first_run::build(&desktop).map(|_| ()));
-    step("Speech Python", speech);
-
     ensure!(
         failed.is_empty(),
         "Not ready: {}. Open INGODVDO and run the setup again from Settings.",
@@ -228,7 +207,7 @@ mod tests {
 
     #[test]
     fn every_runtime_is_pinned_to_a_trusted_host() {
-        for pinned in [&UV, &TELA_CU134, &TELA_CU128, &BASALT, &BANDIT] {
+        for pinned in [&TELA_CU134, &TELA_CU128, &BASALT, &BANDIT] {
             assert!(model_fetch::trusted(&reqwest::Url::parse(pinned.url).unwrap()), "{}", pinned.url);
             assert_eq!(pinned.sha.len(), 64);
             assert!(pinned.bytes > 0);

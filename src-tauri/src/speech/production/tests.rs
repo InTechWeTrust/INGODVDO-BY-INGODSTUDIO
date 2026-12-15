@@ -138,12 +138,11 @@ fn model_must_match_the_known_three_mask_graph() -> Result<()> {
 }
 
 #[test]
-#[ignore = "requires explicit CPU speech Python, Bandit v2 multi and FFmpeg paths"]
+#[ignore = "requires explicit Bandit v2 multi and FFmpeg paths"]
 fn separates_generated_audio_to_three_new_project_assets() -> Result<()> {
     let dir = tempfile::tempdir()?;
     let d = Desktop::open(dir.path().to_owned())?;
     let mut settings = d.settings()?;
-    settings.speech.python = std::env::var("INGOD_TEST_SOUND_PYTHON")?;
     settings.ffmpeg_binary = std::env::var("INGOD_TEST_FFMPEG")?;
     settings.ffprobe_binary = std::env::var("INGOD_TEST_FFPROBE")?;
     settings.speech.stems_model = std::env::var("INGOD_TEST_BANDIT")?;
@@ -181,13 +180,12 @@ fn separates_generated_audio_to_three_new_project_assets() -> Result<()> {
 }
 
 #[test]
-#[ignore = "explicit CPU Python, VoxCPM2, Whisper and FFmpeg paths, generates two synthetic voices"]
+#[ignore = "explicit VoxCPM2 (GGUF and audio.cpp runtime), Whisper ONNX and FFmpeg paths; makes two voices on the CPU"]
 fn master_to_project_mix_to_take_verification_on_cpu() -> Result<()> {
     let dir = tempfile::tempdir()?;
     let desktop = Desktop::open(dir.path().to_owned())?;
     let mut settings = desktop.settings()?;
     settings.export_folder = dir.path().to_string_lossy().into_owned();
-    settings.speech.python = std::env::var("INGOD_TEST_SOUND_PYTHON")?;
     settings.speech.tts_model = std::env::var("INGOD_TEST_VOXCPM2")?;
     settings.speech.asr_model = std::env::var("INGOD_TEST_WHISPER")?;
     settings.ffmpeg_binary = std::env::var("INGOD_TEST_FFMPEG")?;
@@ -199,7 +197,7 @@ fn master_to_project_mix_to_take_verification_on_cpu() -> Result<()> {
     for (name, style, phrase, text, emotion) in [
         (
             "A",
-            "soft female voice",
+            "หญิงสาว เสียงนุ่ม ร่าเริง",
             "It is a lovely day.",
             "What a beautiful day.",
             Emotion::Joy,

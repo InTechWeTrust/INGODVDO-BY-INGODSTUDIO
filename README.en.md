@@ -16,8 +16,8 @@ It renders images and video with the official **Tela 0.5.20** builds, and **GODO
    Recommended location: `D:\Programs\INGODVDO-INGODSTUDIO\app` (any folder whose name starts with `INGODVDO` and holds an `app` folder works).
 2. Choose the models the app downloads on first start: **standard** (about 139 GB, 19 items, recommended), **none** (you already have
    them; set the Models folder in **Settings**) or **every model** (about 295 GB, 31 items).
-3. The installer then downloads about 1.8 GB of runtimes by itself, each file pinned by SHA-256: the official Tela 0.5.20 build
-   (cu134 or cu128 to match the driver), Basalt for GODO, the Bandit v2 sound splitter, uv and the speech Python. If a step did not
+3. The installer then downloads about 0.8 GB of runtimes by itself, each file pinned by SHA-256: the official Tela 0.5.20 build
+   (cu134 or cu128 to match the driver), Basalt for GODO and the Bandit v2 sound splitter (no Python). If a step did not
    finish, use **Settings → Install the runtimes for me**.
 4. Set FFmpeg/FFprobe in **Settings** (not bundled).
 5. The app checks GitHub for a newer version on every start. The update channel always points at the **latest** release; updates are signed and verified before they install.
@@ -28,7 +28,7 @@ When `ingodvdo.exe` sits in `<INGODVDO… folder>\app`, the app keeps all its fi
 
 | Folder | Holds |
 | --- | --- |
-| `app\` | the program and the runtimes the installer downloads (Tela, Basalt, uv, Bandit v2) |
+| `app\` | the program and the runtimes the installer downloads (Tela, Basalt, Bandit v2) |
 | `projects\` | one folder per project (see below); can move to another drive in **Settings**, existing projects move with it |
 | `studio\` | standalone studio work, one folder per day (`studio\2026-12-14\`) |
 | `sound\` | the shared sound library: `voice`, `bgm`, `music`, `effects`, Voice Masters (`voice-masters`) and generated lines (`voice-lines`) |
@@ -37,7 +37,7 @@ When `ingodvdo.exe` sits in `<INGODVDO… folder>\app`, the app keeps all its fi
 | `data\` | system files: the database, render work folders, GODO chats, skills and database copies in `data\backup` |
 | `temp\` | temporary files, caches and WebView data |
 | `models\` | the default Models folder, sorted by kind: `LLM`, `Diffusion`, `ASR`, `TTS`, `Audio`, `Other`. Move it in Settings, and point at an existing Tela model folder instead of `Diffusion`. |
-| `runtime\` | the speech Python the installer builds |
+| `runtime\` | the speech Python of versions before 1.5: no longer used, safe to delete |
 
 Inside a project, folders are named after the project, its episodes and clips:
 
@@ -63,7 +63,7 @@ Scripts and tests can choose their own location with `INGODVDO_DATA`. **Settings
 
 ### Uninstall
 
-The uninstaller (Windows → Apps → INGODVDO → Uninstall) always removes the program and its runtimes (Tela, Basalt, the speech Python),
+The uninstaller (Windows → Apps → INGODVDO → Uninstall) always removes the program and its runtimes (Tela, Basalt, Bandit v2, and the speech Python of older versions),
 then asks with two tick boxes:
 
 | Ticked | Also removes |

@@ -21,9 +21,10 @@ use uuid::{Uuid, Variant};
 pub(crate) mod drama;
 pub(crate) mod hearing;
 pub(crate) mod production;
+pub(crate) mod voxcpm;
 
-/// The speech models that still run in the Speech Python: VoxCPM2 voices. Speech to text runs in
-/// the app itself ([`hearing`]).
+/// The voice model: VoxCPM2 on audio.cpp ([`voxcpm`]). Speech to text runs in the app itself
+/// ([`hearing`]).
 #[derive(Clone, Copy)]
 pub enum Pack {
     VoxCpm,
@@ -51,12 +52,7 @@ impl Pack {
 
     pub fn weights(self, dir: &Path) -> Option<u64> {
         let files: &[&str] = match self {
-            Self::VoxCpm => &[
-                "config.json",
-                "audiovae.pth",
-                "model.safetensors",
-                "tokenizer.json",
-            ],
+            Self::VoxCpm => &voxcpm::FILES,
         };
         files.iter().try_fold(0_u64, |size, file| {
             let metadata = fs::metadata(dir.join(file)).ok()?;
@@ -95,7 +91,7 @@ fn run(
     settings: &Settings,
     pack: Pack,
     device: SpeechDevice,
-    mut request: Value,
+    request: Value,
 ) -> Result<tempfile::TempDir> {
     // Thai lines in a Voice Master's voice go to Drama-3 Thai when it is installed and accepted.
     if matches!(pack, Pack::VoxCpm)
@@ -114,15 +110,30 @@ fn run(
         pack.weights(&model).is_some(),
         "ไฟล์ {name} ยังไม่ครบ ดูวิธีติดตั้งในคลัง Model"
     );
-    request["model"] = json!(model);
-    run_script(
-        desktop,
-        settings,
-        device,
-        request,
-        name,
-        include_str!("speech.py"),
-    )
+    let (lines, each) = vox_lines(&request);
+    let work = scratch(desktop)?;
+    voxcpm::speak(desktop, settings, &model, device, &lines, work.path(), each)?;
+    Ok(work)
+}
+
+/// The lines of a speech request (one line, or `lines` to keep each one too) for VoxCPM2.
+fn vox_lines(request: &Value) -> (Vec<voxcpm::Line>, bool) {
+    let each = request.get("lines").is_some();
+    let items = request
+        .get("lines")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_else(|| vec![request.clone()]);
+    let lines = items
+        .iter()
+        .map(|item| voxcpm::Line {
+            text: item["text"].as_str().unwrap_or_default().to_owned(),
+            style: item["style"].as_str().unwrap_or_default().to_owned(),
+            reference: item["reference"].as_str().map(PathBuf::from),
+            gap_ms: item["gap_ms"].as_u64().map_or(0, |gap| gap.min(10_000) as u32),
+        })
+        .collect();
+    (lines, each)
 }
 
 /// The lines of a VoxCPM request when every one is Thai and spoken in a saved voice.
@@ -153,77 +164,6 @@ fn drama_lines(request: &Value) -> Option<(Vec<drama::Line>, bool)> {
         })
         .collect::<Option<Vec<_>>>()
         .map(|lines| (lines, each))
-}
-
-fn run_script(
-    desktop: &Desktop,
-    settings: &Settings,
-    device: SpeechDevice,
-    mut request: Value,
-    name: &str,
-    script: &str,
-) -> Result<tempfile::TempDir> {
-    let python = ingod_tela::selected_file(&settings.speech.python, "Python สำหรับ Speech")?;
-    ensure!(
-        python
-            .file_name()
-            .is_some_and(|name| name.eq_ignore_ascii_case("python.exe")),
-        "เลือก python.exe ของสภาพแวดล้อม Speech"
-    );
-    let gpu = if device == SpeechDevice::Cuda {
-        Some(
-            ingod_tela::configured_devices(settings)
-                .into_iter()
-                .find(|device| device.enabled)
-                .context("ไม่มี CUDA GPU ที่เลือกไว้")?,
-        )
-    } else {
-        None
-    };
-    let _gpu_guard = if let Some(gpu) = &gpu {
-        // A render job's own voices run on the GPU that job already holds.
-        let guard = if crate::desktop::in_job() {
-            None
-        } else {
-            Some(desktop.hold_gpu(&gpu.uuid)?.context("GPU กำลังเรนเดอร์")?)
-        };
-        let slot = desktop.reserve_compute()?;
-        Some((guard, slot))
-    } else {
-        None
-    };
-    let scratch = scratch(desktop)?;
-    let work = scratch.path();
-    request["device"] = json!(device);
-    fs::write(work.join("request.json"), serde_json::to_vec(&request)?)?;
-    fs::write(work.join("speech.py"), script)?;
-    let log = work.join("speech.log");
-    let mut command = Command::new(python);
-    command
-        .args(["-I", "-X", "utf8", "speech.py", "request.json"])
-        .current_dir(work)
-        .env("TEMP", work)
-        .env("TMP", work)
-        .env("HF_HUB_OFFLINE", "1")
-        .env("TRANSFORMERS_OFFLINE", "1")
-        .env(
-            "CUDA_VISIBLE_DEVICES",
-            gpu.as_ref().map_or("", |gpu| &gpu.uuid),
-        )
-        .stdin(Stdio::null())
-        .stdout(File::create(work.join("speech.out"))?)
-        .stderr(File::create(&log)?);
-    let status = ingod_process::run(&mut command, Duration::from_secs(1800), || Ok(false))?;
-    if !status.success() {
-        let detail = ingod_process::read_text(&log, 128 * 1024).unwrap_or_default();
-        let last = detail
-            .lines()
-            .rev()
-            .find(|line| !line.trim().is_empty())
-            .unwrap_or("");
-        anyhow::bail!("{name}: {status} {last}");
-    }
-    Ok(scratch)
 }
 
 pub fn transcribe(desktop: &Desktop, file: &str, language: Option<String>) -> Result<Transcript> {
@@ -286,12 +226,14 @@ pub fn create_master(
     );
     let text = checked_text(text, 380)?;
     let settings = desktop.settings()?;
+    // VoxCPM2 would read a Thai description out loud: it gets the English of it.
+    let voice = voxcpm::english_style(desktop, &settings, style);
     let work = run(
         desktop,
         &settings,
         Pack::VoxCpm,
         device,
-        json!({"action":"synthesize","style":style,"text":text,"reference":null}),
+        json!({"action":"synthesize","style":voice,"text":text,"reference":null}),
     )?;
     let mut source = work.path().join("speech.wav");
     // VoxCPM2 makes the voice from the description; Drama-3 Thai, when ready, says the Thai words

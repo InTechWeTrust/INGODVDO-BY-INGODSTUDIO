@@ -1,7 +1,7 @@
 // Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
 
 //! Pinned downloads for the models outside Tela's folders, so the install checklist can fetch
-//! them too: speech (ASR, VoxCPM2), Drama-3 Thai and its runtime (with NVIDIA's CUDA 12 DLLs), the
+//! them too: speech (ASR, VoxCPM2 with its audio.cpp runtime), Drama-3 Thai and its runtime (with NVIDIA's CUDA 12 DLLs), the
 //! Qwen4 brain and MoveNet. Every file has a fixed revision or version, size and SHA-256; nothing
 //! else is fetched.
 
@@ -43,16 +43,20 @@ const OPENTHAI: [Pinned; 8] = [
     Pinned { name: "onnx/encoder.onnx", bytes: 115_283_854, sha: "8a0ea0e3d1b840b69cbc2feeabbf00e11a7c15ca9acc5928b88788cdaa7917e1" },
 ];
 
-const VOXCPM_REPO: &str = "openbmb/VoxCPM2";
-const VOXCPM_REV: &str = "7936080b41163874f38610f46f438e2c0757f9fd";
-const VOXCPM: [Pinned; 6] = [
-    Pinned { name: "config.json", bytes: 4336, sha: "405f0dcd92f7feba6011ed4eac5c8d4f74cba9712f07fd5cfa3063bbdd95402c" },
-    Pinned { name: "special_tokens_map.json", bytes: 1632, sha: "068594063e37662c02b21acf42ebb334ef6a74fb810e68a2368f88f08351de76" },
-    Pinned { name: "tokenizer.json", bytes: 3_676_772, sha: "f8984687e4a92a3503d521396d454b7d68e9fdaab2a0288eb3536c7c1aa4bc20" },
-    Pinned { name: "tokenizer_config.json", bytes: 5059, sha: "e78a3ebb48a0b9437efd1823b6b726c823da89e49dd8bcc90c02419d9baa772b" },
-    Pinned { name: "audiovae.pth", bytes: 376_951_122, sha: "94b5d51e107e0507d4acc976cfdadb64edd6fd06d1f751dadbf2fd1594274bf1" },
-    Pinned { name: "model.safetensors", bytes: 4_580_080_592, sha: "f7f964cfa9da23653baec6e6f7750719977ad944ed9f95fe52fe3a620506891d" },
-];
+// VoxCPM2 (OpenBMB, Apache-2.0) as audio.cpp's q8_0 GGUF, which holds its config and tokenizer.
+const VOXCPM_REPO: &str = "audio-cpp/audio.cpp-gguf";
+const VOXCPM_REV: &str = "d10b30545a7488e023baf7e34833c26a431734d7";
+const VOXCPM_FOLDER: &str = "VoxCPM2-GGUF/";
+const VOXCPM: Pinned =
+    Pinned { name: "voxcpm2-q8_0.gguf", bytes: 2_955_007_488, sha: "8df1faf274e1bdeedef1fd9ddd6aba6632536f66f2e080991d2352af35ceef72" };
+/// audio.cpp 0.9.8-mr3-acemusic (ShugoAI, Apache-2.0), its portable Windows build: the CPU and Vulkan
+/// backends with the Microsoft C++ runtime DLLs beside the server.
+const VOXCPM_RUNTIME_URL: &str = "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.8-mr3-acemusic/audio-v0.9.8-mr3-acemusic-bin-windows-x64-vulkan-portable.zip";
+const VOXCPM_RUNTIME: Pinned = Pinned {
+    name: "audio-v0.9.8-mr3-acemusic-bin-windows-x64-vulkan-portable.zip",
+    bytes: 58_397_746,
+    sha: "654ca7de4f4b1ba484f3ec2a097971f419c1174ae7cbe361c56f0dc9b3b4d17f",
+};
 
 const DRAMA_REPO: &str = "SanookAi/drama-3-thai";
 const DRAMA_REV: &str = "52952cfa63894e1fa84208f5645982bd60fab72d";
@@ -144,7 +148,7 @@ pub(crate) fn bytes(id: &str) -> Option<u64> {
     Some(match id {
         "asr" => WHISPER.iter().map(|f| f.bytes).sum(),
         "asr-thai" => OPENTHAI.iter().map(|f| f.bytes).sum(),
-        "tts" => VOXCPM.iter().map(|f| f.bytes).sum(),
+        "tts" => VOXCPM.bytes + VOXCPM_RUNTIME.bytes,
         "drama3-anygpu" => DRAMA_ANYGPU.bytes,
         "drama3-max" => DRAMA_MAX.bytes,
         "drama3-runtime" => DRAMA_RUNTIME.bytes + CUDA12.iter().map(|wheel| wheel.bytes).sum::<u64>(),
@@ -160,6 +164,18 @@ fn url(repo: &str, revision: &str, name: &str) -> String {
 
 /// Download the files of a folder model that are missing, each checked against its SHA-256.
 fn fetch_all(dir: &PathBuf, repo: &str, revision: &str, files: &[Pinned], progress: &mut impl FnMut(u64, u64)) -> Result<()> {
+    fetch_from(dir, repo, revision, "", files, progress)
+}
+
+/// [`fetch_all`] for files kept in `folder` of the repository (ending in a slash, or empty).
+fn fetch_from(
+    dir: &PathBuf,
+    repo: &str,
+    revision: &str,
+    folder: &str,
+    files: &[Pinned],
+    progress: &mut impl FnMut(u64, u64),
+) -> Result<()> {
     fs::create_dir_all(dir)?;
     model_fetch::safe_folder(dir)?;
     let total: u64 = files.iter().map(|f| f.bytes).sum();
@@ -171,7 +187,7 @@ fn fetch_all(dir: &PathBuf, repo: &str, revision: &str, files: &[Pinned], progre
                 fs::create_dir_all(parent)?;
             }
             ensure!(fs2::available_space(dir)? > file.bytes + 256 * 1024 * 1024, "พื้นที่โฟลเดอร์โมเดลไม่พอ");
-            model_fetch::download(&target, &url(repo, revision, file.name), file.bytes, file.sha, |got| progress(done + got, total))?;
+            model_fetch::download(&target, &url(repo, revision, &format!("{folder}{}", file.name)), file.bytes, file.sha, |got| progress(done + got, total))?;
         }
         done += file.bytes;
         progress(done, total);
@@ -181,6 +197,11 @@ fn fetch_all(dir: &PathBuf, repo: &str, revision: &str, files: &[Pinned], progre
 
 /// Unzip the Drama-3 runtime into Models\TTS\drama-3-thai\runtime, refusing any path that leaves it.
 fn unzip_runtime(zip: &PathBuf, into: &PathBuf) -> Result<()> {
+    unzip_only(zip, into, |_| true)
+}
+
+/// [`unzip_runtime`] for the entries `keep` accepts.
+fn unzip_only(zip: &PathBuf, into: &PathBuf, keep: impl Fn(&std::path::Path) -> bool) -> Result<()> {
     let mut archive = zip::ZipArchive::new(fs::File::open(zip)?)?;
     let staging = into.with_extension("incomplete");
     if staging.exists() {
@@ -190,6 +211,9 @@ fn unzip_runtime(zip: &PathBuf, into: &PathBuf) -> Result<()> {
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index)?;
         let relative = entry.enclosed_name().context("The runtime archive holds an unsafe path")?;
+        if !keep(&relative) {
+            continue;
+        }
         let path = staging.join(relative);
         if entry.is_dir() {
             fs::create_dir_all(&path)?;
@@ -206,6 +230,17 @@ fn unzip_runtime(zip: &PathBuf, into: &PathBuf) -> Result<()> {
     Ok(())
 }
 
+/// Of audio.cpp's portable build only the server, its DLLs and the licence: not the CLI, the
+/// converter, the model specs (built into the server) or the tools.
+fn voxcpm_runtime_file(path: &std::path::Path) -> bool {
+    path.components().count() == 1
+        && path.to_str().is_some_and(|name| {
+            name.eq_ignore_ascii_case(crate::speech::voxcpm::SERVER)
+                || name == "LICENSE"
+                || name.to_ascii_lowercase().ends_with(".dll")
+        })
+}
+
 /// Install one checklist item by id.
 pub(crate) fn install(desktop: &Desktop, id: &str, mut progress: impl FnMut(u64, u64)) -> Result<()> {
     let settings: Settings = desktop.settings()?;
@@ -217,7 +252,25 @@ pub(crate) fn install(desktop: &Desktop, id: &str, mut progress: impl FnMut(u64,
             let dir = settings.model_dir(ModelKind::Asr).join(SoundModel::ThaiAsr.name());
             fetch_all(&dir, OPENTHAI_REPO, OPENTHAI_REV, &OPENTHAI, &mut progress)
         }
-        "tts" => fetch_all(&settings.model_dir(ModelKind::Tts).join("VoxCPM2"), VOXCPM_REPO, VOXCPM_REV, &VOXCPM, &mut progress),
+        "tts" => {
+            let dir = settings.model_dir(ModelKind::Tts).join("VoxCPM2");
+            let total = VOXCPM.bytes + VOXCPM_RUNTIME.bytes;
+            let runtime = dir.join("runtime");
+            if !runtime.join(crate::speech::voxcpm::SERVER).is_file() {
+                fs::create_dir_all(&dir)?;
+                model_fetch::safe_folder(&dir)?;
+                let zip = dir.join("runtime.zip.download");
+                if zip.exists() {
+                    fs::remove_file(&zip)?;
+                }
+                model_fetch::download(&zip, VOXCPM_RUNTIME_URL, VOXCPM_RUNTIME.bytes, VOXCPM_RUNTIME.sha, |got| progress(got, total))?;
+                let result = unzip_only(&zip, &runtime, voxcpm_runtime_file);
+                let _ = fs::remove_file(&zip);
+                result?;
+            }
+            let mut after = |got: u64, _: u64| progress(VOXCPM_RUNTIME.bytes + got, total);
+            fetch_from(&dir, VOXCPM_REPO, VOXCPM_REV, VOXCPM_FOLDER, &[VOXCPM], &mut after)
+        }
         "drama3-anygpu" => fetch_all(&drama, DRAMA_REPO, DRAMA_REV, &[DRAMA_ANYGPU], &mut progress),
         "drama3-max" => fetch_all(&drama, DRAMA_REPO, DRAMA_REV, &[DRAMA_MAX], &mut progress),
         "drama3-runtime" => {
@@ -268,6 +321,45 @@ mod tests {
         super::fetch_all(&model, super::OPENTHAI_REPO, super::OPENTHAI_REV, &super::OPENTHAI, &mut |_, _| {}).unwrap();
         assert!(model.join("LICENSE").is_file() && model.join("NOTICE").is_file());
         assert!(ingod_asr::openthai::ready(&model));
+    }
+
+    #[test]
+    fn voxcpm_takes_only_the_audio_cpp_server_its_dlls_and_licence() {
+        assert!(model_fetch::trusted(&reqwest::Url::parse(VOXCPM_RUNTIME_URL).unwrap()));
+        assert!(VOXCPM_RUNTIME_URL.ends_with(VOXCPM_RUNTIME.name));
+        assert_eq!((VOXCPM.sha.len(), VOXCPM_RUNTIME.sha.len()), (64, 64));
+        for keep in ["audiocpp_server.exe", "ggml-vulkan.dll", "vcruntime140.dll", "LICENSE"] {
+            assert!(voxcpm_runtime_file(std::path::Path::new(keep)), "{keep}");
+        }
+        for skip in ["audiocpp_cli.exe", "audiocpp_gguf.exe", "model_specs/voxcpm2.json", "tools/gguf/x.dll"] {
+            assert!(!voxcpm_runtime_file(std::path::Path::new(skip)), "{skip}");
+        }
+    }
+
+    #[test]
+    #[ignore = "downloads audio.cpp's runtime (58 MB) into INGOD_TEST_MODELS; voxcpm2-q8_0.gguf put in its TTS\\VoxCPM2 first is kept"]
+    fn voxcpm_installs_its_runtime_beside_the_model() {
+        let models = PathBuf::from(std::env::var("INGOD_TEST_MODELS").unwrap());
+        let data = tempfile::tempdir().unwrap();
+        let desktop = Desktop::open(data.path().to_owned()).unwrap();
+        desktop
+            .db(|db| {
+                let mut settings = db.settings()?;
+                settings.model_root = models.to_string_lossy().into_owned();
+                db.save_settings(&settings)
+            })
+            .unwrap();
+        let mut last = 0;
+        install(&desktop, "tts", |done, total| {
+            assert!(done >= last && done <= total);
+            last = done;
+        })
+        .unwrap();
+        let dir = desktop.settings().unwrap().model_dir(ModelKind::Tts).join("VoxCPM2");
+        assert!(crate::speech::Pack::VoxCpm.weights(&dir).is_some());
+        assert!(dir.join("runtime/ggml-vulkan.dll").is_file() && dir.join("runtime/LICENSE").is_file());
+        assert!(!dir.join("runtime/audiocpp_cli.exe").exists() && !dir.join("runtime/model_specs").exists());
+        assert!(!dir.join("runtime.zip.download").exists());
     }
 
     #[test]

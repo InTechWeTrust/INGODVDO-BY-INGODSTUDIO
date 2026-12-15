@@ -165,7 +165,7 @@ pub fn verify(model: SoundModel, path: &Path) -> Result<()> {
         SoundModel::Tts => crate::speech::Pack::VoxCpm
             .weights(path)
             .map(|_| ())
-            .context("VoxCPM2 is missing config.json, audiovae.pth, model.safetensors or tokenizer.json"),
+            .context("VoxCPM2 is missing voxcpm2-q8_0.gguf or runtime\\audiocpp_server.exe; install it from the model checklist"),
     }
 }
 

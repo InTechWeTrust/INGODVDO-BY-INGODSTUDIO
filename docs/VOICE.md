@@ -48,25 +48,19 @@ OpenThai writes no punctuation, says numbers as words and may mishear names; a s
 
 ## สร้างเสียง / Voices
 
-**VoxCPM2** ตัวเดียวสำหรับสร้างเสียง Master และโคลนจาก Master รองรับภาษาไทยและหลายภาษา เลือก CPU เป็นค่าเริ่มต้น และเลือก NVIDIA GPU ได้ถ้า Python ใช้ CUDA ได้
+**VoxCPM2** ตัวเดียวสำหรับสร้างเสียง Master และโคลนจาก Master รองรับภาษาไทยและหลายภาษา รันในแอปด้วย [audio.cpp](https://github.com/0xShug0/audio.cpp) ไม่ใช้ Python ค่าเริ่มต้นคือ CPU เลือก GPU ได้ (ผ่าน Vulkan ถ้าเปิดบน GPU ไม่ได้จะกลับไปใช้ CPU เอง)
 
-1. สร้าง Python 3.12 virtual environment แยก แล้วติดตั้งแพ็กเกจตามตัวอย่างด้านล่าง
-2. ดาวน์โหลด [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) วางทั้งโฟลเดอร์ที่ `Models\TTS\VoxCPM2` หรือเลือกโฟลเดอร์ที่มีแล้วใน **ตั้งค่า → โมเดลเสียงในเครื่อง**
-3. เลือก `python.exe` ของ venv บันทึกการตั้งค่า แล้วกด **สแกนโมเดล** ดูสถานะและไลเซนส์
+1. หน้า **Models** ติ๊ก VoxCPM2 แอปจะโหลดโมเดล `voxcpm2-q8_0.gguf` (2.96 GB) กับ runtime ของ audio.cpp (58 MB) มาไว้ที่ `Models\TTS\VoxCPM2` ทุกไฟล์ล็อกขนาดและ SHA-256 ไว้
+2. คำบรรยายเสียงเขียนภาษาไทยได้ แอปแปลเป็นภาษาอังกฤษก่อนส่งให้โมเดล (ถ้าสมองเป็นบัญชี ChatGPT ใช้บัญชีนั้นแปล ไม่อย่างนั้นใช้รายการคำในแอป) เพราะ VoxCPM2 จะอ่านคำบรรยายภาษาไทยออกเสียงไปด้วย
+3. โฟลเดอร์ VoxCPM2 แบบเดิมของรุ่นก่อน (`model.safetensors`, `audiovae.pth`) ไม่ใช้แล้ว ลบได้
 4. ไป **เสียงและซับไตเติล** เลือกคลิปเพื่อถอดเสียงและบันทึก SRT หรือบรรยายลักษณะเสียง ใส่ข้อความตัวอย่าง แล้วกด **สร้างและเก็บเสียง Master** เลือก Master เดิมเพื่ออ่านบทอื่นหรือเปลี่ยนภาษา เสียงที่สร้างอยู่ใน `sound\voice-lines` ซับไตเติล SRT อยู่ใน Folder Output เอาเข้าไทม์ไลน์ได้
 
-**VoxCPM2** designs a synthetic Voice Master and clones from it. Synthesis defaults to CPU; choose NVIDIA GPU only if your Python environment has CUDA-enabled PyTorch.
+**VoxCPM2** designs a synthetic Voice Master and clones from it. It runs in the app on [audio.cpp](https://github.com/0xShug0/audio.cpp), with no Python. The CPU is the default; the GPU choice runs it through Vulkan and falls back to the CPU when that does not start.
 
-1. Create a Python 3.12 virtual environment and install the packages below.
-2. Download [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) into `Models\TTS\VoxCPM2`, or choose an existing folder in **Settings → Local sound models**.
-3. Point the app to that virtual environment's `python.exe`, save, and scan the Model list.
+1. Tick VoxCPM2 on the **Models** page: the app downloads `voxcpm2-q8_0.gguf` (2.96 GB) and audio.cpp's runtime (58 MB) into `Models\TTS\VoxCPM2`, each file pinned by size and SHA-256.
+2. A voice description may be written in Thai: the app puts it into English first (with the ChatGPT account when that is the brain, otherwise with a word list in the app), because VoxCPM2 reads a Thai description out loud.
+3. The VoxCPM2 folder of older versions (`model.safetensors`, `audiovae.pth`) is no longer used and can be deleted.
 4. In **Speech and subtitles**, select a clip to transcribe and write an SRT. To create a voice, describe it and supply a sample line, then create a Voice Master. Reuse the saved Master to speak new lines, including in another supported language. Generated WAV lines are in `sound\voice-lines`; SRT subtitles are in Folder Output.
-
-```powershell
-py -3.12 -m venv speech
-.\speech\Scripts\python.exe -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-.\speech\Scripts\python.exe -m pip install voxcpm==2.0.3
-```
 
 ## Drama-3 Thai · Built with Fish Audio
 

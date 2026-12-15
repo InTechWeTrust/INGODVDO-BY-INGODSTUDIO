@@ -285,8 +285,6 @@ fn main() {
             storage::project_storage,
             storage::item_size,
             first_run::first_run,
-            first_run::speech_runtime,
-            first_run::setup_speech_runtime,
             first_run::setup_runtimes,
             storage::clean_unused_takes,
             storage::temp_storage,

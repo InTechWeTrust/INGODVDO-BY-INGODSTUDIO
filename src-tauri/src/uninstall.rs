@@ -48,7 +48,7 @@ pub fn run(scope: Scope) -> Result<()> {
         }
     };
     take(&desktop.workspace().join("runtime"), &mut failed);
-    // What the installer's download step put beside the program (uv, Tela, Bandit v2): the
+    // What the installer's download step put beside the program (Tela, Basalt, Bandit v2; uv from older versions): the
     // uninstaller only knows the files it copied itself.
     for folder in ["runtime", "bundled"] {
         take(&dir.join(folder), &mut failed);

@@ -780,8 +780,7 @@ pub fn app() -> Html {
                         visible={*page==Page::Studio} fire={fire.clone()} model_epoch={*model_epoch}
                         models_changed={models_changed.clone()} {lang}
                         settings_page={shell::go(&page, Page::Settings)}/>
-                    <speech_panel::SpeechPanel visible={*page==Page::Speech} output={settings.export_folder.clone()} {lang}
-                        python_ready={!settings.speech.python.is_empty()} settings={shell::go(&page, Page::Settings)}/>
+                    <speech_panel::SpeechPanel visible={*page==Page::Speech} output={settings.export_folder.clone()} {lang}/>
                     <models_page::ModelsPage {lang} visible={*page==Page::Models}
                         loaded={status.as_ref().map(|s| s.loaded_models.clone()).unwrap_or_default()}
                         gpu_total={status.as_ref().and_then(|s| s.devices.iter().find(|d| d.enabled).or(s.devices.first())).map_or(0, |d| d.total_mib)}

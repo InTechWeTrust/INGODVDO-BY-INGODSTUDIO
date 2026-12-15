@@ -38,7 +38,7 @@ Function IngodModelsShow
   ${NSD_CreateRadioButton} 0 58u 100% 24u "3. ครบทุกโมเดล (ทุกขนาด INT8 / INT4 / NVFP4, Drama-3 Max, สมอง GODO ในเครื่อง) · ประมาณ 295 GB · 31 รายการ$\r$\n    Every model (all sizes, Drama-3 Max, GODO's local brain) · about 295 GB · 31 items"
   Pop $IngodEvery
   ${NSD_Check} $IngodStandard
-  ${NSD_CreateLabel} 0 90u 100% 46u "ทุกตัวเลือก: ตัวติดตั้งโหลด runtime ราว 1.8 GB (Tela, Basalt, Bandit v2, Python เสียง) ข้อ 1 และ 3 แอปโหลด Drama-3 runtime 0.8 GB ให้ตอนเปิดครั้งแรกด้วย ไลเซนส์ของแต่ละโมเดลดูได้ในหน้าโมเดล$\r$\nEvery choice: the installer fetches about 1.8 GB of runtimes, with 1 and 3 the app also gets the 0.8 GB Drama-3 runtime on first start. Model licenses are on the Models page."
+  ${NSD_CreateLabel} 0 90u 100% 46u "ทุกตัวเลือก: ตัวติดตั้งโหลด runtime ราว 0.8 GB (Tela, Basalt, Bandit v2) ข้อ 1 และ 3 แอปโหลด Drama-3 runtime 0.8 GB ให้ตอนเปิดครั้งแรกด้วย ไลเซนส์ของแต่ละโมเดลดูได้ในหน้าโมเดล$\r$\nEvery choice: the installer fetches about 0.8 GB of runtimes, with 1 and 3 the app also gets the 0.8 GB Drama-3 runtime on first start. Model licenses are on the Models page."
   Pop $0
   nsDialogs::Show
 FunctionEnd
@@ -62,10 +62,10 @@ FunctionEnd
     FileOpen $0 "$INSTDIR\first-run.json" w
     FileWrite $0 '{"models":"$IngodChoice"}'
     FileClose $0
-    ; Runtimes: uv, Tela, Bandit v2 and the speech Python. Its lines show in the details box; a
+    ; Runtimes: Tela, Basalt and Bandit v2 (no Python). Its lines show in the details box; a
     ; failed step can run again from Settings in the app.
     SetDetailsView show
-    DetailPrint "INGODVDO: ดาวน์โหลด runtime · downloading the runtimes (about 1.8 GB)"
+    DetailPrint "INGODVDO: ดาวน์โหลด runtime · downloading the runtimes (about 0.8 GB)"
     nsExec::ExecToLog '"$INSTDIR\${MAINBINARYNAME}.exe" --setup-runtime'
     Pop $0
     ${If} $0 <> 0

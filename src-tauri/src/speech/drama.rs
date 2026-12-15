@@ -247,7 +247,7 @@ fn say(client: &reqwest::blocking::Client, base: &str, line: &Line, index: usize
     Ok((samples, rate))
 }
 
-fn last_line(log: &Path) -> String {
+pub(crate) fn last_line(log: &Path) -> String {
     ingod_process::read_text(log, 4 << 20)
         .unwrap_or_default()
         .lines()
@@ -261,7 +261,7 @@ fn last_line(log: &Path) -> String {
 
 /// The 16-bit samples of one streamed piece. The server sends each piece as a whole WAV file;
 /// its header read as sound is a click every piece (heard as hiss), so only the data chunk is kept.
-fn pcm_of(bytes: &[u8]) -> Result<(Option<u32>, &[u8])> {
+pub(crate) fn pcm_of(bytes: &[u8]) -> Result<(Option<u32>, &[u8])> {
     if !bytes.starts_with(b"RIFF") {
         return Ok((None, bytes));
     }
@@ -308,7 +308,7 @@ fn decode_base64(text: &str) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-fn write_wav(path: &Path, rate: u32, samples: &[i16]) -> Result<()> {
+pub(crate) fn write_wav(path: &Path, rate: u32, samples: &[i16]) -> Result<()> {
     let data = u32::try_from(samples.len() * 2)?;
     let mut file = File::create(path)?;
     file.write_all(b"RIFF")?;

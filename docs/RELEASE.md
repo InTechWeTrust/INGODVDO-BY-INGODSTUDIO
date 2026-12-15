@@ -25,8 +25,8 @@ https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/downloa
 3. เขียนเลขรุ่นใน `Cargo.toml`, `Cargo.lock`, `tauri.conf.json`, ชื่อหน้าต่าง `Ingodvdo-Preview-V{รุ่น}`, `ui/index.html`, README และวันเปลี่ยนไลเซนส์ของรุ่นนั้นใน LICENSE
 4. ตรวจรายการส่วนประกอบภายนอก (`tools/third_party.py`) รันเทสทั้งหมด และเทสขอบเขตแพ็กเกจ
 5. build หน้าจอ (`trunk build --release`) และตัวติดตั้ง NSIS ที่ลงลายเซ็น (`cargo tauri build`)
-   ตัวติดตั้งไม่มี runtime ในตัว หลังคัดลอกโปรแกรมมันรัน `ingodvdo.exe --setup-runtime` ซึ่งดาวน์โหลด uv, Tela, Basalt,
-   Bandit v2 และสร้าง Python สำหรับเสียง ทุกไฟล์ล็อกขนาดและ SHA-256 ไว้ใน `src-tauri/src/runtime_setup.rs`
+   ตัวติดตั้งไม่มี runtime ในตัว หลังคัดลอกโปรแกรมมันรัน `ingodvdo.exe --setup-runtime` ซึ่งดาวน์โหลด Tela, Basalt
+   และ Bandit v2 (ไม่มี Python สำหรับเสียงแล้ว) ทุกไฟล์ล็อกขนาดและ SHA-256 ไว้ใน `src-tauri/src/runtime_setup.rs`
    ไฟล์ Basalt (`basalt-runtime-v0.7.3.zip` บีบจาก `runtime/basalt-v0.7.3` ที่ `tools/prepare_basalt.py` ประกอบ) และ
    `bandit-v2-multi.onnx` อยู่ใน GitHub Release แท็ก `runtime-v1` ถ้าเปลี่ยนไฟล์ใด ต้องออกแท็ก `runtime-v2` และแก้ค่าที่ล็อกไว้
 6. สร้าง `latest.json` และ `SHA256SUMS.txt` (`tools/prepare-update.ps1`)
