@@ -1,6 +1,6 @@
 // Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
 
-//! Pictures with GPT Image when a ChatGPT subscription is signed in (official Codex CLI).
+//! Pictures with GPT Image when a ChatGPT subscription is signed in (the app's own sign-in; no Codex CLI).
 //! A character, prop, place or keyframe is drawn from its name and details and added to the project.
 
 use crate::{

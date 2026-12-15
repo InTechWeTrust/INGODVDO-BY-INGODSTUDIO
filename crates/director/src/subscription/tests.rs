@@ -1,6 +1,7 @@
 // Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
 use super::*;
 use ingod_contracts::Effort;
+use std::io::Write;
 
 #[test]
 fn only_positive_chatgpt_status_is_accepted() {
@@ -164,17 +165,6 @@ fn bounded_read_rejects_overflow_without_echoing_secret_text() -> Result<()> {
 }
 
 #[test]
-fn image_turn_gives_a_plain_thread_id_only() {
-    let done = "{\"type\":\"thread.started\",\"thread_id\":\"01a27236-f80e-79b2-9ec2-0eb186ff5d60\"}\n{\"type\":\"turn.started\"}\n\
-                {\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"agent_message\",\"text\":\"done\"}}\n\
-                {\"type\":\"turn.completed\",\"usage\":{}}";
-    assert_eq!(image_thread(done).unwrap(), "01a27236-f80e-79b2-9ec2-0eb186ff5d60");
-    assert!(image_thread("{\"type\":\"thread.started\",\"thread_id\":\"../../x\"}\n{\"type\":\"turn.completed\"}").is_err());
-    assert!(image_thread("{\"type\":\"thread.started\",\"thread_id\":\"01a27236\"}").is_err());
-    assert!(image_thread("{\"type\":\"thread.started\",\"thread_id\":\"01a27236\"}\n{\"type\":\"turn.failed\"}").is_err());
-}
-
-#[test]
 fn npm_install_leads_to_the_native_codex() {
     let dir = tempfile::tempdir().unwrap();
     let npm = dir.path();
@@ -200,8 +190,3 @@ fn an_editor_extension_bundle_is_found_newest_first() {
     assert!(found[0].to_string_lossy().contains("openai.chatgpt-1.2.0"));
 }
 
-#[test]
-fn feature_listing_reads_names_only() {
-    let listing = "apps                 stable             true\nimage_generation     stable   true\nguardianv2.thread_context  removed  false\n\nWarning: something\n";
-    assert_eq!(feature_names(listing), ["apps", "image_generation", "guardianv2.thread_context"]);
-}

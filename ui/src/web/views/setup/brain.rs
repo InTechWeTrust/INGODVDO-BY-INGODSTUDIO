@@ -60,7 +60,6 @@ mod panel {
         Check,
         Logout,
         Install,
-        Scan,
     }
 
     enum Feedback {
@@ -77,8 +76,6 @@ mod panel {
         message: UseStateHandle<Result<String, String>>,
         progress: UseStateHandle<Option<(u64, u64)>>,
         pending: Rc<RefCell<bool>>,
-        /// Bumped when Scan fills the codex.exe field, so the field shows the new path.
-        scans: UseStateHandle<u32>,
         account: UseStateHandle<Option<CodexAccount>>,
         models: UseStateHandle<Vec<AccountModel>>,
         /// The link and one-time code while a device sign-in waits.
@@ -147,7 +144,7 @@ mod panel {
                     panel.message.set(outcome);
                     panel.pending.replace(false);
                     panel.busy.set(false);
-                    if matches!(task, Task::Check | Task::Logout | Task::Scan) {
+                    if matches!(task, Task::Check | Task::Logout) {
                         panel.reload().await;
                     }
                 });
@@ -201,39 +198,6 @@ mod panel {
                         lang.t("ยังไม่ได้เชื่อมต่อบัญชี ChatGPT", "No ChatGPT account connected yet.")
                             .into()
                     }
-                }
-                Task::Scan => {
-                    let found = invoke::<Vec<String>>("codex_scan", json!({})).await?;
-                    let Some(first) = found.first() else {
-                        let account = invoke::<CodexAccount>("codex_account", json!({"binary": ""})).await?;
-                        let mut text = lang
-                            .t(
-                                "ไม่พบ codex.exe ในเครื่อง ติดตั้ง Codex CLI ของ OpenAI ก่อน (npm i -g @openai/codex) แล้วกดค้นหาอีกครั้ง หรือเลือกไฟล์ codex.exe เองในช่องด้านบน\nที่ค้นหาแล้ว:",
-                                "No codex.exe on this PC. Install OpenAI's Codex CLI (npm i -g @openai/codex) and scan again, or choose codex.exe in the field above.\nSearched:",
-                            )
-                            .to_string();
-                        for place in &account.searched {
-                            text.push_str("\n· ");
-                            text.push_str(place);
-                        }
-                        return Ok(Feedback::Message(text));
-                    };
-                    self.draft.set(BrainSettings {
-                        codex_binary: first.clone(),
-                        ..(*self.draft).clone()
-                    });
-                    self.scans.set(*self.scans + 1);
-                    let mut text = lang
-                        .t(
-                            "พบ codex.exe แล้ว ใส่ให้ในช่องแล้ว กดบันทึกการตั้งค่าเพื่อใช้",
-                            "Found codex.exe and filled it in. Save settings to use it.",
-                        )
-                        .to_string();
-                    for path in &found {
-                        text.push_str("\n· ");
-                        text.push_str(path);
-                    }
-                    text
                 }
                 Task::Logout => {
                     invoke::<()>("subscription_logout", command).await?;
@@ -328,16 +292,10 @@ mod panel {
                                 {format!(" · {who}")}
                             }
                             <br/>
-                            <small class="muted" style="overflow-wrap:anywhere">{
-                                if account.binary.is_empty() {
-                                    lang.t(
-                                        "GODO และ GPT Sub ไม่ต้องใช้ Codex CLI · GPT Image ต้องมี Codex CLI (npm i -g @openai/codex)",
-                                        "GODO and GPT Sub need no Codex CLI · GPT Image needs the Codex CLI (npm i -g @openai/codex)",
-                                    ).to_owned()
-                                } else {
-                                    format!("GPT Image · Codex {} · {}", account.version, account.binary)
-                                }
-                            }</small>
+                            <small class="muted">{lang.t(
+                                "ใช้โควต้าของแพ็กเกจ ChatGPT นี้กับ GODO, GPT Sub และ GPT Image (gpt-image-2) ไม่ต้องลง Codex CLI",
+                                "GODO, GPT Sub and GPT Image (gpt-image-2) use this ChatGPT plan's allowance. No Codex CLI needed.",
+                            )}</small>
                         </p>
                     }
                 }
@@ -381,19 +339,9 @@ mod panel {
             }
         }
 
-        /// The Codex CLI used by GPT Sub and by GPT Image, shown whichever brain is chosen.
+        /// The ChatGPT account used by GODO, GPT Sub and GPT Image, shown whichever brain is chosen.
         fn codex(&self) -> Html {
             let lang = self.lang;
-            let draft = &*self.draft;
-            let binary = {
-                let panel = self.clone();
-                Callback::from(move |codex_binary: String| {
-                    panel.change(BrainSettings {
-                        codex_binary,
-                        ..(*panel.draft).clone()
-                    })
-                })
-            };
             let connecting = *self.connecting;
             let signed_in = self.account.as_ref().is_some_and(|a| a.signed_in);
             let cancel = Callback::from(|_: MouseEvent| {
@@ -426,19 +374,6 @@ mod panel {
                         "เชื่อมต่อแบบเดียวกับ Hermes (OAuth ของ OpenAI): กดเชื่อมต่อ → เข้าสู่ระบบ ChatGPT ในเบราว์เซอร์ → ใส่รหัส แอปไม่เห็นรหัสผ่าน และการเข้า/ออกจากระบบในแอปนี้ไม่กระทบ Codex หรือ Hermes ที่คุณใช้ที่อื่น",
                         "Connects the way Hermes does (OpenAI OAuth): Connect → sign in to ChatGPT in the browser → enter the code. The app never sees your password, and signing in or out here does not touch the Codex or Hermes you use elsewhere.",
                     )}</small>
-                    <details>
-                        <summary>{lang.t("Codex CLI สำหรับ GPT Image","Codex CLI for GPT Image")}</summary>
-                        <div class="fields">
-                            <PathField key={self.scans.to_string()} {lang} kind="program" name="codex_binary" label="codex.exe" initial={draft.codex_binary.clone()} changed={binary}/>
-                            <small>{lang.t(
-                                "เว้นว่างได้ แอปจะค้นหา codex.exe เอง (PATH, npm, WinGet, Cargo, Scoop และส่วนขยาย OpenAI ใน VS Code/Cursor)",
-                                "May stay blank: the app finds codex.exe itself (PATH, npm, WinGet, Cargo, Scoop and the OpenAI extension in VS Code/Cursor).",
-                            )}</small>
-                            <div class="toolbar">
-                                <button type="button" onclick={self.submit(Task::Scan)}>{lang.t("ค้นหา codex.exe","Find codex.exe")}</button>
-                            </div>
-                        </div>
-                    </details>
                 </div>
             }
         }
@@ -493,7 +428,6 @@ mod panel {
             message: use_state_eq(|| Ok(String::new())),
             progress: use_state_eq(|| None),
             pending: use_mut_ref(|| false),
-            scans: use_state(|| 0),
             account: use_state_eq(|| None),
             models: use_state_eq(Vec::new),
             device: use_state_eq(|| None),

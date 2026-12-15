@@ -5,14 +5,13 @@
 //! so signing in or out here never touches another program's sign-in.
 //! No shell or project data directory is passed to the child.
 
-use super::MAX_BYTES;
 use crate::chatgpt;
 use anyhow::{Context, Result, bail, ensure};
 use ingod_contracts::{AccountModel, BrainProvider, BrainSettings, CodexAccount, DeviceCode, Effort};
 use serde_json::{Value, json};
 use std::{
     fs::File,
-    io::{Read, Seek, Write},
+    io::{Read, Seek},
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::OnceLock,
@@ -38,34 +37,6 @@ pub fn codex_home() -> Result<PathBuf> {
     Ok(home)
 }
 
-const EVENT_LIMIT: u64 = 4 * MAX_BYTES;
-const EXEC_SECONDS: u64 = 600;
-const DISABLED: &[&str] = &[
-    "shell_tool",
-    "unified_exec",
-    "shell_snapshot",
-    "view_image",
-    "code_mode",
-    "browser_use",
-    "computer_use",
-    "in_app_browser",
-    "apps",
-    "plugins",
-    "enable_mcp_apps",
-    "hooks",
-    "multi_agent",
-    "multi_agent_v2",
-    "image_generation",
-    "config_tools",
-    "memories",
-    "skill_mcp_dependency_install",
-    "tool_suggest",
-    "request_permissions_tool",
-    "goals",
-    "sleep_tool",
-    "standalone_web_search",
-];
-
 /// A structural preview only. It neither resolves executables nor checks accounts.
 pub fn plan(settings: &BrainSettings) -> Result<Value> {
     settings.validate().map_err(anyhow::Error::msg)?;
@@ -77,7 +48,7 @@ pub fn plan(settings: &BrainSettings) -> Result<Value> {
         "sandbox": "read-only",
         "ephemeral": true,
         "auth": "chatgpt",
-        "timeout_seconds": EXEC_SECONDS,
+        "timeout_seconds": 600,
     }))
 }
 
@@ -275,38 +246,6 @@ fn login_state(success: bool, output: &str) -> LoginState {
     }
 }
 
-/// The feature flags this Codex knows, from `codex features list`; None when it cannot say.
-fn known_features(binary: &Path, work: &Path) -> Option<Vec<String>> {
-    let mut cmd = base(binary, work);
-    let mut buffer = tempfile::tempfile().ok()?;
-    cmd.args(["features", "list"]).stdout(buffer.try_clone().ok()?);
-    let exit = ingod_process::run(&mut cmd, Duration::from_secs(15), || Ok(false)).ok()?;
-    let text = read_bounded(&mut buffer, 256 * 1024).ok()?;
-    let names = feature_names(&text);
-    (exit.success() && !names.is_empty()).then_some(names)
-}
-
-fn feature_names(listing: &str) -> Vec<String> {
-    listing
-        .lines()
-        .filter_map(|line| line.split_whitespace().next())
-        .filter(|name| name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '.'))
-        .map(str::to_owned)
-        .collect()
-}
-
-/// `--disable` for each of `DISABLED` this Codex knows (all of them when it cannot list its
-/// flags), except `keep`. An unknown flag makes Codex refuse to start.
-fn disable_args(binary: &Path, work: &Path, keep: &str) -> Vec<String> {
-    let known = known_features(binary, work);
-    DISABLED
-        .iter()
-        .filter(|feature| **feature != keep)
-        .filter(|feature| known.as_ref().is_none_or(|list| list.iter().any(|k| k == *feature)))
-        .flat_map(|feature| ["--disable".to_owned(), (*feature).to_owned()])
-        .collect()
-}
-
 fn check_login(binary: &Path, work: &Path) -> Result<LoginState> {
     let mut cmd = base(binary, work);
     // CLI 0.177.4 prints login status on stderr. Never echo diagnostics or partial keys.
@@ -322,9 +261,9 @@ pub fn status(_binary: &str) -> Result<bool> {
     chatgpt::signed_in()
 }
 
-/// GPT Image can draw: an account is connected and a Codex CLI is found to run its image tool.
-pub fn image_ready(binary: &str) -> Result<bool> {
-    Ok(chatgpt::signed_in()? && resolve(binary).is_ok())
+/// GPT Image can draw: a ChatGPT account is connected.
+pub fn image_ready(_binary: &str) -> Result<bool> {
+    chatgpt::signed_in()
 }
 
 /// The ChatGPT connection (who, which plan) and the Codex CLI that GPT Image uses, when there is
@@ -452,9 +391,7 @@ pub fn logout(_binary: &str) -> Result<()> {
     chatgpt::logout()
 }
 
-/// GPT Image with the user's own ChatGPT sign-in in the official Codex CLI. The CLI draws one
-/// picture with its image tool and keeps it under CODEX_HOME\generated_images\<thread>; the
-/// picture is copied to `target`. No token is read and no endpoint is called by the app itself.
+/// GPT Image with the connected ChatGPT account (see `chatgpt::image`): no Codex CLI.
 pub fn image(
     settings: &BrainSettings,
     brief: &str,
@@ -462,108 +399,15 @@ pub fn image(
     target: &Path,
 ) -> Result<()> {
     settings.validate().map_err(anyhow::Error::msg)?;
-    let brief = brief.trim();
-    ensure!(
-        !brief.is_empty() && brief.chars().count() <= 8000,
-        "Describe the picture in 1 to 8000 characters"
-    );
-    ensure!(references.len() <= 8, "Attach at most 8 reference pictures");
-    let binary = resolve(&settings.codex_binary)?;
-    let work = tempfile::tempdir()?;
-    ensure!(
-        check_login(&binary, work.path())? == LoginState::ChatGpt,
-        "Sign in with ChatGPT in Settings first"
-    );
-    let mut cmd = base(&binary, work.path());
-    cmd.args([
-        "exec",
-        "--ephemeral",
-        "--ignore-user-config",
-        "--skip-git-repo-check",
-        "--sandbox",
-        "read-only",
-        "--json",
-        "--color",
-        "never",
-    ]);
-    // No --model: the picture is drawn by the image tool, and Codex's own default model is the
-    // one every ChatGPT plan can use (a text model chosen for the brain may not be).
-    for config in [
-        r#"model_provider="openai""#,
-        r#"forced_login_method="chatgpt""#,
-        r#"approval_policy="never""#,
-        r#"web_search="disabled""#,
-        "project_doc_max_bytes=0",
-        "include_environment_context=false",
-        "tools.update_plan.enabled=false",
-        "features.skip_host_skill_discovery=true",
-        r#"developer_instructions="Draw exactly one picture with the image generation tool from the user's brief and any attached pictures, then reply with only the word done. Do not run commands, read files or use any other tool.""#,
-    ] {
-        cmd.args(["-c", config]);
-    }
-    cmd.args(disable_args(&binary, work.path(), "image_generation"));
-    for reference in references {
-        let file = reference.canonicalize().context("Reference picture not found")?;
-        ensure!(file.is_file(), "A reference must be a picture file");
-        cmd.arg("-i").arg(file);
-    }
-    cmd.arg("-");
-    let mut stdin = tempfile::tempfile()?;
-    stdin.write_all(brief.as_bytes())?;
-    stdin.rewind()?;
-    let mut stdout = tempfile::tempfile()?;
-    cmd.stdin(stdin).stdout(stdout.try_clone()?);
-    let exit = ingod_process::run(&mut cmd, Duration::from_secs(EXEC_SECONDS), || {
-        ensure!(
-            stdout.metadata()?.len() <= EVENT_LIMIT,
-            "Codex event limit exceeded"
-        );
-        Ok(false)
-    })?;
-    ensure!(
-        exit.success(),
-        "GPT Image failed. Check ChatGPT login, plan and image limits."
-    );
-    let thread = image_thread(&read_bounded(&mut stdout, EVENT_LIMIT)?)?;
-    let home = codex_home()?;
-    let folder = home.join("generated_images").join(&thread);
-    let picture = std::fs::read_dir(&folder)
-        .context("GPT Image made no picture. Ask again with a clearer brief.")?
-        .filter_map(|entry| entry.ok())
-        .map(|entry| entry.path())
-        .filter(|path| path.extension().is_some_and(|e| e.eq_ignore_ascii_case("png")))
-        .filter_map(|path| Some((path.metadata().ok()?.modified().ok()?, path)))
-        .max()
-        .map(|(_, path)| path)
-        .context("GPT Image made no picture. Ask again with a clearer brief.")?;
-    let size = picture.metadata()?.len();
-    ensure!(size > 0 && size <= 64 * 1024 * 1024, "Unexpected GPT Image file size");
-    std::fs::copy(&picture, target)?;
-    Ok(())
-}
-
-/// The thread id of a finished image turn. Only a plain id may become a folder name.
-fn image_thread(events: &str) -> Result<String> {
-    let mut thread = None;
-    let mut complete = false;
-    for line in events.lines().filter(|s| !s.is_empty()) {
-        let event: Value = serde_json::from_str(line)
-            .map_err(|_| anyhow::anyhow!("Invalid event from Codex CLI"))?;
-        match event["type"].as_str() {
-            Some("thread.started") => thread = event["thread_id"].as_str().map(str::to_owned),
-            Some("turn.completed") => complete = true,
-            Some("turn.failed" | "error") => bail!("GPT Image failed. Check ChatGPT login, plan and image limits."),
-            _ => {}
-        }
-    }
-    ensure!(complete, "GPT Image did not finish");
-    let thread = thread.context("Codex did not report its thread")?;
-    ensure!(
-        (8..=64).contains(&thread.len())
-            && thread.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-'),
-        "Unexpected Codex thread id"
-    );
-    Ok(thread)
+    let references = references
+        .iter()
+        .map(|reference| {
+            let file = reference.canonicalize().context("Reference picture not found")?;
+            ensure!(file.is_file(), "A reference must be a picture file");
+            Ok(file)
+        })
+        .collect::<Result<Vec<_>>>()?;
+    chatgpt::image(brief, &references, target)
 }
 
 fn read_bounded(file: &mut File, limit: u64) -> Result<String> {

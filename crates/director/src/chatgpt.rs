@@ -476,6 +476,114 @@ pub fn chat(settings: &BrainSettings, messages: Value) -> Result<String> {
     parse_stream(&text)
 }
 
+/// The picture size GPT Image is asked for, from the "Picture shape" line of a brief.
+fn image_size(brief: &str) -> &'static str {
+    let shape = brief
+        .lines()
+        .rev()
+        .find_map(|line| line.trim().strip_prefix("Picture shape:"))
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    if shape.contains("portrait") || shape.contains("tall") {
+        "1024x1536"
+    } else if shape.contains("landscape") || shape.contains("wide") {
+        "1536x1024"
+    } else {
+        "1024x1024"
+    }
+}
+
+/// A reference picture as a data URL; only PNG, JPEG, GIF and WebP up to 25 MB.
+fn picture_data_url(file: &std::path::Path) -> Result<String> {
+    let bytes = std::fs::read(file).context("Reference picture not found")?;
+    ensure!(!bytes.is_empty() && bytes.len() <= 25 * 1024 * 1024, "A reference picture must be under 25 MB");
+    let mime = if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        "image/png"
+    } else if bytes.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        "image/jpeg"
+    } else if bytes.starts_with(b"GIF8") {
+        "image/gif"
+    } else if bytes.len() > 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
+        "image/webp"
+    } else {
+        bail!("A reference must be a PNG, JPEG, GIF or WebP picture")
+    };
+    Ok(format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(bytes)))
+}
+
+/// GPT Image with the connected ChatGPT account, as Hermes does it: the Codex backend's own
+/// `images/generations` (or `images/edits` with reference pictures) with gpt-image-2, counted
+/// against the plan's image allowance. No Codex CLI. The PNG is written to `target`.
+pub fn image(brief: &str, references: &[PathBuf], target: &std::path::Path) -> Result<()> {
+    let brief = brief.trim();
+    ensure!(
+        !brief.is_empty() && brief.chars().count() <= 8000,
+        "Describe the picture in 1 to 8000 characters"
+    );
+    ensure!(references.len() <= 8, "Attach at most 8 reference pictures");
+    let mut body = json!({
+        "prompt": brief,
+        "model": "gpt-image-2",
+        "n": 1,
+        "quality": "high",
+        "size": image_size(brief),
+        "background": "opaque",
+    });
+    let path = if references.is_empty() {
+        "images/generations"
+    } else {
+        let images = references
+            .iter()
+            .map(|file| picture_data_url(file).map(|url| json!({"image_url": url})))
+            .collect::<Result<Vec<_>>>()?;
+        body["images"] = Value::Array(images);
+        "images/edits"
+    };
+    let turn = format!("{:032x}", u128::from(now()) << 64 | u128::from(std::process::id()) << 32 | u128::from(rand_word()));
+    let client = http(Duration::from_secs(300))?;
+    let response = send(|_| {
+        client
+            .post(format!("{BACKEND}/{path}"))
+            .header("x-codex-image-turn-id", turn.as_str())
+            .json(&body)
+    })?;
+    let status = response.status().as_u16();
+    match status {
+        200..=299 => {}
+        429 => bail!("GPT Image limit of this ChatGPT plan reached for now. Try again later."),
+        401 | 403 => bail!("The ChatGPT sign-in was refused. Connect the account again in Settings → AI brain."),
+        _ => {
+            let detail: String = response.text().unwrap_or_default().chars().take(300).collect();
+            bail!("GPT Image failed ({status}): {detail}")
+        }
+    }
+    let mut text = String::new();
+    use std::io::Read;
+    response.take(96 * 1024 * 1024).read_to_string(&mut text)?;
+    let payload: Value = serde_json::from_str(&text).context("Unreadable answer from GPT Image")?;
+    let b64 = payload["data"][0]["b64_json"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .context("GPT Image made no picture. Ask again with a clearer brief.")?;
+    let png = base64::engine::general_purpose::STANDARD
+        .decode(b64)
+        .context("GPT Image sent an unreadable picture")?;
+    ensure!(
+        png.starts_with(b"\x89PNG\r\n\x1a\n") && png.len() <= 64 * 1024 * 1024,
+        "GPT Image sent an unexpected file"
+    );
+    std::fs::write(target, png)?;
+    Ok(())
+}
+
+/// A little randomness for the request id, without another crate.
+fn rand_word() -> u32 {
+    use std::hash::{BuildHasher, Hasher};
+    let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
+    hasher.write_u128(SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
+    hasher.finish() as u32
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -494,6 +602,26 @@ mod tests {
         assert!(expiring(&jwt(json!({"exp": now() + 30}))));
         assert!(expiring("not a jwt"));
         assert_eq!(account_id("x", "y"), "");
+    }
+
+    #[test]
+    fn picture_size_follows_the_brief_shape() {
+        assert_eq!(image_size("A cat\nPicture shape: portrait (tall)."), "1024x1536");
+        assert_eq!(image_size("A city\nPicture shape: landscape (wide)."), "1536x1024");
+        assert_eq!(image_size("A cup\nPicture shape: square."), "1024x1024");
+        assert_eq!(image_size("no shape"), "1024x1024");
+    }
+
+    #[test]
+    fn only_raster_pictures_become_references() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let png = dir.path().join("a.png");
+        std::fs::write(&png, b"\x89PNG\r\n\x1a\nrest")?;
+        assert!(picture_data_url(&png)?.starts_with("data:image/png;base64,"));
+        let text = dir.path().join("a.txt");
+        std::fs::write(&text, b"hello")?;
+        assert!(picture_data_url(&text).is_err());
+        Ok(())
     }
 
     #[test]
@@ -537,4 +665,26 @@ mod tests {
         assert!(parse_stream("").is_err());
         Ok(())
     }
+}
+
+/// Live check with a real connected account (uses one picture of the plan's allowance):
+/// INGOD_LIVE_CODEX_HOME=<data>\codex INGOD_LIVE_IMAGE=<out.png> cargo test -p ingod-director live_gpt_image -- --ignored
+#[cfg(test)]
+#[test]
+#[ignore = "needs a connected ChatGPT account and uses its image allowance"]
+fn live_gpt_image() -> Result<()> {
+    let home = std::env::var_os("INGOD_LIVE_CODEX_HOME").context("set INGOD_LIVE_CODEX_HOME")?;
+    let out = std::env::var_os("INGOD_LIVE_IMAGE").context("set INGOD_LIVE_IMAGE")?;
+    crate::subscription::set_home(PathBuf::from(home));
+    let started = Instant::now();
+    // With INGOD_LIVE_REF set, the picture is drawn from that reference (images/edits).
+    let references: Vec<PathBuf> = std::env::var_os("INGOD_LIVE_REF").map(PathBuf::from).into_iter().collect();
+    let brief = if references.is_empty() {
+        "Prop reference picture for a film: a single red paper lantern, whole and centred, even light, plain background, no text.\nPicture shape: square."
+    } else {
+        "A film still: the lantern in Picture 1 hangs over a rainy Bangkok night street, cinematic light, no text.\nPicture shape: landscape (wide)."
+    };
+    image(brief, &references, std::path::Path::new(&out))?;
+    eprintln!("GPT Image done in {:.0} s", started.elapsed().as_secs_f64());
+    Ok(())
 }
