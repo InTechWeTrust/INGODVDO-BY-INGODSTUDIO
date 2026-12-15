@@ -874,13 +874,8 @@ pub fn app() -> Html {
             </main>
             <godo::Godo {lang}/>
             if let Some(version) = (*new_version).clone() {
-                <div class="update-banner" role="status">
-                    <span>{format!("{} v{version}", lang.t("มีรุ่นใหม่", "New version"))}</span>
-                    <button type="button" class="primary" onclick={let (page, new_version) = (page.clone(), new_version.clone());
-                        move |_| { new_version.set(None); page.set(Page::Settings); }}>{lang.t("อัปเดต", "Update")}</button>
-                    <button type="button" aria-label={lang.t("ปิด", "Close")} onclick={let new_version = new_version.clone();
-                        move |_| new_version.set(None)}>{"×"}</button>
-                </div>
+                <update_panel::UpdateBanner {lang} {version} close={let new_version = new_version.clone();
+                    Callback::from(move |()| new_version.set(None))}/>
             }
             if *first_run {
                 <div class="first-run" role="dialog" aria-modal="true" aria-labelledby="first-run-title">

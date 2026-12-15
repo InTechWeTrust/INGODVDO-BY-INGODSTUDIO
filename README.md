@@ -182,10 +182,10 @@ cargo tauri build -- --locked
 ## ขอบคุณ · Credits
 
 ขอบคุณผู้สร้าง Tela (Sfumato AI), Basalt (Jesús Gulfo), MiniMax H3, Bandit v2 (Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife),
-uv (Astral), Drama-3 Thai, faster-whisper, VoxCPM, PyTorch, ONNX Runtime, ฟอนต์ Anuphan และ Mali, face_yolov8n (Bingsu),
+uv (Astral), Drama-3 Thai, OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM, PyTorch, ONNX Runtime, ฟอนต์ Anuphan และ Mali, face_yolov8n (Bingsu),
 PixelAI Labs และทุกโครงการโอเพนซอร์สที่ INGODVDO ใช้ รายชื่อ เวอร์ชัน และไลเซนส์ครบใน [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
-Thanks to the authors of Tela, Basalt, MiniMax H3, Bandit v2, uv, Drama-3 Thai, faster-whisper, VoxCPM, PyTorch, ONNX Runtime, the
+Thanks to the authors of Tela, Basalt, MiniMax H3, Bandit v2, uv, Drama-3 Thai, OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM, PyTorch, ONNX Runtime, the
 Anuphan and Mali typefaces, face_yolov8n, PixelAI Labs and every open-source project INGODVDO uses. Names, versions and licenses:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

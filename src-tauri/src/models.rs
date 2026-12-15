@@ -28,6 +28,7 @@ pub fn inventory(desktop: &Desktop, pending_root: Option<&str>) -> Result<ModelI
         .into_iter()
         .map(|(name, kind)| format!("{name} → {}", kind.folder()))
         .collect();
+    asr_entries(&settings, &mut report);
     for pack in crate::speech::Pack::ALL {
         let (folder, name, repo, license) = pack.info();
         let state = crate::model_layout::status(&settings, pack.model());
@@ -42,20 +43,16 @@ pub fn inventory(desktop: &Desktop, pending_root: Option<&str>) -> Result<ModelI
                 "ยังไม่ครบ"
             }
         ));
-        let id = if folder == "ASR" { "asr" } else { "tts" };
+        let id = "tts";
         report.entries.push(ModelEntry {
             folder: format!("extra:{id}"), file: state.path, name: name.into(),
-            group: if folder == "ASR" { "ASR · ถอดเสียง" } else { "TTS · สร้างและโคลนเสียง" }.into(),
+            group: "TTS · สร้างและโคลนเสียง".into(),
             bytes, expected_bytes: crate::install_extras::bytes(id),
             source: Some(format!("https://huggingface.co/{repo}")),
-            detail: Some(if folder == "ASR" { "CPU INT8 · ไทยและหลายภาษา" } else { "CPU หรือ NVIDIA GPU · ไทยและหลายภาษา · Voice Master" }.into()),
+            detail: Some("CPU หรือ NVIDIA GPU · ไทยและหลายภาษา · Voice Master".into()),
             license: ModelLicense {
                 name: license.into(),
-                usage: if license == "MIT" {
-                    "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคง copyright และคำอนุญาต MIT"
-                } else {
-                    "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ Apache-2.0; ข้อตกลงโมเดลห้ามแอบอ้าง สร้างข้อมูลบิดเบือน หรือฉ้อโกง"
-                }.into(),
+                usage: "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ Apache-2.0; ข้อตกลงโมเดลห้ามแอบอ้าง สร้างข้อมูลบิดเบือน หรือฉ้อโกง".into(),
                 url: Some(format!("https://huggingface.co/{repo}")),
             },
             manual_install: false, directory: true,
@@ -86,6 +83,60 @@ pub fn inventory(desktop: &Desktop, pending_root: Option<&str>) -> Result<ModelI
         needed: true, consent: false, bundled,
     });
     Ok(report)
+}
+
+/// Speech to text, both in the app on ONNX Runtime (CPU, no Python): OpenThai2.1 ASR Edge for Thai
+/// and Whisper large-v3 for every other language.
+fn asr_entries(settings: &ingod_contracts::Settings, report: &mut ModelInventory) {
+    for (id, model) in [("asr-thai", SoundModel::ThaiAsr), ("asr", SoundModel::Asr)] {
+        let state = crate::model_layout::status(settings, model);
+        let bytes = state.ready.then(|| folder_bytes(Path::new(&state.path)));
+        report.log.push(format!("ASR: {} · {:?} · {}", state.path, state.source, if state.ready { "พร้อม" } else { "ยังไม่ครบ" }));
+        let thai = model == SoundModel::ThaiAsr;
+        report.entries.push(ModelEntry {
+            folder: format!("extra:{id}"), file: state.path, name: if thai {
+                "OpenThai2.1 ASR Edge · iApp Technology".into()
+            } else {
+                "Whisper large-v3 (int8 ONNX)".into()
+            },
+            group: "ASR · ถอดเสียง".into(),
+            bytes, expected_bytes: crate::install_extras::bytes(id),
+            source: Some(if thai {
+                "https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205".into()
+            } else {
+                "https://huggingface.co/onnx-community/whisper-large-v3-ONNX".into()
+            }),
+            detail: Some(if thai {
+                "เสียงไทย · CPU ไม่ใช้ GPU · ประมาณ 100 เท่าของเวลาจริง · ซับไทยจับเวลาเอง · Built on OpenThai2.1 ASR Edge by iApp Technology Co., Ltd. · ดาวน์โหลดหลังกดยอมรับใบอนุญาตในตั้งค่า".into()
+            } else {
+                "ภาษาอื่นทุกภาษาและการตรวจภาษา · CPU ไม่ใช้ GPU · Whisper large-v3 ของ OpenAI แปลงเป็น ONNX โดย onnx-community".into()
+            }),
+            license: if thai {
+                ModelLicense {
+                    name: "OpenThai Community License 1.1".into(),
+                    usage: "ใช้ฟรีเพื่อวิจัย ส่วนตัว และทดสอบ ใช้เชิงพาณิชย์ฟรีเมื่อรายได้รวมทั้งกลุ่มไม่เกิน 10 ล้านดอลลาร์สหรัฐต่อปี (เก็บหลักฐานรายได้ไว้) องค์กรใหญ่กว่านั้นต้องขอ Enterprise License จาก iApp ก่อน".into(),
+                    url: Some("https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205/blob/main/LICENSE".into()),
+                }
+            } else {
+                ModelLicense {
+                    name: "Apache-2.0".into(),
+                    usage: "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ Apache-2.0".into(),
+                    url: Some("https://huggingface.co/openai/whisper-large-v3".into()),
+                }
+            },
+            manual_install: false, directory: true,
+            needed: true, consent: thai && !settings.speech.openthai_terms, bundled: false,
+        });
+    }
+}
+
+/// Bytes of every file in a model folder (one level of sub-folders, as the ASR folders hold).
+fn folder_bytes(dir: &Path) -> u64 {
+    let files = |dir: &Path| -> Vec<std::fs::Metadata> {
+        std::fs::read_dir(dir).into_iter().flatten().flatten().filter_map(|entry| entry.metadata().ok()).collect()
+    };
+    let top: u64 = files(dir).iter().filter(|meta| meta.is_file()).map(std::fs::Metadata::len).sum();
+    top + files(&dir.join("onnx")).iter().filter(|meta| meta.is_file()).map(std::fs::Metadata::len).sum::<u64>()
 }
 
 /// Drama-3 Thai, Built with Fish Audio: the person downloads it from its own page into
@@ -367,7 +418,7 @@ mod tests {
         let drama = models.join("TTS").join("drama-3-thai");
         fs::create_dir_all(drama.join("runtime"))?;
         fs::write(drama.join("drama3-thai-max-12gb.gguf"), [0u8; 16])?;
-        let whisper = models.join("ASR").join("faster-whisper-large-v3");
+        let whisper = models.join("ASR").join("whisper-large-v3-onnx");
         fs::create_dir_all(&whisper)?;
         let outside = tempfile::tempdir()?;
         fs::write(outside.path().join("x.gguf"), b"x")?;
@@ -393,7 +444,7 @@ mod tests {
         ] {
             assert!(removable(&settings, "", &text(&refused)).is_err(), "{}", refused.display());
         }
-        assert!(removable(&settings, "", "ASR\\faster-whisper-large-v3").is_err());
+        assert!(removable(&settings, "", "ASR\\whisper-large-v3-onnx").is_err());
         assert!(removable(&settings, "diffusion_models", "..\\..\\ASR\\x.safetensors").is_err());
         assert!(removable(&settings, "", &text(&whisper.join("..").join("..").join("ASR"))).is_err());
 

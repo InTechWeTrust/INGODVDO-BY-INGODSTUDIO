@@ -180,9 +180,23 @@ pub fn settings_view(props: &SettingsProps) -> Html {
                     <PathField {lang} name="speech_python" label={lang.t("Python สำหรับ Speech", "Python for speech")} kind="program" initial={settings.speech.python.clone()}/>
                     <SpeechSetup {lang}/>
                     <small class="muted">{lang.t(
-                        "แอปหาโมเดลเสียงแต่ละตัวตามลำดับเดียวกัน: พาธที่ตั้งไว้ด้านล่าง → ตัวแปร INGOD_ASR_MODEL / INGOD_TTS_MODEL / INGOD_BANDIT_ONNX → โฟลเดอร์ Models\\ASR, Models\\TTS, Models\\Audio เว้นว่างไว้ถ้าวางไฟล์ในโฟลเดอร์ Models แล้ว",
-                        "Each sound model is found in the same order: the path below → INGOD_ASR_MODEL / INGOD_TTS_MODEL / INGOD_BANDIT_ONNX → Models\\ASR, Models\\TTS, Models\\Audio. Leave a path blank when the model is in the Models folder.")}</small>
-                    <PathField {lang} name="asr_model" label={lang.t("ASR · โฟลเดอร์ faster-whisper-large-v3 (ไม่บังคับ)", "ASR · faster-whisper-large-v3 folder (optional)")} kind="folder" initial={settings.speech.asr_model.clone()}/>
+                        "แอปหาโมเดลเสียงแต่ละตัวตามลำดับเดียวกัน: พาธที่ตั้งไว้ด้านล่าง → ตัวแปร INGOD_ASR_MODEL / INGOD_THAI_ASR_MODEL / INGOD_TTS_MODEL / INGOD_BANDIT_ONNX → โฟลเดอร์ Models\\ASR, Models\\TTS, Models\\Audio เว้นว่างไว้ถ้าวางไฟล์ในโฟลเดอร์ Models แล้ว ถอดเสียงทำในแอปเองบน CPU ไม่ใช้ Python: เสียงไทยใช้ OpenThai ภาษาอื่นใช้ Whisper",
+                        "Each sound model is found in the same order: the path below → INGOD_ASR_MODEL / INGOD_THAI_ASR_MODEL / INGOD_TTS_MODEL / INGOD_BANDIT_ONNX → Models\\ASR, Models\\TTS, Models\\Audio. Leave a path blank when the model is in the Models folder. Speech to text runs inside the app on the CPU, with no Python: Thai uses OpenThai, other languages Whisper.")}</small>
+                    <PathField {lang} name="thai_asr_model" label={lang.t("ASR ไทย · โฟลเดอร์ OpenThai2.1-ASR-Edge-20261205 (ไม่บังคับ)", "Thai ASR · OpenThai2.1-ASR-Edge-20261205 folder (optional)")} kind="folder" initial={settings.speech.thai_asr_model.clone()}/>
+                    <PathField {lang} name="asr_model" label={lang.t("ASR ภาษาอื่น · โฟลเดอร์ whisper-large-v3-onnx (ไม่บังคับ)", "ASR, other languages · whisper-large-v3-onnx folder (optional)")} kind="folder" initial={settings.speech.asr_model.clone()}/>
+                    <fieldset class="drama3-terms" id="openthai-settings">
+                        <legend>{"OpenThai2.1 ASR Edge · iApp Technology"}</legend>
+                        <small class="muted">{lang.t(
+                            "ถอดเสียงไทยบน CPU (ไม่กิน VRAM) โมเดลโดย iApp Technology Co., Ltd. ภายใต้ OpenThai Community License 1.1: ใช้ฟรีเพื่อวิจัย ส่วนตัว ทดสอบ และใช้เชิงพาณิชย์ฟรีเมื่อรายได้รวมทั้งกลุ่มไม่เกิน 10 ล้านดอลลาร์สหรัฐต่อปี (ต้องเก็บหลักฐานรายได้ไว้) องค์กรที่ใหญ่กว่าต้องขอ Enterprise License จาก iApp (sale@iapp.co.th) ก่อนใช้เชิงพาณิชย์",
+                            "Thai speech to text on the CPU (no VRAM). Model by iApp Technology Co., Ltd. under the OpenThai Community License 1.1: free for research, personal use and testing, and for commercial use when your whole group earns USD 10 million a year or less (keep revenue records). Larger organisations need an Enterprise License from iApp (sale@iapp.co.th) before commercial use.")}</small>
+                        <label class="toggle-row">
+                            <input type="checkbox" name="openthai_terms" checked={settings.speech.openthai_terms}/>
+                            {lang.t(
+                                "ฉันอ่านและยอมรับ OpenThai Community License 1.1 และการใช้ของฉันอยู่ในเงื่อนไขข้างบน",
+                                "I have read and accept the OpenThai Community License 1.1, and my use is within the terms above.")}
+                        </label>
+                        <a href="https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205/blob/main/LICENSE" target="_blank" rel="noreferrer">{lang.t("อ่านใบอนุญาตฉบับเต็ม", "Read the full license")}</a>
+                    </fieldset>
                     <PathField {lang} name="tts_model" label={lang.t("TTS · โฟลเดอร์ VoxCPM2 (ไม่บังคับ)", "TTS · VoxCPM2 folder (optional)")} kind="folder" initial={settings.speech.tts_model.clone()}/>
                     <PathField {lang} name="stems_model" label={lang.t("Audio · ไฟล์ bandit-v2-multi.onnx (ไม่บังคับ)", "Audio · bandit-v2-multi.onnx file (optional)")} kind="onnx" initial={settings.speech.stems_model.clone()}/>
                     <label class="toggle-row">
@@ -275,6 +289,8 @@ fn read_settings(d: &FormData, brain: BrainSettings) -> Settings {
         speech: SpeechSettings {
             python: field(d, "speech_python"),
             asr_model: field(d, "asr_model"),
+            thai_asr_model: field(d, "thai_asr_model"),
+            openthai_terms: d.has("openthai_terms"),
             tts_model: field(d, "tts_model"),
             stems_model: field(d, "stems_model"),
             exact_voice: d.has("exact_voice"),

@@ -20,6 +20,7 @@ ingod-director.workspace = true
 ingod-media.workspace = true
 ingod-process.workspace = true
 ingod-godo.workspace = true
+ingod-asr.workspace = true
 zip = { version = "9", default-features = false, features = ["deflate"] }
 tauri = { version = "2", features = ["protocol-asset"] }
 tauri-plugin-dialog = "2"

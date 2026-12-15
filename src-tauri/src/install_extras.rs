@@ -7,7 +7,7 @@
 
 use crate::{desktop::Desktop, model_fetch};
 use anyhow::{Context, Result, bail, ensure};
-use ingod_contracts::{ModelKind, Settings};
+use ingod_contracts::{ModelKind, Settings, SoundModel};
 use std::{fs, io, path::PathBuf};
 
 pub(crate) struct Pinned {
@@ -16,14 +16,31 @@ pub(crate) struct Pinned {
     pub sha: &'static str,
 }
 
-const WHISPER_REPO: &str = "Systran/faster-whisper-large-v3";
-const WHISPER_REV: &str = "edaa852ec7e145841d8ffdb056a99866b5f0a478";
-const WHISPER: [Pinned; 5] = [
-    Pinned { name: "config.json", bytes: 2394, sha: "a9306624f5ec14270a014b647e5c316b6e03a662c369758d1b90697a7b0655b9" },
-    Pinned { name: "preprocessor_config.json", bytes: 340, sha: "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711" },
-    Pinned { name: "tokenizer.json", bytes: 2_480_617, sha: "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca" },
-    Pinned { name: "vocabulary.json", bytes: 1_068_114, sha: "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1" },
-    Pinned { name: "model.bin", bytes: 3_087_284_237, sha: "69f74147e3334731bc3a76048724833325d2ec74642fb52620eda87352e3d4f1" },
+// Whisper large-v3 (OpenAI, Apache-2.0) as int8 ONNX (onnx-community): every language but Thai.
+const WHISPER_REPO: &str = "onnx-community/whisper-large-v3-ONNX";
+const WHISPER_REV: &str = "3b6257ad5e67aa523c7c07f4fea04d445eecc4a6";
+const WHISPER: [Pinned; 6] = [
+    Pinned { name: "README.md", bytes: 332, sha: "4a232f290696978af41c66c494fb6f89226729f6b3973b130672f037ede3766b" },
+    Pinned { name: "config.json", bytes: 1_288, sha: "a306bdf86d5f79595082755649214d8ba2b4e2cb2a7c124c6325c3acb7abf303" },
+    Pinned { name: "added_tokens.json", bytes: 34_648, sha: "3c51f66c4c21f9e126970078f11ae77a78c74aee8df606ee9daba86e467108e0" },
+    Pinned { name: "vocab.json", bytes: 1_036_558, sha: "e2aa043ef015641d363d8288e7c241c85e36a5c761fb303598e0710233344387" },
+    Pinned { name: "onnx/encoder_model_int8.onnx", bytes: 644_795_252, sha: "541dac929a5fdb737be947a61557e7c4bfd7ee3802e6fa9fb533f3480e98dd1b" },
+    Pinned { name: "onnx/decoder_model_merged_int8.onnx", bytes: 1_177_130_831, sha: "f0d0fd460448a18ef7835d2ba53fe40aeca244d18715e46fae68f149fb22e2d6" },
+];
+
+// OpenThai2.1 ASR Edge (iApp Technology, OpenThai Community License 1.1): Thai speech. Only the
+// ONNX files the app's runner reads, with the licence, notice and model card that come with them.
+const OPENTHAI_REPO: &str = "iapp/OpenThai2.1-ASR-Edge-20261205";
+const OPENTHAI_REV: &str = "3791e157165e9f72d1c7010858de5228203be860";
+const OPENTHAI: [Pinned; 8] = [
+    Pinned { name: "LICENSE", bytes: 13_428, sha: "15addcf5cd86cc603d919446b9d67e0b64a460657b45cd017fd6faf61e72604a" },
+    Pinned { name: "NOTICE", bytes: 1_430, sha: "fc2b7ab046a265ecdbaa20a35fa2aff358b5bba38f4c799c955745d3758c0ec4" },
+    Pinned { name: "README.md", bytes: 18_691, sha: "3529e31e7aa0c37ba1a0656bd1a41bc9f04f2d2875c824f716a85627e6847483" },
+    Pinned { name: "onnx/meta.json", bytes: 441, sha: "22a041ce7206149c640053c78f77f450bf4eea01fe0b26c244e3e8d884fa143c" },
+    Pinned { name: "onnx/tokenizer.model", bytes: 41_929, sha: "c822212df292d1f21ed12733a45e5c6dc646e9cb566026f88f47ec7827b6f3a6" },
+    Pinned { name: "onnx/frontend.npz", bytes: 84_342, sha: "905b756e42cb3209653588a3f2a35e0f54e7382dfc37c81154526c905742020a" },
+    Pinned { name: "onnx/decoder_joint.onnx", bytes: 25_941_828, sha: "e6639872668e2707c9af28f59abca759940e5b5d308972df3fa077d25456c9e2" },
+    Pinned { name: "onnx/encoder.onnx", bytes: 115_283_854, sha: "8a0ea0e3d1b840b69cbc2feeabbf00e11a7c15ca9acc5928b88788cdaa7917e1" },
 ];
 
 const VOXCPM_REPO: &str = "openbmb/VoxCPM2";
@@ -126,6 +143,7 @@ fn fetch_cuda(runtime: &std::path::Path, done: u64, total: u64, progress: &mut i
 pub(crate) fn bytes(id: &str) -> Option<u64> {
     Some(match id {
         "asr" => WHISPER.iter().map(|f| f.bytes).sum(),
+        "asr-thai" => OPENTHAI.iter().map(|f| f.bytes).sum(),
         "tts" => VOXCPM.iter().map(|f| f.bytes).sum(),
         "drama3-anygpu" => DRAMA_ANYGPU.bytes,
         "drama3-max" => DRAMA_MAX.bytes,
@@ -149,6 +167,9 @@ fn fetch_all(dir: &PathBuf, repo: &str, revision: &str, files: &[Pinned], progre
     for file in files {
         let target = dir.join(file.name);
         if !target.try_exists()? {
+            if let Some(parent) = target.parent() {
+                fs::create_dir_all(parent)?;
+            }
             ensure!(fs2::available_space(dir)? > file.bytes + 256 * 1024 * 1024, "พื้นที่โฟลเดอร์โมเดลไม่พอ");
             model_fetch::download(&target, &url(repo, revision, file.name), file.bytes, file.sha, |got| progress(done + got, total))?;
         }
@@ -190,7 +211,12 @@ pub(crate) fn install(desktop: &Desktop, id: &str, mut progress: impl FnMut(u64,
     let settings: Settings = desktop.settings()?;
     let drama = crate::speech::drama::folder(&settings);
     match id {
-        "asr" => fetch_all(&settings.model_dir(ModelKind::Asr).join("faster-whisper-large-v3"), WHISPER_REPO, WHISPER_REV, &WHISPER, &mut progress),
+        "asr" => fetch_all(&settings.model_dir(ModelKind::Asr).join(SoundModel::Asr.name()), WHISPER_REPO, WHISPER_REV, &WHISPER, &mut progress),
+        "asr-thai" => {
+            ensure!(settings.speech.openthai_terms, "ยอมรับเงื่อนไข OpenThai Community License 1.1 ในตั้งค่าก่อนดาวน์โหลด");
+            let dir = settings.model_dir(ModelKind::Asr).join(SoundModel::ThaiAsr.name());
+            fetch_all(&dir, OPENTHAI_REPO, OPENTHAI_REV, &OPENTHAI, &mut progress)
+        }
         "tts" => fetch_all(&settings.model_dir(ModelKind::Tts).join("VoxCPM2"), VOXCPM_REPO, VOXCPM_REV, &VOXCPM, &mut progress),
         "drama3-anygpu" => fetch_all(&drama, DRAMA_REPO, DRAMA_REV, &[DRAMA_ANYGPU], &mut progress),
         "drama3-max" => fetch_all(&drama, DRAMA_REPO, DRAMA_REV, &[DRAMA_MAX], &mut progress),
@@ -235,8 +261,18 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "downloads OpenThai2.1 ASR Edge (141 MB) from Hugging Face"]
+    fn openthai_downloads_into_its_folder_and_is_ready() {
+        let dir = tempfile::tempdir().unwrap();
+        let model = dir.path().join("OpenThai2.1-ASR-Edge-20261205");
+        super::fetch_all(&model, super::OPENTHAI_REPO, super::OPENTHAI_REV, &super::OPENTHAI, &mut |_, _| {}).unwrap();
+        assert!(model.join("LICENSE").is_file() && model.join("NOTICE").is_file());
+        assert!(ingod_asr::openthai::ready(&model));
+    }
+
+    #[test]
     fn every_id_has_a_size_and_unknown_ids_have_none() {
-        for id in ["asr", "tts", "drama3-anygpu", "drama3-max", "drama3-runtime", "brain", "movenet"] {
+        for id in ["asr", "asr-thai", "tts", "drama3-anygpu", "drama3-max", "drama3-runtime", "brain", "movenet"] {
             assert!(super::bytes(id).is_some_and(|bytes| bytes > 0), "{id}");
         }
         assert!(super::bytes("drama3-pro").is_none());

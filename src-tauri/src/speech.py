@@ -6,50 +6,6 @@ from pathlib import Path
 import sys
 
 
-def timecode(milliseconds):
-    minutes, remainder = divmod(milliseconds, 60_000)
-    hours, minute = divmod(minutes, 60)
-    second, millisecond = divmod(remainder, 1000)
-    return f"{hours:02}:{minute:02}:{second:02},{millisecond:03}"
-
-
-def transcribe(request):
-    from faster_whisper import WhisperModel
-
-    source = request["input"]
-    level = None
-    if request.get("compare"):
-        from faster_whisper.audio import decode_audio
-        import numpy as np
-        source = decode_audio(source, sampling_rate=16000)
-        if source.size == 0:
-            raise ValueError("Empty audio stream")
-        level = round(10 * np.log10(max(float(np.mean(source**2)), 1.0e-12)), 1)
-
-    model = WhisperModel(request["model"], device="cpu", compute_type="int8",
-                         cpu_threads=min(8, os.cpu_count() or 1), local_files_only=True)
-    segments, info = model.transcribe(source, language=request["language"],
-                                      vad_filter=True, beam_size=5)
-    duration_ms = round(info.duration * 1000)
-    sentences, captions = [], []
-    for segment in segments:
-        text = segment.text.strip()
-        start_ms = round(max(0, segment.start) * 1000)
-        end_ms = min(duration_ms, round(segment.end * 1000))
-        if not text or end_ms <= start_ms:
-            continue
-        sentences.append(text)
-        captions.append(f"{len(captions) + 1}\n{timecode(start_ms)} --> "
-                        f"{timecode(end_ms)}\n{text}")
-    if not sentences and not request.get("compare"):
-        raise RuntimeError("No speech detected in the selected file")
-    Path("transcript.srt").write_text("\n\n".join(captions) + "\n", encoding="utf-8")
-    Path("result.json").write_text(json.dumps({"text": "\n".join(sentences),
-                                               "language": info.language,
-                                               "rms_dbfs":level}, ensure_ascii=False),
-                                  encoding="utf-8")
-
-
 def synthesize(request):
     import numpy as np
     import soundfile
@@ -81,9 +37,7 @@ def synthesize(request):
 
 if __name__ == "__main__":
     request = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-    if request["action"] == "transcribe":
-        transcribe(request)
-    elif request["action"] == "synthesize":
+    if request["action"] == "synthesize":
         synthesize(request)
     else:
         raise ValueError("Unknown speech operation")

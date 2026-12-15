@@ -841,6 +841,10 @@ fn license_text(license: &ModelLicense, lang: Lang) -> (&str, &str) {
             name,
             "Commercial use, modification, and redistribution require preserving the MIT copyright and permission notices.",
         ),
+        "OpenThai Community License 1.1" => (
+            name,
+            "Free for research, personal use and evaluation, and for commercial use while your whole group earns no more than USD 10 million a year (keep revenue records). Larger organisations need an Enterprise License from iApp Technology first.",
+        ),
         "Community merge · สิทธิ์ส่วนประกอบต้องตรวจสอบ" | "Pika Flex · ตรวจเงื่อนไข LoRA และ H3" =>
         {
             let display_name = if name.starts_with("Pika") {

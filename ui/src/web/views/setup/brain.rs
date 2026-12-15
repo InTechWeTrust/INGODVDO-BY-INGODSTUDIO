@@ -104,10 +104,8 @@ mod panel {
                 Ok(account) => {
                     let signed_in = account.signed_in;
                     self.account.set(Some(account));
-                    if signed_in {
-                        if let Ok(list) = invoke::<Vec<AccountModel>>("codex_models", self.binary()).await {
-                            self.models.set(list);
-                        }
+                    if signed_in && let Ok(list) = invoke::<Vec<AccountModel>>("codex_models", self.binary()).await {
+                        self.models.set(list);
                     }
                 }
                 Err(error) => self.message.set(Err(error)),

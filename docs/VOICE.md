@@ -8,7 +8,7 @@
 Models\
 ├── LLM\        Qwen4 Basalt
 ├── Diffusion\  Tela (diffusion_models, text_encoders, vae, loras …)
-├── ASR\        faster-whisper-large-v3\
+├── ASR\        OpenThai2.1-ASR-Edge-20261205\  whisper-large-v3-onnx\
 ├── TTS\        VoxCPM2\
 ├── Audio\      bandit-v2-multi.onnx  (หรือ / or bandit-v2-multi\bandit-v2-multi.onnx)
 └── Other\      (สร้างเมื่อจัดของเข้า / made when something is sorted in)
@@ -19,9 +19,9 @@ Models\
 
 If your Tela models already live elsewhere, set that folder in **Settings → Existing Tela models folder**; the app reads it in place of `Models\Diffusion`, with nothing moved or copied. A model file picked from the same drive is hardlinked rather than copied, so it takes no extra space.
 
-ทุกโมเดลเสียงหาด้วยลำดับเดียวกัน: พาธที่ตั้งใน **ตั้งค่า → โมเดลเสียงในเครื่อง** → ตัวแปร `INGOD_ASR_MODEL` / `INGOD_TTS_MODEL` / `INGOD_BANDIT_ONNX` → โฟลเดอร์ประเภทของมันใน Models → (เฉพาะ Bandit) ไฟล์ที่มากับโปรแกรมใน `app\bundled\` ถ้าไม่เจอที่ไหนเลย แอปให้เลือกไฟล์เอง ไฟล์ `bandit-v2-multi.onnx` ต้องผ่าน SHA-256 ก่อน แล้วแอปคัดลอกเข้า `Models\Audio` ดูสถานะทั้งหมดด้วยคำสั่ง `sound_models`
+ทุกโมเดลเสียงหาด้วยลำดับเดียวกัน: พาธที่ตั้งใน **ตั้งค่า → โมเดลเสียงในเครื่อง** → ตัวแปร `INGOD_THAI_ASR_MODEL` / `INGOD_ASR_MODEL` / `INGOD_TTS_MODEL` / `INGOD_BANDIT_ONNX` → โฟลเดอร์ประเภทของมันใน Models → (เฉพาะ Bandit) ไฟล์ที่มากับโปรแกรมใน `app\bundled\` ถ้าไม่เจอที่ไหนเลย แอปให้เลือกไฟล์เอง ไฟล์ `bandit-v2-multi.onnx` ต้องผ่าน SHA-256 ก่อน แล้วแอปคัดลอกเข้า `Models\Audio` ดูสถานะทั้งหมดด้วยคำสั่ง `sound_models`
 
-Every sound model is found in the same order: the path in **Settings → Local sound models**, then `INGOD_ASR_MODEL` / `INGOD_TTS_MODEL` / `INGOD_BANDIT_ONNX`, then its kind folder in Models, then (Bandit only) the copy that comes with the program in `app\bundled\`. When none has it, the app asks you to pick the file; `bandit-v2-multi.onnx` must pass its SHA-256 check and is then copied into `Models\Audio`. `sound_models` shows the state of all three.
+Every sound model is found in the same order: the path in **Settings → Local sound models**, then `INGOD_THAI_ASR_MODEL` / `INGOD_ASR_MODEL` / `INGOD_TTS_MODEL` / `INGOD_BANDIT_ONNX`, then its kind folder in Models, then (Bandit only) the copy that comes with the program in `app\bundled\`. When none has it, the app asks you to pick the file; `bandit-v2-multi.onnx` must pass its SHA-256 check and is then copied into `Models\Audio`. `sound_models` shows the state of all of them.
 
 | งาน / Job | โฟลเดอร์ / Folder | คำสั่ง / Commands |
 |---|---|---|
@@ -30,28 +30,42 @@ Every sound model is found in the same order: the path in **Settings → Local s
 | แยกเสียงพูด เพลง SFX / Split speech, music, SFX | `Models\Audio` | `sound_separate`, `sound_model_adopt` |
 | คลังเสียง Voice · BGM · Music · SFX / Sound library | โฟลเดอร์ที่ผูกไว้ / bound folders | หน้า **คลังเสียง** / **Sound library** page |
 
-## ติดตั้งและใช้งาน
+## ถอดเสียงเป็นซับ / Speech to text
 
-ใช้สองโมเดลในเครื่อง: **faster-whisper large-v3** ถอดเสียงไทยและหลายภาษาด้วย CPU INT8 และ **VoxCPM2** ตัวเดียวสำหรับสร้างเสียง Master และโคลนจาก Master รองรับภาษาไทยและหลายภาษา เลือก CPU เป็นค่าเริ่มต้น และเลือก NVIDIA GPU ได้ถ้าต้องการและ Python ใช้ CUDA ได้
+ถอดเสียงทำในตัวแอปเอง ใช้ CPU อย่างเดียว ไม่ใช้ GPU และไม่ต้องมี Python มีสองโมเดล โหลดได้ในหน้า Models:
+
+- **เสียงไทย: [OpenThai2.1 ASR Edge](https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205)** ของ iApp Technology (Built on OpenThai2.1 ASR Edge by iApp Technology) เร็วประมาณ 100 เท่าของเวลาจริง ซับไทยจับเวลาจากเสียงเอง ตัดบรรทัดตามช่วงหยุดหายใจ ถ้าใส่บทมาด้วย แอปวางบทของเราบนเสียงทีละบรรทัด (ตัวสะกดตามบท ไม่ใช่ตามที่โมเดลได้ยิน) ก่อนโหลดต้องติ๊กยอมรับ OpenThai Community License 1.1 ใน **ตั้งค่า → โมเดลเสียงในเครื่อง**
+- **ภาษาอื่นและการตรวจภาษา: [Whisper large-v3](https://huggingface.co/openai/whisper-large-v3)** ของ OpenAI แบบ int8 ONNX (1.8 GB) ถ้าไม่ได้เลือกภาษา Whisper ฟังช่วงแรกแล้วบอกว่าเป็นภาษาอะไร ถ้าเป็นไทยจะส่งให้ OpenThai
+
+ข้อจำกัดของ OpenThai: ไม่มีเครื่องหมายวรรคตอน ตัวเลขออกมาเป็นคำ ชื่อคนอาจฟังผิด ใส่บทมาด้วยจะแก้ได้ทั้งหมด ซับที่ถอดอัตโนมัติเป็นร่างให้ตรวจก่อนใช้จริง ต้องใช้ CPU ที่มี AVX2 (Intel ตั้งแต่ปี 2013 / AMD ตั้งแต่ปี 2015)
+
+Speech to text runs inside the app on the CPU only, with no GPU and no Python. Two models, both on the Models page:
+
+- **Thai: [OpenThai2.1 ASR Edge](https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205)** by iApp Technology (Built on OpenThai2.1 ASR Edge by iApp Technology), about 100× real time. Thai subtitles are timed on the sound and cut at breaths; given the script, the app lays each script line on the sound (spelled as written, not as heard). Accept the OpenThai Community License 1.1 in **Settings → Local sound models** before it downloads.
+- **Every other language, and language detection: [Whisper large-v3](https://huggingface.co/openai/whisper-large-v3)** by OpenAI as int8 ONNX (1.8 GB). With no language chosen, Whisper names the language first; Thai then goes to OpenThai.
+
+OpenThai writes no punctuation, says numbers as words and may mishear names; a script fixes all three. Auto subtitles are a draft to check. A CPU with AVX2 is needed.
+
+## สร้างเสียง / Voices
+
+**VoxCPM2** ตัวเดียวสำหรับสร้างเสียง Master และโคลนจาก Master รองรับภาษาไทยและหลายภาษา เลือก CPU เป็นค่าเริ่มต้น และเลือก NVIDIA GPU ได้ถ้า Python ใช้ CUDA ได้
 
 1. สร้าง Python 3.12 virtual environment แยก แล้วติดตั้งแพ็กเกจตามตัวอย่างด้านล่าง
-2. ดาวน์โหลด [faster-whisper-large-v3](https://huggingface.co/Systran/faster-whisper-large-v3) และ [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) เอง วางทั้งโฟลเดอร์ที่ `Models\ASR\faster-whisper-large-v3` และ `Models\TTS\VoxCPM2` หรือเลือกโฟลเดอร์ของโมเดลที่มีแล้วใน **ตั้งค่า → โมเดลเสียงในเครื่อง** จึงไม่ต้องเก็บซ้ำ
+2. ดาวน์โหลด [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) วางทั้งโฟลเดอร์ที่ `Models\TTS\VoxCPM2` หรือเลือกโฟลเดอร์ที่มีแล้วใน **ตั้งค่า → โมเดลเสียงในเครื่อง**
 3. เลือก `python.exe` ของ venv บันทึกการตั้งค่า แล้วกด **สแกนโมเดล** ดูสถานะและไลเซนส์
-4. ไป **เสียงและซับไตเติล** เลือกคลิปเพื่อถอดเสียงและบันทึก SRT (เวลาเป็นช่วงประโยค) หรือบรรยายลักษณะเสียง ใส่ข้อความตัวอย่าง แล้วกด **สร้างและเก็บเสียง Master** เลือก Master เดิมเพื่ออ่านบทอื่นหรือเปลี่ยนภาษา เสียงที่สร้างอยู่ใน `sound\voice-lines` ซับไตเติล SRT อยู่ใน Folder Output เอาเข้าไทม์ไลน์ได้
+4. ไป **เสียงและซับไตเติล** เลือกคลิปเพื่อถอดเสียงและบันทึก SRT หรือบรรยายลักษณะเสียง ใส่ข้อความตัวอย่าง แล้วกด **สร้างและเก็บเสียง Master** เลือก Master เดิมเพื่ออ่านบทอื่นหรือเปลี่ยนภาษา เสียงที่สร้างอยู่ใน `sound\voice-lines` ซับไตเติล SRT อยู่ใน Folder Output เอาเข้าไทม์ไลน์ได้
 
-## Install and use
-
-Use **faster-whisper large-v3** for Thai and multilingual transcription (CPU INT8) and **VoxCPM2** for both synthetic Voice Master design and cloning. Synthesis defaults to CPU. Choose NVIDIA GPU only if your Python environment has CUDA-enabled PyTorch.
+**VoxCPM2** designs a synthetic Voice Master and clones from it. Synthesis defaults to CPU; choose NVIDIA GPU only if your Python environment has CUDA-enabled PyTorch.
 
 1. Create a Python 3.12 virtual environment and install the packages below.
-2. Download [faster-whisper-large-v3](https://huggingface.co/Systran/faster-whisper-large-v3) and [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) yourself. Put the complete model folders at `Models\ASR\faster-whisper-large-v3` and `Models\TTS\VoxCPM2`, or choose existing folders in **Settings → Local sound models**.
+2. Download [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) into `Models\TTS\VoxCPM2`, or choose an existing folder in **Settings → Local sound models**.
 3. Point the app to that virtual environment's `python.exe`, save, and scan the Model list.
-4. In **Speech and subtitles**, select a clip to transcribe and write segment-timed SRT. To create a voice, describe it and supply a sample line, then create a Voice Master. Reuse the saved Master to speak new lines, including in another supported language. Generated WAV lines are in `sound\voice-lines`; SRT subtitles are in Folder Output.
+4. In **Speech and subtitles**, select a clip to transcribe and write an SRT. To create a voice, describe it and supply a sample line, then create a Voice Master. Reuse the saved Master to speak new lines, including in another supported language. Generated WAV lines are in `sound\voice-lines`; SRT subtitles are in Folder Output.
 
 ```powershell
 py -3.12 -m venv speech
 .\speech\Scripts\python.exe -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-.\speech\Scripts\python.exe -m pip install faster-whisper==1.1.1 av==17.1.0 ctranslate2==4.8.1 voxcpm==2.0.3
+.\speech\Scripts\python.exe -m pip install voxcpm==2.0.3
 ```
 
 ## Drama-3 Thai · Built with Fish Audio
@@ -67,9 +81,9 @@ The best Thai speech in the app. Once installed and its terms accepted, every Th
 
 | Model | สิทธิ์และข้อจำกัด / Rights and limits |
 |---|---|
-| [faster-whisper large-v3](https://huggingface.co/Systran/faster-whisper-large-v3) | MIT. ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ / Commercial use, modification and redistribution with the license and copyright notice. |
+| [OpenThai2.1 ASR Edge](https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205) · iApp Technology | [OpenThai Community License 1.1](https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205/blob/main/LICENSE). ใช้ฟรีเพื่อวิจัย ส่วนตัว และทดสอบ ใช้เชิงพาณิชย์ฟรีเมื่อรายได้รวมทั้งกลุ่มไม่เกิน 10 ล้านดอลลาร์สหรัฐต่อปี (เก็บหลักฐานรายได้ไว้) เกินนั้นต้องขอ Enterprise License จาก iApp (sale@iapp.co.th) ก่อน แอปเก็บ `LICENSE` และ `NOTICE` ของ iApp ไว้ข้างโมเดล ตัวถอดใน Rust ของแอปพอร์ตมาจาก `edge_onnx.py` ของ iApp: Based on OpenThai2.1 ASR Edge made available by iApp Technology Co., Ltd. under the OpenThai Community License 1.1. Modified by INGODSTUDIO. / Free for research, personal use and evaluation, and for commercial use up to USD 10M annual group revenue (keep records); above that an Enterprise License from iApp first. |
+| [Whisper large-v3](https://huggingface.co/openai/whisper-large-v3) (int8 ONNX by [onnx-community](https://huggingface.co/onnx-community/whisper-large-v3-ONNX)) | Apache-2.0 (OpenAI). ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ / Commercial use, modification and redistribution with the license notice. |
 | [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | Apache-2.0. ใช้เชิงพาณิชย์ได้ตามประกาศและข้อกำหนดต้นทาง ผู้เผยแพร่โมเดลห้ามการแอบอ้าง ฉ้อโกง และข้อมูลบิดเบือน / Commercial use with Apache-2.0 obligations. The model card prohibits impersonation, fraud and disinformation. |
-| [OpenThai 2.1 ASR Edge](https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205) | ทางเลือกไทยล้วนที่ใช้ CPU นอกแอป ไม่เพิ่มเป็นโมเดลซ้ำในแอป / Thai-only CPU alternative used separately. OpenThai Community License: commercial use up to USD 10M annual group revenue or applicable budget; above that requires an enterprise license. |
 | [Higgs TTS 3](https://huggingface.co/bosonai/higgs-tts-3-4b/blob/main/LICENSE) | โมเดลในเครื่องที่มีเงื่อนไขของผู้สร้าง ไม่ใช่โมเดลในแอป Higgs ให้สิทธิ์สร้างคอนเทนต์แบบมีเครดิตในบางกรณี แต่การนำไปฝังหรือให้บริการต้องมีสิทธิ์แยก / A local alternative with separate terms, not integrated. Its creator exception does not cover app integration or hosted use. |
 | Drama-3 Thai (Built with Fish Audio) | [Fish Audio Community License v1.0](https://huggingface.co/SanookAi/drama-3-thai/blob/main/LICENSE): เสียงของตัวเองหรือที่เจ้าของยินยอมเท่านั้น ห้ามแอบอ้าง หลอกลวง ฉ้อโกง ผู้ใช้ต้องยอมรับเงื่อนไขในแอปก่อนใช้ / own or consented voices only; no impersonation, deception or fraud; accept in the app first. Runtime: Apache-2.0 |
 

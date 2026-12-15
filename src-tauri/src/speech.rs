@@ -19,32 +19,27 @@ use std::{
 use tauri::{AppHandle, Manager, State};
 use uuid::{Uuid, Variant};
 pub(crate) mod drama;
+pub(crate) mod hearing;
 pub(crate) mod production;
 
+/// The speech models that still run in the Speech Python: VoxCPM2 voices. Speech to text runs in
+/// the app itself ([`hearing`]).
 #[derive(Clone, Copy)]
 pub enum Pack {
-    Whisper,
     VoxCpm,
 }
 
 impl Pack {
-    pub const ALL: [Self; 2] = [Self::Whisper, Self::VoxCpm];
+    pub const ALL: [Self; 1] = [Self::VoxCpm];
 
     pub fn info(self) -> (&'static str, &'static str, &'static str, &'static str) {
         match self {
-            Self::Whisper => (
-                "ASR",
-                "faster-whisper-large-v3",
-                "Systran/faster-whisper-large-v3",
-                "MIT",
-            ),
             Self::VoxCpm => ("TTS", "VoxCPM2", "openbmb/VoxCPM2", "Apache-2.0"),
         }
     }
 
     pub fn model(self) -> ingod_contracts::SoundModel {
         match self {
-            Self::Whisper => ingod_contracts::SoundModel::Asr,
             Self::VoxCpm => ingod_contracts::SoundModel::Tts,
         }
     }
@@ -56,7 +51,6 @@ impl Pack {
 
     pub fn weights(self, dir: &Path) -> Option<u64> {
         let files: &[&str] = match self {
-            Self::Whisper => &["config.json", "tokenizer.json", "model.bin"],
             Self::VoxCpm => &[
                 "config.json",
                 "audiovae.pth",
@@ -253,26 +247,15 @@ pub fn transcribe(desktop: &Desktop, file: &str, language: Option<String>) -> Re
         "เลือก WAV, MP3, M4A, FLAC, OGG หรือวิดีโอ"
     );
     let settings = desktop.settings()?;
-    let work = run(
-        desktop,
-        &settings,
-        Pack::Whisper,
-        SpeechDevice::Cpu,
-        json!({"action":"transcribe","input":file,"language":language}),
-    )?;
-    let result: Value = serde_json::from_str(&ingod_process::read_text(
-        &work.path().join("result.json"),
-        900_000,
-    )?)?;
-    let text = result["text"]
-        .as_str()
-        .context("Missing transcript")?
-        .to_owned();
-    let language = result["language"].as_str().unwrap_or("").to_owned();
-    let subtitle = desktop.write_output(&settings, &work.path().join("transcript.srt"), "subs")?;
+    let heard = hearing::hear(&settings, &file, language.as_deref(), None)?;
+    ensure!(!heard.cues.is_empty(), "No speech detected in the selected file");
+    let work = scratch(desktop)?;
+    let srt = work.path().join("transcript.srt");
+    fs::write(&srt, ingod_asr::cues::to_srt(&heard.cues))?;
+    let subtitle = desktop.write_output(&settings, &srt, "subs")?;
     Ok(Transcript {
-        text,
-        language,
+        text: heard.text,
+        language: heard.language,
         subtitle: subtitle.to_string_lossy().into_owned(),
     })
 }

@@ -159,17 +159,8 @@ pub(super) fn check(
         original.duration <= 600.0,
         "Check at most ten minutes per take"
     );
-    let work = run(
-        d,
-        &d.settings()?,
-        Pack::Whisper,
-        SpeechDevice::Cpu,
-        json!({"action":"transcribe","input":file,"language":language,"compare":true}),
-    )?;
-    let result: Value = serde_json::from_str(&ingod_process::read_text(
-        &work.path().join("result.json"),
-        900_000,
-    )?)?;
+    let heard = super::super::hearing::hear(&d.settings()?, &file, language.as_deref(), None)?;
+    let result = json!({"text":heard.text,"language":heard.language,"rms_dbfs":heard.rms_dbfs});
     report(take, script, &result)
 }
 

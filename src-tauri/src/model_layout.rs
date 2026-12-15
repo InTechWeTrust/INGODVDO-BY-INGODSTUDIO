@@ -97,6 +97,7 @@ pub fn tidy(root: &Path, names: &[String]) -> Result<Vec<String>> {
 fn candidates(settings: &Settings, model: SoundModel) -> Vec<(ModelSource, PathBuf)> {
     let set = match model {
         SoundModel::Asr => &settings.speech.asr_model,
+        SoundModel::ThaiAsr => &settings.speech.thai_asr_model,
         SoundModel::Tts => &settings.speech.tts_model,
         SoundModel::Stems => &settings.speech.stems_model,
     };
@@ -155,10 +156,12 @@ pub fn locate(settings: &Settings, model: SoundModel) -> (ModelSource, PathBuf, 
 pub fn verify(model: SoundModel, path: &Path) -> Result<()> {
     match model {
         SoundModel::Stems => verify_stems(path),
-        SoundModel::Asr => crate::speech::Pack::Whisper
-            .weights(path)
-            .map(|_| ())
-            .context("faster-whisper-large-v3 is missing config.json, tokenizer.json or model.bin"),
+        SoundModel::Asr => ingod_asr::whisper::ready(path).then_some(()).context(
+            "whisper-large-v3-onnx is missing onnx\\encoder_model_int8.onnx, onnx\\decoder_model_merged_int8.onnx, vocab.json, added_tokens.json or config.json",
+        ),
+        SoundModel::ThaiAsr => ingod_asr::openthai::ready(path).then_some(()).context(
+            "OpenThai2.1-ASR-Edge-20261205 is missing onnx\\encoder.onnx, decoder_joint.onnx, frontend.npz, meta.json or tokenizer.model",
+        ),
         SoundModel::Tts => crate::speech::Pack::VoxCpm
             .weights(path)
             .map(|_| ())
@@ -310,7 +313,7 @@ mod tests {
     fn items_sort_into_kind_folders_and_never_replace() -> Result<()> {
         let dir = tempfile::tempdir()?;
         let root = dir.path();
-        for folder in ["diffusion_models", "faster-whisper-large-v3", "Qwen4-35B-A3B-NVFP4-Basalt-fde27ca", "MyStuff"] {
+        for folder in ["diffusion_models", "whisper-large-v3-onnx", "Qwen4-35B-A3B-NVFP4-Basalt-fde27ca", "MyStuff"] {
             fs::create_dir(root.join(folder))?;
         }
         fs::write(root.join("bandit-v2-multi.onnx"), b"x")?;
@@ -325,7 +328,7 @@ mod tests {
         assert_eq!(moved.len(), 5);
         assert!(root.join("Diffusion/diffusion_models").is_dir());
         assert!(root.join("LLM/Qwen4-35B-A3B-NVFP4-Basalt-fde27ca").is_dir());
-        assert!(root.join("ASR/faster-whisper-large-v3").is_dir());
+        assert!(root.join("ASR/whisper-large-v3-onnx").is_dir());
         assert!(root.join("Audio/bandit-v2-multi.onnx").is_file());
         assert!(root.join("Other/MyStuff").is_dir());
         assert!(unsorted(root)?.is_empty());

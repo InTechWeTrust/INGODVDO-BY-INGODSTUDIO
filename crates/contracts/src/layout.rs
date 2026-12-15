@@ -6,7 +6,7 @@
 //! Models/
 //! ├── LLM/        brain (Qwen4 Basalt pack)
 //! ├── Diffusion/  video and image (Tela: diffusion_models, text_encoders, vae, loras …)
-//! ├── ASR/        speech to text (faster-whisper-large-v3/)
+//! ├── ASR/        speech to text (whisper-large-v3-onnx/, OpenThai2.1-ASR-Edge-20261205/)
 //! ├── TTS/        voices (VoxCPM2/)
 //! ├── Audio/      sound tools (bandit-v2-multi.onnx)
 //! └── Other/      anything that is not one of the kinds above
@@ -76,17 +76,20 @@ pub fn model_dir(root: &str, kind: ModelKind) -> PathBuf {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SoundModel {
+    /// Whisper large-v3 on ONNX Runtime (int8): every language but Thai, and language detection.
     Asr,
+    /// OpenThai2.1 ASR Edge on ONNX Runtime: Thai speech and timed Thai subtitles.
+    ThaiAsr,
     Tts,
     Stems,
 }
 
 impl SoundModel {
-    pub const ALL: [Self; 3] = [Self::Asr, Self::Tts, Self::Stems];
+    pub const ALL: [Self; 4] = [Self::Asr, Self::ThaiAsr, Self::Tts, Self::Stems];
 
     pub fn kind(self) -> ModelKind {
         match self {
-            Self::Asr => ModelKind::Asr,
+            Self::Asr | Self::ThaiAsr => ModelKind::Asr,
             Self::Tts => ModelKind::Tts,
             Self::Stems => ModelKind::Audio,
         }
@@ -95,7 +98,8 @@ impl SoundModel {
     /// File or folder name inside the kind folder.
     pub fn name(self) -> &'static str {
         match self {
-            Self::Asr => "faster-whisper-large-v3",
+            Self::Asr => "whisper-large-v3-onnx",
+            Self::ThaiAsr => "OpenThai2.1-ASR-Edge-20261205",
             Self::Tts => "VoxCPM2",
             Self::Stems => "bandit-v2-multi.onnx",
         }
@@ -104,6 +108,7 @@ impl SoundModel {
     pub fn env(self) -> &'static str {
         match self {
             Self::Asr => "INGOD_ASR_MODEL",
+            Self::ThaiAsr => "INGOD_THAI_ASR_MODEL",
             Self::Tts => "INGOD_TTS_MODEL",
             Self::Stems => "INGOD_BANDIT_ONNX",
         }
@@ -117,6 +122,7 @@ impl SoundModel {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Asr => "asr",
+            Self::ThaiAsr => "thai_asr",
             Self::Tts => "tts",
             Self::Stems => "stems",
         }
@@ -124,7 +130,8 @@ impl SoundModel {
 
     pub fn describe(self) -> (&'static str, &'static str) {
         match self {
-            Self::Asr => ("ถอดเสียง (ASR)", "Speech to text (ASR)"),
+            Self::Asr => ("ถอดเสียงภาษาอื่น (Whisper)", "Speech to text, other languages (Whisper)"),
+            Self::ThaiAsr => ("ถอดเสียงไทย (OpenThai)", "Thai speech to text (OpenThai)"),
             Self::Tts => ("เสียงตัวละคร (TTS)", "Character voices (TTS)"),
             Self::Stems => ("แยกเสียงพูด เพลง SFX", "Split speech, music, SFX"),
         }

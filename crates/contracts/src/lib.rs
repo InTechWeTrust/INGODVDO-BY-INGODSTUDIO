@@ -539,7 +539,10 @@ pub struct Settings {
 pub struct SpeechSettings {
     pub python: String,
     /// Optional paths set by the user; empty means look in the Models folder.
+    /// Whisper large-v3 (ggml) for every language but Thai.
     pub asr_model: String,
+    /// OpenThai2.1 ASR Edge for Thai.
+    pub thai_asr_model: String,
     pub tts_model: String,
     pub stems_model: String,
     /// Lip-sync with the cloned voice itself, locked where the lines are spoken (exact words, no sound
@@ -549,6 +552,10 @@ pub struct SpeechSettings {
     pub exact_voice: bool,
     /// audiocpp_server.exe of the Drama-3 Thai runtime; empty means Models\TTS\drama-3-thai\runtime.
     pub drama3_runtime: String,
+    /// The person accepted the OpenThai Community License 1.1 (iApp Technology): free for research,
+    /// personal use and for commercial use when the whole group earns USD 10 million a year or
+    /// less; larger organisations need an Enterprise License. Thai speech to text downloads after this.
+    pub openthai_terms: bool,
     /// The person accepted the Drama-3 Thai terms (Fish Audio Community License: own or consented
     /// voices only, no impersonation, deception or fraud). Thai lines use Drama-3 only after this.
     pub drama3_terms: bool,
