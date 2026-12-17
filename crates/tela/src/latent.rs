@@ -8,7 +8,7 @@ use std::{ffi::OsString, process::Command};
 pub(super) fn validate(spec: &RenderSpec, version: &str) -> Result<()> {
     let o = &spec.options;
     let Some(l) = &o.latent else { return Ok(()) };
-    ensure!(version == "0.5.20", "SelfLift requires Tela 0.5.20");
+    ensure!(crate::at_least(version, "0.5.20"), "SelfLift requires Tela 0.5.20 or newer");
     ensure!(
         !spec.mode.is_upscale()
             && spec.mode != Mode::Remake
@@ -214,6 +214,7 @@ mod tests {
     fn reject_conflicts_wrong_runtime_and_unsafe_paths() {
         let spec = request(LatentMode::Split21);
         assert!(validate(&spec, "0.5.19").is_err());
+        assert!(validate(&spec, "0.5.20").is_ok() && validate(&spec, "0.5.23").is_ok());
         for patch in [
             (|s: &mut RenderSpec| s.options.warm = true) as fn(&mut RenderSpec),
             |s| s.mode = Mode::Remake,

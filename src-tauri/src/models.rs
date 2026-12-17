@@ -226,6 +226,27 @@ fn other_entries(settings: &ingod_contracts::Settings, report: &mut ModelInvento
         manual_install: false, directory: false,
         needed: true, consent: false, bundled: false,
     });
+    let taeh3 = settings
+        .model_dir(ModelKind::Diffusion)
+        .join(crate::install_extras::TAEH3_FOLDER)
+        .join(crate::install_extras::TAEH3.name);
+    let present = std::fs::metadata(&taeh3).is_ok_and(|m| m.is_file() && m.len() == crate::install_extras::TAEH3.bytes);
+    report.entries.push(ModelEntry {
+        folder: "extra:taeh3".into(), file: taeh3.to_string_lossy().into_owned(),
+        name: "TAEH3 · พรีวิวสดคมชัด".into(),
+        group: "Other · ตัวช่วย".into(),
+        bytes: present.then_some(crate::install_extras::TAEH3.bytes),
+        expected_bytes: Some(crate::install_extras::TAEH3.bytes),
+        source: Some("https://github.com/madebyollin/taehv".into()),
+        detail: Some("ไม่บังคับ · Tela ใช้ถอดภาพพรีวิวสดระหว่างเรนเดอร์ให้คมและขยับได้ ไม่มีไฟล์นี้ก็ยังเห็นพรีวิวแบบหยาบ".into()),
+        license: ModelLicense {
+            name: "MIT".into(),
+            usage: "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศลิขสิทธิ์ MIT".into(),
+            url: Some("https://github.com/madebyollin/taehv/blob/main/LICENSE".into()),
+        },
+        manual_install: false, directory: false,
+        needed: false, consent: false, bundled: false,
+    });
     let brain = crate::basalt_install::default_model_path(&settings.model_dir(ModelKind::Llm));
     let present = std::fs::metadata(&brain).is_ok_and(|m| m.len() == crate::basalt_install::MODEL_BYTES);
     report.entries.push(ModelEntry {

@@ -2,7 +2,7 @@
 
 //! Pinned downloads for the models outside Tela's folders, so the install checklist can fetch
 //! them too: speech (ASR, VoxCPM2 with its audio.cpp runtime), Drama-3 Thai and its runtime (with NVIDIA's CUDA 12 DLLs), the
-//! Qwen4 brain and MoveNet. Every file has a fixed revision or version, size and SHA-256; nothing
+//! Qwen4 brain, MoveNet and TAEH3 (Tela's sharp live preview). Every file has a fixed revision or version, size and SHA-256; nothing
 //! else is fetched.
 
 use crate::{desktop::Desktop, model_fetch};
@@ -57,6 +57,14 @@ const VOXCPM_RUNTIME: Pinned = Pinned {
     bytes: 58_397_746,
     sha: "654ca7de4f4b1ba484f3ec2a097971f419c1174ae7cbe361c56f0dc9b3b4d17f",
 };
+
+/// TAEH3 (Ollin Boer Bohan, MIT): the tiny H3 decoder Tela 0.5.22+ uses for a sharp live
+/// preview. Tela finds it in `vae_approx` under its model folder; the app passes it explicitly.
+pub(crate) const TAEH3_FOLDER: &str = "vae_approx";
+const TAEH3_URL: &str =
+    "https://raw.githubusercontent.com/madebyollin/taehv/62f7591f59dfbb4c3c02b7a621d180a9eeaba26c/safetensors/taeh3.safetensors";
+pub(crate) const TAEH3: Pinned =
+    Pinned { name: "taeh3.safetensors", bytes: 22_709_752, sha: "4fd022bfcab08772fe0536b17ea1a3bbb5625be11e397868d1c5d891863d4c13" };
 
 const DRAMA_REPO: &str = "SanookAi/drama-3-thai";
 const DRAMA_REV: &str = "52952cfa63894e1fa84208f5645982bd60fab72d";
@@ -154,6 +162,7 @@ pub(crate) fn bytes(id: &str) -> Option<u64> {
         "drama3-runtime" => DRAMA_RUNTIME.bytes + CUDA12.iter().map(|wheel| wheel.bytes).sum::<u64>(),
         "brain" => crate::basalt_install::MODEL_BYTES,
         "movenet" => ingod_media::MOVE_BYTES,
+        "taeh3" => TAEH3.bytes,
         _ => return None,
     })
 }
@@ -295,6 +304,17 @@ pub(crate) fn install(desktop: &Desktop, id: &str, mut progress: impl FnMut(u64,
             crate::basalt_install::install(None, &llm, |got| progress(got, crate::basalt_install::MODEL_BYTES)).map(|_| ())
         }
         "movenet" => crate::control_maps::install_pose(&settings),
+        "taeh3" => {
+            let dir = settings.model_dir(ModelKind::Diffusion).join(TAEH3_FOLDER);
+            let target = dir.join(TAEH3.name);
+            if !target.is_file() {
+                fs::create_dir_all(&dir)?;
+                model_fetch::safe_folder(&dir)?;
+                ensure!(fs2::available_space(&dir)? > TAEH3.bytes + 256 * 1024 * 1024, "พื้นที่โฟลเดอร์โมเดลไม่พอ");
+                model_fetch::download(&target, TAEH3_URL, TAEH3.bytes, TAEH3.sha, |got| progress(got, TAEH3.bytes))?;
+            }
+            Ok(())
+        }
         other => bail!("No pinned download for {other}"),
     }
 }
@@ -364,7 +384,7 @@ mod tests {
 
     #[test]
     fn every_id_has_a_size_and_unknown_ids_have_none() {
-        for id in ["asr", "asr-thai", "tts", "drama3-anygpu", "drama3-max", "drama3-runtime", "brain", "movenet"] {
+        for id in ["asr", "asr-thai", "tts", "drama3-anygpu", "drama3-max", "drama3-runtime", "brain", "movenet", "taeh3"] {
             assert!(super::bytes(id).is_some_and(|bytes| bytes > 0), "{id}");
         }
         assert!(super::bytes("drama3-pro").is_none());

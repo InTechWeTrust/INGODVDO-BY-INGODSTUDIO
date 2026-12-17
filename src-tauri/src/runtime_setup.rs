@@ -6,8 +6,8 @@
 //! already in place; the app can run it again (Settings) when a step failed. Lines go to the
 //! installer's details box.
 //!
-//! - Tela 0.5.20 (Sfumato AI, BSL 1.1), cu134 when the driver runs CUDA 13.4, else cu128 →
-//!   `runtime\Tela-0.5.20`
+//! - Tela 0.5.23 (Sfumato AI, BSL 1.1), cu134 when the driver runs CUDA 13.4, else cu128 →
+//!   `runtime\Tela-0.5.23`; an older `runtime\Tela-*` goes to the Recycle Bin once it is ready
 //! - Basalt 0.7.3 runtime (MIT, GODO's local brain) from this project's release →
 //!   `runtime\basalt-v0.7.3`
 //! - Bandit v2 multi ONNX (CC BY-SA 4.0) from this project's release → `bundled`
@@ -30,14 +30,14 @@ struct Pinned {
 }
 
 const TELA_CU134: Pinned = Pinned {
-    url: "https://github.com/sfumato-ai/tela/releases/download/v0.5.20/tela-windows-x86_64-cu134.zip",
-    bytes: 476_224_651,
-    sha: "51f6dfc75a0fed0338b61370accd031f584ac8974571079fe7e7d9a59490e8fc",
+    url: "https://github.com/sfumato-ai/tela/releases/download/v0.5.23/tela-windows-x86_64-cu134.zip",
+    bytes: 480_180_803,
+    sha: "7b345092fd3275c417b1a3fb90b2b7b94cc9ca97d015395399b573aedf60bc0a",
 };
 const TELA_CU128: Pinned = Pinned {
-    url: "https://github.com/sfumato-ai/tela/releases/download/v0.5.20/tela-windows-x86_64-cu128.zip",
-    bytes: 600_650_037,
-    sha: "5d75428e4c04ff92f2f535a30825bc18baa607284d01f0b460bff7813f8e86f9",
+    url: "https://github.com/sfumato-ai/tela/releases/download/v0.5.23/tela-windows-x86_64-cu128.zip",
+    bytes: 605_096_708,
+    sha: "d80e745293950080f81729f4c6e7c6f33046633016e08e7a13fc7e7b428cfce2",
 };
 /// GODO's local brain engine: Basalt 0.7.3 (MIT) with its embedded Python and wheels, as
 /// tools/prepare_basalt.py assembles it; every file is checked again against
@@ -132,6 +132,25 @@ fn cuda_version(text: &str) -> Option<(u32, u32)> {
     Some((parts.next()?.parse().ok()?, parts.next()?.parse().ok()?))
 }
 
+/// The other `Tela-*` folders this setup made earlier in `runtime` (an update replaces them).
+fn older_telas(runtime: &Path, current: &Path) -> Vec<PathBuf> {
+    let Ok(entries) = fs::read_dir(runtime) else {
+        return Vec::new();
+    };
+    entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.is_dir()
+                && path != current
+                && path
+                    .file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| name.starts_with("Tela-") && !name.ends_with(".incomplete"))
+        })
+        .collect()
+}
+
 fn program_dir() -> Result<PathBuf> {
     Ok(std::env::current_exe()?
         .parent()
@@ -161,6 +180,14 @@ pub fn run() -> Result<()> {
             archive(&tela, pinned, "Tela", |_| true)
         },
     );
+    if tela.join("bin").join("tela.exe").is_file() {
+        for old in older_telas(&runtime, &tela) {
+            match trash::delete(&old) {
+                Ok(()) => say(format!("Tela: moved {} to the Recycle Bin", old.display())),
+                Err(error) => say(format!("Tela: kept {} ({error})", old.display())),
+            }
+        }
+    }
 
     let basalt = runtime.join("basalt-v0.7.3");
     step(
@@ -203,6 +230,24 @@ mod tests {
         assert_eq!(cuda_version("| NVIDIA-SMI 621.24  KMD Version: 621.24  CUDA UMD Version: 13.5  |"), Some((13, 5)));
         assert_eq!(cuda_version("| NVIDIA-SMI 581.15  Driver Version: 581.15  CUDA Version: 13.0  |"), Some((13, 0)));
         assert_eq!(cuda_version("no gpu"), None);
+    }
+
+    #[test]
+    fn an_update_parks_only_the_older_tela_folders() {
+        let runtime = std::env::temp_dir().join(format!("ingod-runtime-{}", std::process::id()));
+        let current = runtime.join(format!("Tela-{}", ingod_tela::VERSION));
+        for dir in ["Tela-0.5.20", "Tela-0.5.19", "basalt-v0.7.3", "Tela-0.5.24.incomplete"] {
+            fs::create_dir_all(runtime.join(dir)).unwrap();
+        }
+        fs::create_dir_all(&current).unwrap();
+        fs::write(runtime.join("Tela-notes.txt"), b"a file").unwrap();
+        let mut old: Vec<_> = older_telas(&runtime, &current)
+            .into_iter()
+            .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        old.sort();
+        fs::remove_dir_all(&runtime).unwrap();
+        assert_eq!(old, ["Tela-0.5.19", "Tela-0.5.20"]);
     }
 
     #[test]

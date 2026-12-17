@@ -56,8 +56,8 @@ pub(super) fn selector(props: &ModelProps) -> Html {
         <details class="sub-panel" open={active.is_some()}>
             <summary>{"SelfLift · 3D Latent"}</summary>
             <small class="muted">{lang.t(
-                "ใช้ Tela 0.5.20 แบบทีละงาน เลือกแล้วจะปิดการขยายหลังเรนเดอร์และปิด DWD เมื่อขยายอย่างเดียว ไม่รองรับการล็อกเสียงเฉพาะช่วง",
-                "Uses one-shot Tela 0.5.20. Selection clears pixel upscale and disables DWD for upscale-only. Partial audio locks cannot be combined."
+                "ใช้ Tela 0.5.20 ขึ้นไปแบบทีละงาน เลือกแล้วจะปิดการขยายหลังเรนเดอร์และปิด DWD เมื่อขยายอย่างเดียว ไม่รองรับการล็อกเสียงเฉพาะช่วง",
+                "Uses one-shot Tela 0.5.20 or newer. Selection clears pixel upscale and disables DWD for upscale-only. Partial audio locks cannot be combined."
             )}</small>
             <label class="field">{lang.t("โมเดลขยาย Latent", "Latent upscaler")}
                 <select onchange={choose(move |file|change(&pick, move |spec|set_file(spec, file)))}>

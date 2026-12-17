@@ -10,7 +10,13 @@ use std::{
     time::Duration,
 };
 
-pub const VERSION: &str = "0.5.20";
+pub const VERSION: &str = "0.5.23";
+
+/// `version` is `min` or a later Tela release (dotted numbers, as the doctor reports them).
+pub fn at_least(version: &str, min: &str) -> bool {
+    let parts = |text: &str| -> Vec<u64> { text.split('.').map(|part| part.parse().unwrap_or(0)).collect() };
+    parts(version) >= parts(min)
+}
 
 mod latent;
 pub use latent::latent_target;
@@ -61,7 +67,8 @@ pub struct Tela {
     /// Other folders the app keeps project files in; their files may be Tela inputs too.
     inputs: Vec<PathBuf>,
     temp: PathBuf,
-    codec_dirs: Vec<PathBuf>,
+    /// FFmpeg and FFprobe as chosen in Settings, each with the variable Tela 0.5.21+ reads it from.
+    codecs: Vec<(&'static str, PathBuf)>,
 }
 
 impl Tela {
@@ -86,16 +93,13 @@ impl Tela {
             cache.starts_with(&temp),
             "Tela cache points outside App Temp"
         );
-        let mut codec_dirs = Vec::new();
-        for (file, name) in [
-            (&settings.ffmpeg_binary, "FFmpeg"),
-            (&settings.ffprobe_binary, "FFprobe"),
+        let mut codecs = Vec::new();
+        for (file, name, variable) in [
+            (&settings.ffmpeg_binary, "FFmpeg", "TELA_FFMPEG"),
+            (&settings.ffprobe_binary, "FFprobe", "TELA_FFPROBE"),
         ] {
-            if !file.trim().is_empty()
-                && let Some(parent) = selected_file(file, name)?.parent()
-                && !codec_dirs.iter().any(|dir| dir == parent)
-            {
-                codec_dirs.push(parent.to_owned());
+            if !file.trim().is_empty() {
+                codecs.push((variable, selected_file(file, name)?));
             }
         }
         Ok(Self {
@@ -107,7 +111,7 @@ impl Tela {
             data,
             inputs: Vec::new(),
             temp,
-            codec_dirs,
+            codecs,
         })
     }
 
@@ -142,11 +146,20 @@ impl Tela {
             .env("TEMP", &self.cache)
             .env("TMP", &self.cache)
             .env("CUDA_DEVICE_ORDER", "PCI_BUS_ID")
-            .env("CUDA_VISIBLE_DEVICES", &device.uuid);
-        let dirs = self
-            .codec_dirs
-            .iter()
-            .cloned()
+            .env("CUDA_VISIBLE_DEVICES", &device.uuid)
+            // The app downloads every model itself, pinned by SHA-256; Tela never fetches one.
+            .env("TELA_OFFLINE", "1");
+        let mut dirs: Vec<PathBuf> = Vec::new();
+        for (variable, file) in &self.codecs {
+            cmd.env(variable, file);
+            if let Some(dir) = file.parent()
+                && !dirs.iter().any(|known| known == dir)
+            {
+                dirs.push(dir.to_owned());
+            }
+        }
+        let dirs = dirs
+            .into_iter()
             .chain(self.binary.parent().map(PathBuf::from))
             .chain(system.map(|path| path.join("System32")));
         cmd.env("PATH", std::env::join_paths(dirs)?);
@@ -317,6 +330,18 @@ impl Tela {
         .arg(&self.cache)
         .arg("-o")
         .arg(output);
+        // Tela 0.5.21+ embeds the whole request (prompt, local paths) in every output by default;
+        // the app writes its own record instead.
+        if at_least(self.version, "0.5.21") {
+            cmd.args(["--metadata", "none"]);
+        }
+        // TAEH3 (from the Models checklist) gives Tela 0.5.23 a sharp, moving live preview.
+        if spec.options.live_preview && at_least(self.version, "0.5.23") {
+            let tae = self.models.join("vae_approx").join("taeh3.safetensors");
+            if tae.is_file() {
+                cmd.arg("--preview-tae").arg(tae);
+            }
+        }
         if let Some(vram) = spec.vram_gib {
             cmd.arg("--vram-budget").arg(format!("{vram}gb"));
         }

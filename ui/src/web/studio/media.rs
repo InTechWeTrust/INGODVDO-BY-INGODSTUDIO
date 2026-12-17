@@ -373,7 +373,7 @@ pub fn media_panel(props: &MediaProps) -> Html {
             }}</h3>
             if !mode.is_upscale() {
                 <details class="sub-panel">
-                    <summary>{"Tela 0.5.20 · ControlNet / Dials / Cache"}</summary>
+                    <summary>{"Tela · ControlNet / Dials / Cache"}</summary>
                     {native::fields(props)}
                     if matches!(mode,Mode::TextVideo|Mode::ImageVideo|Mode::FirstLast|Mode::Reference) {
                         <control_maps::MapBuilder key={format!("{:?}-{:?}",props.series,props.episode)}

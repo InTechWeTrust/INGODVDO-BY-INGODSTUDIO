@@ -36,7 +36,7 @@ pub(super) fn selector(lang: Lang, edit: &Edit) -> Html {
                 </select>
             </label>
             if active == Some(Upscaler::RelayX4) {
-                <small class="muted">{lang.t("ต้องใช้ Tela 0.5.20 พร้อมโมเดลและ VAE สำหรับ ×4", "Requires Tela 0.5.20 and matching ×4 model and VAE.")}</small>
+                <small class="muted">{lang.t("ต้องใช้ Tela 0.5.20 ขึ้นไป พร้อมโมเดลและ VAE สำหรับ ×4", "Requires Tela 0.5.20 or newer and matching ×4 model and VAE.")}</small>
             }
         </div>
     }

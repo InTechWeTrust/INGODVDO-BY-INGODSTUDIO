@@ -9,7 +9,7 @@ fn dry_plan_is_cpu_only_and_respects_small_machine() -> Result<()> {
         ..Default::default()
     };
     let plan = dry_run(&spec, &MemoryBudget::Compact, 8192, None)?;
-    assert_eq!(plan["version"], "0.5.20");
+    assert_eq!(plan["version"], VERSION);
     assert_eq!(plan["vram_gib"], 6);
     assert_eq!(plan["ram_gib"], 10);
     assert_eq!(plan["frames"], 73);
@@ -40,7 +40,8 @@ fn official_runtime_no_device_query() -> Result<()> {
     };
     let engine = Tela::configured(&settings, &dir, &dir)?;
     assert_eq!(engine.version, VERSION);
-    assert_eq!(engine.codec_dirs.len(), 1);
+    assert_eq!(engine.codecs.len(), 2);
+    assert!(engine.codecs.iter().all(|(_, file)| *file == dunce::canonicalize(&launcher).unwrap()));
     let spec = RenderSpec {
         prompt: "test".into(),
         ..Default::default()
@@ -54,6 +55,7 @@ fn official_runtime_no_device_query() -> Result<()> {
     assert_eq!(plan["binary_verified"], true);
     fs::remove_file(launcher)?;
     fs::remove_dir(dir.join("tela"))?;
+    fs::remove_dir(dir.join("Diffusion"))?;
     fs::remove_dir(dir)?;
     Ok(())
 }
@@ -99,6 +101,8 @@ fn native_controls_are_versioned_and_do_not_accept_unsupported_combinations() ->
     }))?;
     validate(&spec)?;
     assert!(validate_version(&spec, "0.5.19").is_err());
+    validate_version(&spec, "0.5.20")?;
+    validate_version(&spec, "0.5.23")?;
     let mut changed = spec.clone();
     changed.options.native.control.as_mut().unwrap().end = 0.1;
     assert!(validate(&changed).is_err());
@@ -162,7 +166,7 @@ fn cold_native_flags_resolve_under_library_and_use_one_argument_each() -> Result
         data: root.clone(),
         temp: root.clone(),
         inputs: Vec::new(),
-        codec_dirs: vec![],
+        codecs: vec![],
     };
     let settings = Settings::default();
     let gpu = Device {
@@ -248,6 +252,45 @@ fn cold_native_flags_resolve_under_library_and_use_one_argument_each() -> Result
     assert!(flags.windows(2).any(|w| w == ["--vram-budget", "6gb"]));
     assert!(flags.windows(2).any(|w| w == ["--ram-budget", "10gb"]));
     assert!(flags.windows(2).any(|w| w == ["--ref-cache", "off"]));
+    // Tela 0.5.21+: no request embedded in the output, no model fetched by Tela itself.
+    assert!(flags.windows(2).any(|w| w == ["--metadata", "none"]));
+    assert!(!flags.iter().any(|f| f == "--preview-tae"));
+    let env = |cmd: &Command, key: &str| {
+        cmd.get_envs()
+            .find(|(k, _)| *k == key)
+            .and_then(|(_, v)| v.map(|v| v.to_string_lossy().into_owned()))
+    };
+    assert_eq!(env(&cmd, "TELA_OFFLINE").as_deref(), Some("1"));
+    assert_eq!(env(&cmd, "TELA_FFMPEG"), None);
+    let older = Tela {
+        version: "0.5.20",
+        codecs: vec![
+            ("TELA_FFMPEG", root.join("ffmpeg.exe")),
+            ("TELA_FFPROBE", root.join("ffprobe.exe")),
+        ],
+        launcher: root.join("lsplug.exe"),
+        binary: root.join("tela.exe"),
+        models: root.clone(),
+        cache: root.clone(),
+        data: root.clone(),
+        temp: root.clone(),
+        inputs: Vec::new(),
+    };
+    let mut live = guided.clone();
+    live.options.live_preview = true;
+    fs::create_dir_all(root.join("vae_approx"))?;
+    fs::write(root.join("vae_approx/taeh3.safetensors"), b"tiny")?;
+    let old_cmd = older.prepare_command(RenderTask { spec: &live, ..task }, &root.join("out.mp4"))?;
+    assert!(!old_cmd.get_args().any(|a| a == "--metadata" || a == "--preview-tae"));
+    assert_eq!(env(&old_cmd, "TELA_FFPROBE"), Some(root.join("ffprobe.exe").to_string_lossy().into_owned()));
+    let path = env(&old_cmd, "PATH").unwrap();
+    assert!(path.starts_with(&*root.to_string_lossy()), "{path}");
+    let new_cmd = engine.prepare_command(RenderTask { spec: &live, ..task }, &root.join("out.mp4"))?;
+    let new_flags: Vec<_> = new_cmd.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
+    assert!(new_flags.windows(2).any(|w| w[0] == "--preview-tae" && w[1].ends_with("taeh3.safetensors")));
+    fs::remove_file(root.join("vae_approx/taeh3.safetensors"))?;
+    fs::remove_dir(root.join("vae_approx"))?;
+    fs::remove_file(root.join("prompt.txt"))?;
     let models = model_choices(root.to_str().unwrap())?;
     assert_eq!(models.dials, ["light.safetensors"]);
     assert_eq!(models.patches, ["pose.safetensors"]);

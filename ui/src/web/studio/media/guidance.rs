@@ -78,7 +78,7 @@ pub(super) fn reference_fields(
                     {lang.t("ให้เรฟช่วยตีความพรอมต์เท่านั้น", "Use this reference only for prompt interpretation")}
                 </label>
             }
-            <small class="muted">{lang.t("ตัวเลือก match, max และการใช้เฉพาะพรอมต์ต้องใช้ Tela 0.5.20", "Match, max and prompt-only require Tela 0.5.20.")}</small>
+            <small class="muted">{lang.t("ตัวเลือก match, max และการใช้เฉพาะพรอมต์ต้องใช้ Tela 0.5.20 ขึ้นไป", "Match, max and prompt-only require Tela 0.5.20 or newer.")}</small>
         </details>
     }
 }

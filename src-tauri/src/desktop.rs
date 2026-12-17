@@ -308,8 +308,11 @@ impl Desktop {
                 *value = self.workspace.join(name).to_string_lossy().into_owned();
             }
         }
-        if settings.tela_binary.trim().is_empty()
-            && let Some(path) = self.recommended_tela()
+        // An empty choice, or an older Tela that the setup put in a `runtime` folder, follows the
+        // Tela this version ships; a Tela the user placed elsewhere stays theirs.
+        if let Some(path) = self.recommended_tela()
+            && (settings.tela_binary.trim().is_empty()
+                || (settings.tela_binary != path && self.runtime_tela(&settings.tela_binary)))
         {
             settings.tela_binary = path;
         }
@@ -370,6 +373,27 @@ impl Desktop {
             .map(|runtime| runtime.join(&release).join("bin/tela.exe"))
             .find(|candidate| candidate.is_file())
             .map(|candidate| candidate.to_string_lossy().into_owned())
+    }
+
+    /// `path` is `runtime\Tela-<version>\bin\tela.exe` in one of the folders the setup fills.
+    fn runtime_tela(&self, path: &str) -> bool {
+        let path = Path::new(path);
+        let release = path.parent().and_then(Path::parent);
+        let named = release
+            .and_then(|dir| dir.file_name())
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with("Tela-"));
+        let runtime = release.and_then(Path::parent);
+        let program = std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(|dir| dir.join("runtime")));
+        named
+            && runtime.is_some_and(|runtime| {
+                program.iter().chain(std::iter::once(&self.workspace.join("runtime"))).any(|known| {
+                    dunce::canonicalize(known).ok().zip(dunce::canonicalize(runtime).ok()).is_some_and(|(a, b)| a == b)
+                        || known == runtime
+                })
+            })
     }
 
     pub fn tela(&self, settings: &Settings) -> Result<ingod_tela::Tela> {
@@ -586,6 +610,38 @@ pub fn media(settings: &Settings) -> Result<Media> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_older_setup_tela_follows_the_shipped_one_but_a_chosen_tela_stays() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        let desktop = Desktop::open(root.path().to_owned())?;
+        let runtime = desktop.workspace.join("runtime");
+        let exe = |release: &str| {
+            let path = runtime.join(release).join("bin").join("tela.exe");
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, b"x").unwrap();
+            path.to_string_lossy().into_owned()
+        };
+        let old = exe("Tela-0.5.20");
+        exe(&format!("Tela-{}", ingod_tela::VERSION));
+        let shipped = desktop.recommended_tela().unwrap();
+        let mut settings = desktop.settings()?;
+        assert_eq!(settings.tela_binary, shipped);
+        settings.tela_binary = old;
+        desktop.db(|db| db.save_settings(&settings))?;
+        assert_eq!(desktop.settings()?.tela_binary, shipped);
+        // An older one the setup already moved away still follows.
+        settings.tela_binary = runtime.join("Tela-0.5.19/bin/tela.exe").to_string_lossy().into_owned();
+        desktop.db(|db| db.save_settings(&settings))?;
+        assert_eq!(desktop.settings()?.tela_binary, shipped);
+        let mine = root.path().join("my-tela").join("bin").join("tela.exe");
+        fs::create_dir_all(mine.parent().unwrap())?;
+        fs::write(&mine, b"x")?;
+        settings.tela_binary = mine.to_string_lossy().into_owned();
+        desktop.db(|db| db.save_settings(&settings))?;
+        assert_eq!(desktop.settings()?.tela_binary, settings.tela_binary);
+        Ok(())
+    }
 
     #[test]
     fn workspace_uses_the_program_folder_above_a_nested_install() {

@@ -13,7 +13,7 @@ use std::{
 
 mod manifest;
 
-pub const RELEASE_URL: &str = "https://github.com/sfumato-ai/tela/releases/tag/v0.5.20";
+pub const RELEASE_URL: &str = "https://github.com/sfumato-ai/tela/releases/tag/v0.5.23";
 
 struct Release {
     version: &'static str,
@@ -150,8 +150,12 @@ mod tests {
 
     #[test]
     fn maps_each_verified_windows_build_to_its_own_required_files() -> Result<()> {
-        assert!(RELEASE_URL.ends_with("/v0.5.20"));
+        assert!(RELEASE_URL.ends_with(&format!("/v{VERSION}")));
+        assert!(crate::at_least("0.5.23", "0.5.20") && crate::at_least("0.5.100", "0.5.23"));
+        assert!(!crate::at_least("0.5.19", "0.5.20") && !crate::at_least("0.4.99", "0.5.0"));
         for (bytes, expected, cuda) in [
+            (160_956_416, "0.5.23", "cudart64_12.dll"),
+            (135_188_480, "0.5.23", "cudart64_13.dll"),
             (155_094_528, "0.5.20", "cudart64_12.dll"),
             (129_857_536, "0.5.20", "cudart64_13.dll"),
             (156_716_032, "0.5.19", "cudart64_12.dll"),

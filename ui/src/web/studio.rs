@@ -3,6 +3,7 @@
 mod controls;
 pub(super) mod draft;
 mod drop_files;
+mod live;
 mod media;
 
 use draft::{PROCESS, STILL, VIDEO, input_issue, mode_guide, mode_name, set_mode};
@@ -152,8 +153,10 @@ fn studio_work(props: &StudioProps) -> Html {
     let live_frame = log.live_preview.as_ref().filter(|(id, attempt, _)| {
         live_job.is_some_and(|entry| entry.job.id == *id && entry.job.attempt == *attempt)
     });
+    // While a job renders with its live preview in the corner, the stage keeps the latest result.
     let file_job = displayed.and_then(|entry| entry.take.as_ref()).or_else(|| {
-        (focus.is_none() && live_job.is_none())
+        focus
+            .is_none()
             .then(|| jobs.iter().find_map(|entry| entry.take.as_ref()))
             .flatten()
     });
@@ -551,11 +554,10 @@ fn studio_work(props: &StudioProps) -> Html {
                 // Centre: the picture, the job it belongs to, and small tools for the file.
                 <div class="studio-column st-center">
                     <div class="stage" ref={stage}>
-                        {if let Some((_,_,image))=live_frame {
-                            html!{<img src={image.clone()} alt={lang.t("พรีวิวระหว่างสร้างจาก Tela","Live Tela render preview")}/>}
-                        } else if live_job.is_some() {
-                            html!{<div class="stage-empty">{lang.t("กำลังรอภาพพรีวิวจาก Tela…","Waiting for a preview from Tela…")}</div>}
-                        } else if let Some(take)=file_job {
+                        if live_job.is_some() {
+                            <live::LivePreview {lang} image={live_frame.map(|(_,_,image)|image.clone())} step={log.step} steps={log.steps}/>
+                        }
+                        {if let Some(take)=file_job {
                             if take.duration > 0.0 {
                                 html!{<video key={take.id} ref={qc_player.clone()} controls=true preload="metadata" playsinline=true src={asset_url(&take.artifact)}
                                     poster={take.thumbnail.as_ref().map(|path| asset_url(path))}/>}
@@ -581,9 +583,6 @@ fn studio_work(props: &StudioProps) -> Html {
                                 title={leaf(&take.artifact).to_owned()} fire={props.fire.clone()} {lang} icon_only=true/>
                         }
                     </div>
-                    if live_frame.is_some() {
-                        <small class="muted">{lang.t("พรีวิวจาก Tela • ภาพร่างระหว่างเรนเดอร์", "Tela preview • intermediate render")}</small>
-                    }
                 </div>
                 // Right: create, then how the job is going, then checks of the result.
                 <div class="studio-column st-right">

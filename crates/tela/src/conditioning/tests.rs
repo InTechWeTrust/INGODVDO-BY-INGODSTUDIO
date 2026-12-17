@@ -74,7 +74,7 @@ fn external_assets_are_resolved_and_encoded_without_launching_any_process() -> R
         temp: root.clone(),
         data: root.clone(),
         inputs: Vec::new(),
-        codec_dirs: Vec::new(),
+        codecs: Vec::new(),
     };
     for (folder, name, metadata) in [
         (
@@ -256,7 +256,7 @@ fn canvas_split_uses_probed_duration_and_full_denoise() -> Result<()> {
         cache: root.clone(),
         data: root.clone(),
         inputs: Vec::new(),
-        codec_dirs: Vec::new(),
+        codecs: Vec::new(),
     };
     fs::create_dir(root.join("latent_upscale_models"))?;
     fs::write(

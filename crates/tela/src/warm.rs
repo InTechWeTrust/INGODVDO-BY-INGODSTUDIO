@@ -99,7 +99,7 @@ impl WarmPool {
             binary: engine.binary.clone(),
             launcher: engine.launcher.clone(),
             models: engine.models.clone(),
-            codecs: engine.codec_dirs.clone(),
+            codecs: engine.codecs.iter().map(|(_, file)| file.clone()).collect(),
             startup,
         };
         let slot = self
@@ -381,7 +381,8 @@ fn request_from_cli(command: &Command) -> Result<(Vec<OsString>, Value)> {
         let key = pair[0].to_str().context("Invalid Tela argument")?;
         let value = pair[1].to_str().context("Invalid UTF-8 Tela argument")?;
         match key {
-            "--models" | "--device" | "--preview" | "-o" => {}
+            // A served take is always an MP4 whose comment the app rewrites with its own record.
+            "--models" | "--device" | "--preview" | "--metadata" | "-o" => {}
             // Tela loads a LoRA and a DWD adapter when the server starts; a request may not name one.
             "--checkpoint" | "--text-encoder" | "--quant" | "--vram-budget" | "--ram-budget"
             | "--spill-dir" | "--lora" | "--dwd-adapter" | "--image-vae" => {

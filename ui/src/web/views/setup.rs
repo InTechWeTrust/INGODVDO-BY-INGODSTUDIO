@@ -88,10 +88,10 @@ pub fn settings_view(props: &SettingsProps) -> Html {
             <form class="settings-grid" onsubmit={save}>
                 <section class="panel fields settings-essential">
                     <h3>{lang.t("เริ่มตั้งค่า", "Connect Tela")}</h3>
-                    <p class="muted">{lang.t("แตก ZIP ของ Tela Official v0.5.20 ทั้งชุด แล้วเลือก bin/tela.exe รองรับชุดเดิม v0.5.19 ด้วย", "Extract the full Tela Official v0.5.20 ZIP and select bin/tela.exe. Existing v0.5.19 installations are also supported.")}</p>
+                    <p class="muted">{lang.t("ตัวติดตั้งวาง Tela Official v0.5.23 ไว้ให้แล้ว ถ้าเลือกเอง ให้แตก ZIP ทั้งชุดแล้วเลือก bin/tela.exe รองรับชุดเดิม v0.5.20 และ v0.5.19 ด้วย", "The installer places Tela Official v0.5.23 for you. To choose one yourself, extract the full ZIP and select bin/tela.exe. Existing v0.5.20 and v0.5.19 installations are also supported.")}</p>
                     if let Some(path) = props.status.as_ref().and_then(|s|s.recommended_tela.as_ref()).filter(|p| **p != settings.tela_binary) {
                         <label class="toggle-row"><input name="recommended" type="checkbox" value={path.clone()}/>
-                            {format!("{} · {}",lang.t("ใช้ Tela 0.5.20 เมื่อบันทึก","Select Tela 0.5.20 on save"),path)}
+                            {format!("{} · {}",lang.t("ใช้ Tela 0.5.23 เมื่อบันทึก","Select Tela 0.5.23 on save"),path)}
                         </label>
                     }
                     <PathField {lang} name="tela" label={lang.t("ไฟล์โปรแกรม Tela", "Tela executable")} kind="program" initial={settings.tela_binary.clone()}/>

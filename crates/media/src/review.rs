@@ -92,10 +92,15 @@ impl Media {
             // Pad after minterpolate: ffmpeg 9 crashes when padded frames go into it.
             "tpad=stop_mode=clone:stop_duration=0.5,setpts=(PTS-STARTPTS)*{speed},minterpolate=fps={fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,pad=ceil(iw/2)*2:ceil(ih/2)*2"
         );
+        let bt709 = self.tagged_bt709(file, work)?;
         let mut cmd = self.ffmpeg(work, "motion");
         cmd.args(["-filter_threads", "2"]);
         input(&mut cmd, file);
         cmd.args(["-map", "0:v:0", "-vf", &filter]);
+        // New frames are made from the picture's own numbers: its colour tags still hold.
+        if bt709 {
+            cmd.args(super::BT709_TAGS);
+        }
         soundtrack(&mut cmd, &probe, 0, slow);
         export(cmd, work, if slow { "slow" } else { "smooth" }, duration)
     }

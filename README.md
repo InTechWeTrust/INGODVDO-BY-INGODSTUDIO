@@ -3,10 +3,10 @@
 ![INGOD Studio](docs/images/banner.jpg)
 
 **แอป Windows สำหรับวางแผน เรนเดอร์ ตรวจ และตัดต่อวิดีโอ AI ในเครื่องของคุณเอง** พัฒนาโดย **[INGODSTUDIO · ingodstudio.com](https://ingodstudio.com)**
-เรนเดอร์ด้วย Tela 0.5.20 รุ่นทางการ (MiniMax H3) และมี **GODO (โกโด)** ผู้ช่วยที่สั่งงานแอปให้ได้ตั้งแต่ต้นจนจบ
+เรนเดอร์ด้วย Tela 0.5.23 รุ่นทางการ (MiniMax H3) และมี **GODO (โกโด)** ผู้ช่วยที่สั่งงานแอปให้ได้ตั้งแต่ต้นจนจบ
 
 **A Windows app to plan, render, check and edit AI video on your own PC.** Made by INGODSTUDIO. It renders with the official
-Tela 0.5.20 (MiniMax H3), and **GODO** is an assistant that can run the whole app for you.
+Tela 0.5.23 (MiniMax H3), and **GODO** is an assistant that can run the whole app for you.
 
 ## ⬇ ดาวน์โหลด · Download
 

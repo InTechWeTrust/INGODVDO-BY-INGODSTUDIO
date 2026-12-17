@@ -1,9 +1,10 @@
 ﻿; INGODVDO installer pages.
 ;
 ; Install: which models the app downloads on its first start (first-run.json beside the program,
-; read once by the Models page). The runtimes come every time: after copying the program the
-; installer runs ingodvdo.exe --setup-runtime, which downloads uv, Tela, Basalt and Bandit v2 (each pinned
-; by SHA-256) and builds the speech Python, so this installer stays small.
+; read once by the Models page). The runtimes come every time, updates included: after copying the
+; program the installer runs ingodvdo.exe --setup-runtime, which downloads Tela, Basalt and Bandit v2
+; (each pinned by SHA-256) when they are missing, so this installer stays small. An update that moves
+; to a newer Tela downloads only that, and the older Tela folder goes to the Recycle Bin.
 ;
 ; Uninstall: what goes with the program. The app itself removes the items
 ; (ingodvdo.exe --uninstall app|models|media|all, src/uninstall.rs): only what it lists as its own,
@@ -62,15 +63,16 @@ FunctionEnd
     FileOpen $0 "$INSTDIR\first-run.json" w
     FileWrite $0 '{"models":"$IngodChoice"}'
     FileClose $0
-    ; Runtimes: Tela, Basalt and Bandit v2 (no Python). Its lines show in the details box; a
-    ; failed step can run again from Settings in the app.
-    SetDetailsView show
-    DetailPrint "INGODVDO: ดาวน์โหลด runtime · downloading the runtimes (about 0.8 GB)"
-    nsExec::ExecToLog '"$INSTDIR\${MAINBINARYNAME}.exe" --setup-runtime'
-    Pop $0
-    ${If} $0 <> 0
-      DetailPrint "INGODVDO: บางขั้นยังไม่เสร็จ เปิดแอปแล้วกด ตั้งค่า → ติดตั้ง runtime ให้อัตโนมัติ · Some steps did not finish; run them again from Settings in the app."
-    ${EndIf}
+  ${EndIf}
+  ; Runtimes: Tela, Basalt and Bandit v2 (no Python), on install and on update; a step already in
+  ; place is skipped. Its lines show in the details box; a failed step can run again from Settings
+  ; in the app, and until then the app keeps the Tela it has.
+  SetDetailsView show
+  DetailPrint "INGODVDO: ดาวน์โหลด runtime ที่ยังไม่มี · downloading the runtimes that are missing (up to 0.8 GB)"
+  nsExec::ExecToLog '"$INSTDIR\${MAINBINARYNAME}.exe" --setup-runtime'
+  Pop $0
+  ${If} $0 <> 0
+    DetailPrint "INGODVDO: บางขั้นยังไม่เสร็จ เปิดแอปแล้วกด ตั้งค่า → ติดตั้ง runtime ให้อัตโนมัติ · Some steps did not finish; run them again from Settings in the app."
   ${EndIf}
 !macroend
 

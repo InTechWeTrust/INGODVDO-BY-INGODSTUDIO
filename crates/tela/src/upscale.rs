@@ -29,8 +29,8 @@ pub(super) fn validate(spec: &RenderSpec) -> Result<()> {
 pub fn validate_upscale_version(spec: &RenderSpec, version: &str) -> Result<()> {
     validate(spec)?;
     ensure!(
-        spec.upscale_profile() != Some(Upscaler::RelayX4) || version == "0.5.20",
-        "RelayVSR ×4 requires Tela 0.5.20"
+        spec.upscale_profile() != Some(Upscaler::RelayX4) || crate::at_least(version, "0.5.20"),
+        "RelayVSR ×4 requires Tela 0.5.20 or newer"
     );
     Ok(())
 }
@@ -100,6 +100,7 @@ mod tests {
         assert_eq!(upscale_scale(&spec), 4);
         assert!(validate_upscale_version(&spec, "0.5.19").is_err());
         validate_upscale_version(&spec, "0.5.20")?;
+        validate_upscale_version(&spec, "0.5.23")?;
         let mut generated = RenderSpec::default();
         assert_eq!(upscale_scale(&generated), 1);
         generated.options.finish = Some(Finish::RelayVsr);
@@ -151,7 +152,7 @@ mod tests {
             data: Default::default(),
             temp: Default::default(),
             inputs: Vec::new(),
-            codec_dirs: Vec::new(),
+            codecs: Vec::new(),
         };
         let weights = engine.models.join("diffusion_models");
         let vaes = engine.models.join("vae");

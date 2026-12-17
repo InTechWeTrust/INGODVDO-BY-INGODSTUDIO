@@ -126,7 +126,7 @@ impl ReferenceGuidance {
     fn validate_size(&self, image: bool, version: &str) -> Result<(), String> {
         let special = matches!(self.size.as_str(), "match" | "max");
         if (special || self.prompt_only) && version == "0.5.19" {
-            return Err("Match, Max and prompt-only references require Tela 0.5.20".into());
+            return Err("Match, Max and prompt-only references require Tela 0.5.20 or newer".into());
         }
         if self.size.is_empty() || (image && special) {
             return Ok(());

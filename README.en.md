@@ -3,7 +3,7 @@
 ![INGOD Studio](docs/images/banner.jpg)
 
 A Windows app for planning, rendering, reviewing and editing video on your own PC, made by **[INGODSTUDIO · ingodstudio.com](https://ingodstudio.com)**.
-It renders images and video with the official **Tela 0.5.20** builds, and **GODO** (โกโด), its built-in agent, can run the whole app for you from one request.
+It renders images and video with the official **Tela 0.5.23** builds, and **GODO** (โกโด), its built-in agent, can run the whole app for you from one request.
 
 [ภาษาไทย + English](README.md) · [Download the latest Windows 64-bit installer (~18 MB)](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · [License: BSL 1.1](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [CLI](docs/CLI.en.md)
 
@@ -16,7 +16,7 @@ It renders images and video with the official **Tela 0.5.20** builds, and **GODO
    Recommended location: `D:\Programs\INGODVDO-INGODSTUDIO\app` (any folder whose name starts with `INGODVDO` and holds an `app` folder works).
 2. Choose the models the app downloads on first start: **standard** (about 139 GB, 19 items, recommended), **none** (you already have
    them; set the Models folder in **Settings**) or **every model** (about 295 GB, 31 items).
-3. The installer then downloads about 0.8 GB of runtimes by itself, each file pinned by SHA-256: the official Tela 0.5.20 build
+3. The installer then downloads about 0.8 GB of runtimes by itself, each file pinned by SHA-256: the official Tela 0.5.23 build
    (cu134 or cu128 to match the driver), Basalt for GODO and the Bandit v2 sound splitter (no Python). If a step did not
    finish, use **Settings → Install the runtimes for me**.
 4. Set FFmpeg/FFprobe in **Settings** (not bundled).

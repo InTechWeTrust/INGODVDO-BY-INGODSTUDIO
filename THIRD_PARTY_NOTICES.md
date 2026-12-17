@@ -36,7 +36,7 @@ INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่าน�
 
 | Component | Version | Author | License | Where |
 | --- | --- | --- | --- | --- |
-| [Tela](https://github.com/sfumato-ai/tela/tree/v0.5.20) (video engine) | 0.5.20, official Windows ZIP (cu134 when the driver runs CUDA 13.4 or newer, else cu128), pinned SHA-256 | ScrapeGraphAI Inc. (d/b/a Sfumato AI) | [Business Source License 1.1](https://github.com/sfumato-ai/tela/blob/v0.5.20/LICENSE) with its own Additional Use Grant (USD 1M Total Finances threshold, hosting limits) | `runtime/Tela-0.5.20` with its `LICENSE` and `THIRD_PARTY_NOTICES.txt` |
+| [Tela](https://github.com/sfumato-ai/tela/tree/v0.5.23) (video engine) | 0.5.23, official Windows ZIP (cu134 when the driver runs CUDA 13.4 or newer, else cu128), pinned SHA-256 | ScrapeGraphAI Inc. (d/b/a Sfumato AI) | [Business Source License 1.1](https://github.com/sfumato-ai/tela/blob/v0.5.23/LICENSE) with its own Additional Use Grant (USD 1M Total Finances threshold, hosting limits) | `runtime/Tela-0.5.23` with its `LICENSE` and `THIRD_PARTY_NOTICES.txt` |
 
 ## Downloaded by the app when chosen / แอปดาวน์โหลดเมื่อผู้ใช้เลือก
 
@@ -46,6 +46,9 @@ INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่าน�
   [Fish Audio Community License v1.0](https://huggingface.co/SanookAi/drama-3-thai/blob/main/LICENSE) (own or consented voices only,
   accepted in the app first); its audio.cpp runtime under Apache-2.0; NVIDIA's CUDA 12 runtime DLLs from NVIDIA's own packages
   under NVIDIA's license, each pinned by SHA-256.
+- **[TAEH3](https://github.com/madebyollin/taehv)** (`taeh3.safetensors`, optional, Tela's sharp live preview): Copyright (c) 2025
+  Ollin Boer Bohan, [MIT](https://github.com/madebyollin/taehv/blob/main/LICENSE). Downloaded on request from the author's repository
+  at commit `62f7591`, pinned by SHA-256, into `Models\Diffusion\vae_approx`.
 
 ## Other components / ส่วนประกอบอื่น
 

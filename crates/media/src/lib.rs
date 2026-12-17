@@ -160,6 +160,34 @@ impl Media {
         Ok(preview)
     }
 
+    /// The picture says it is BT.709 (Tela 0.5.23+ tags every MP4 so). Untagged takes from older
+    /// Tela releases were converted with the BT.601 matrix.
+    pub fn tagged_bt709(&self, input: &Path, work: &Path) -> Result<bool> {
+        let output = work.join("color.json");
+        let mut cmd = Command::new(&self.ffprobe);
+        cmd.args([
+            "-v",
+            "error",
+            "-protocol_whitelist",
+            "file,pipe",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=color_space",
+            "-of",
+            "json",
+        ])
+        .arg(input)
+        .stdout(File::create(&output)?)
+        .stderr(File::create(work.join("color.log"))?)
+        .stdin(Stdio::null());
+        let status = ingod_process::run(&mut cmd, Duration::from_secs(45), || Ok(false))?;
+        ensure!(status.success(), "Cannot read media colour ({status})");
+        let json: serde_json::Value =
+            serde_json::from_str(&ingod_process::read_text(&output, 16 * 1024)?)?;
+        Ok(json["streams"][0]["color_space"] == "bt709")
+    }
+
     pub fn crop_alignment(
         &self,
         input: &Path,
@@ -169,6 +197,8 @@ impl Media {
         cancelled: impl FnMut() -> Result<bool>,
     ) -> Result<()> {
         let (width, height) = size;
+        // The crop keeps the picture's numbers; keep its colour tags with them.
+        let bt709 = encoding.is_some() && self.tagged_bt709(input, work)?;
         let mut cmd = self.ffmpeg(work, "alignment");
         cmd.args(["-protocol_whitelist", "file,pipe", "-i"])
             .arg(input)
@@ -193,6 +223,9 @@ impl Media {
                 "-fps_mode",
                 "passthrough",
             ]);
+            if bt709 {
+                cmd.args(BT709_TAGS);
+            }
             work.join("aligned.mp4")
         } else {
             cmd.args(["-frames:v", "1", "-update", "1"]);
@@ -417,7 +450,7 @@ impl Media {
                 };
                 graph.push_str(&format!(
                     ";[{i}:v]trim=start={:.6}:duration={source_duration:.6},setpts=(PTS-{:.6}/TB)/{:.6}+{:.6}/TB,\
-                     scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1{fade_in}[v{i}];\
+                     scale={w}:{h}:force_original_aspect_ratio=decrease:{TO_BT709},pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1{fade_in}[v{i}];\
                      [{video}][v{i}]overlay={}:{}:eof_action=pass:repeatlast=0:enable='between(t,{:.6},{:.6})'[o{i}]",
                     clip.trim,clip.trim,clip.speed,clip.start,clip.x,clip.y,clip.start,clip.start+clip.duration,
                 ));
@@ -453,6 +486,11 @@ impl Media {
             graph.push_str(&chain);
             video = "graded".into();
         }
+        // Without this FFmpeg 7+ writes the primaries and transfer as unknown.
+        graph.push_str(&format!(
+            ";[{video}]setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv[bt709]"
+        ));
+        let video = "bt709";
         let audio_count = audio.bytes().filter(|&ch| ch == b'[').count();
         graph.push_str(&format!(
             ";{audio}amix=inputs={audio_count}:duration=first:normalize=0,alimiter[aout]"
@@ -486,6 +524,9 @@ impl Media {
             "fast",
             "-pix_fmt",
             "yuv420p",
+        ])
+        .args(BT709_TAGS)
+        .args([
             "-c:a",
             "aac",
             "-movflags",
@@ -563,6 +604,23 @@ impl Media {
     }
 }
 
+/// Every clip of an episode is brought to BT.709 TV range (the matrix comes from the clip's own tag;
+/// an untagged clip counts as BT.601, as older Tela releases wrote them), and the episode says so.
+const TO_BT709: &str = "out_color_matrix=bt709:out_range=tv";
+const BT709_TAGS: [&str; 8] = [
+    "-colorspace",
+    "bt709",
+    "-color_primaries",
+    "bt709",
+    "-color_trc",
+    "bt709",
+    "-color_range",
+    "tv",
+];
+/// RGB in and out of the grade with the episode's own matrix.
+const GRADE_IN: &str = "scale=in_color_matrix=bt709:in_range=tv,format=gbrp";
+const GRADE_OUT: &str = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p";
+
 /// The K-drama look: a soft glow (blurred highlights screened at 0.28), lifted blacks and a soft
 /// shoulder, cool shadows, peach mids, clean cool whites, saturation 0.86. It runs in RGB: on
 /// YUV the screen blend also blends the colour planes and the frame turns pink.
@@ -581,11 +639,11 @@ fn grade_chain(look: &str, input: &str) -> Result<Option<String>> {
         other => anyhow::bail!("Unknown grade {other}: use kdrama-half, kdrama or none"),
     };
     Ok(Some(if strength >= 1.0 {
-        format!(";[{input}]format=gbrp,{KDRAMA},format=yuv420p[graded]")
+        format!(";[{input}]{GRADE_IN},{KDRAMA},{GRADE_OUT}[graded]")
     } else {
         format!(
-            ";[{input}]format=gbrp,split[go][gk];[gk]{KDRAMA}[gkd];\
-             [go][gkd]blend=all_mode=normal:all_opacity={strength},format=yuv420p[graded]"
+            ";[{input}]{GRADE_IN},split[go][gk];[gk]{KDRAMA}[gkd];\
+             [go][gkd]blend=all_mode=normal:all_opacity={strength},{GRADE_OUT}[graded]"
         )
     }))
 }
@@ -762,9 +820,9 @@ mod grade_tests {
         assert_eq!(super::grade_chain("", "o3")?, None);
         assert_eq!(super::grade_chain("none", "o3")?, None);
         let half = super::grade_chain("kdrama-half", "o3")?.unwrap();
-        assert!(half.starts_with(";[o3]format=gbrp,split[go][gk]") && half.contains("all_opacity=0.5") && half.ends_with("[graded]"));
+        assert!(half.starts_with(";[o3]scale=in_color_matrix=bt709:in_range=tv,format=gbrp,split[go][gk]") && half.contains("all_opacity=0.5") && half.ends_with("[graded]"));
         let full = super::grade_chain("kdrama", "o3")?.unwrap();
-        assert!(full.contains("eq=saturation=0.86,format=yuv420p[graded]") && !full.contains("[go]"));
+        assert!(full.contains("eq=saturation=0.86,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[graded]") && !full.contains("[go]"));
         assert!(super::grade_chain("teal-orange", "o3").is_err());
         Ok(())
     }

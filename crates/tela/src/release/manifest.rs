@@ -3,9 +3,9 @@
 use super::{Release, ReleaseFile};
 use anyhow::{Context, Result};
 
-// Measured inside the official v0.5.20 and v0.5.19 Windows ZIPs after validating
+// Measured inside the official v0.5.23, v0.5.20 and v0.5.19 Windows ZIPs after validating
 // SHA256SUMS.txt. The optional W4A4 DLL is a separate upstream release asset.
-// Both releases ship identical CUDA dependencies.
+// All three releases ship identical CUDA dependencies.
 const CUBLAS_128: ReleaseFile = ReleaseFile::new(
     "cublasLt64_12.dll",
     674_667_520,
@@ -28,6 +28,50 @@ const CUDART_134: ReleaseFile = ReleaseFile::new(
 );
 
 const WINDOWS: &[Release] = &[
+    Release {
+        version: "0.5.23",
+        executable: ReleaseFile::new(
+            "tela.exe",
+            160_956_416,
+            "3b48cecf2e8606399f0793749b5072266e466c906e4cafbee168caf2646dc39d",
+        ),
+        required: &[
+            ReleaseFile::new(
+                "tela.dll",
+                159_756_800,
+                "de2eeacfa82e3600ac8d749524bf4620339e656ae69cb1c333cfbd1f3822c6f5",
+            ),
+            CUBLAS_128,
+            CUDART_128,
+        ],
+        optional: ReleaseFile::new(
+            "tela_w4a4.dll",
+            46_635_520,
+            "f4093b6aa353e83aa0fc866e3635be1cebf28984f2f48e2729e8d31ad8eb65dd",
+        ),
+    },
+    Release {
+        version: "0.5.23",
+        executable: ReleaseFile::new(
+            "tela.exe",
+            135_188_480,
+            "de655646f8d664f0b0ccfdbffcadc7fa3e480c412a0893065a11b4cd2dc87702",
+        ),
+        required: &[
+            ReleaseFile::new(
+                "tela.dll",
+                133_988_864,
+                "6a1861f2f01ef0b13649e1af1b8644ad59ba30ea89ae38b656679903bcb12643",
+            ),
+            CUBLAS_134,
+            CUDART_134,
+        ],
+        optional: ReleaseFile::new(
+            "tela_w4a4.dll",
+            37_342_208,
+            "8a1cbbcc926812e293be30fa73c48b7da5bb4342e839c27cf9cb911048f92ee9",
+        ),
+    },
     Release {
         version: "0.5.20",
         executable: ReleaseFile::new(

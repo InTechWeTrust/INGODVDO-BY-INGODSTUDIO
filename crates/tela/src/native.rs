@@ -10,8 +10,8 @@ pub(super) fn validate(spec: &RenderSpec, version: &str) -> Result<()> {
         return Ok(());
     }
     ensure!(
-        version == VERSION,
-        "Choose Tela {VERSION} for native controls"
+        crate::at_least(version, "0.5.20"),
+        "Choose Tela 0.5.20 or newer for native controls"
     );
     ensure!(
         !spec.mode.is_upscale() && !o.warm,

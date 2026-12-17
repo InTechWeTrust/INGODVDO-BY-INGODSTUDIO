@@ -155,3 +155,80 @@ fn edits_two_tracks_and_proves_tail_subtitles_audio_and_pixels() {
         actual.seconds
     );
 }
+
+fn color_tags(ffprobe: &Path, path: &Path) -> String {
+    let output = Command::new(ffprobe)
+        .args([
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=color_space,color_primaries,color_transfer,color_range",
+            "-of",
+            "csv=p=0",
+        ])
+        .arg(path)
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&output.stdout).trim().to_owned()
+}
+
+/// Pure green as Tela 0.5.23 writes it (BT.709, tagged) and as older Tela wrote it (BT.601,
+/// untagged): the crop keeps the tags, and the episode shows both clips as the same green.
+#[test]
+#[ignore = "requires explicit FFmpeg, FFprobe and test workspace paths"]
+fn crop_and_episode_keep_bt709_and_convert_untagged_takes() {
+    let ffmpeg = configured("INGOD_TEST_FFMPEG");
+    let ffprobe = configured("INGOD_TEST_FFPROBE");
+    let work = configured("INGOD_TEST_WORK").join(format!("bt709-{}", std::process::id()));
+    fs::create_dir_all(&work).unwrap();
+    let tagged = work.join("tela-0.5.23.mp4");
+    let untagged = work.join("tela-0.5.20.mp4");
+    for (path, bt709) in [(&tagged, true), (&untagged, false)] {
+        let mut cmd = Command::new(&ffmpeg);
+        cmd.args(["-v", "error", "-nostdin", "-y", "-f", "lavfi", "-i", "color=c=0x00FF00:s=352x256:r=24:d=2,format=rgb24", "-vf"]);
+        if bt709 {
+            cmd.arg("scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv")
+                .args(["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]);
+        } else {
+            cmd.arg("format=yuv420p");
+        }
+        assert!(cmd.args(["-c:v", "libx264", "-crf", "16"]).arg(path).status().unwrap().success());
+    }
+    assert_eq!(color_tags(&ffprobe, &tagged), "tv,bt709,bt709,bt709");
+    assert!(!color_tags(&ffprobe, &untagged).contains("bt709"));
+    let media = Media::new(ffmpeg.clone(), ffprobe.clone()).unwrap();
+    assert!(media.tagged_bt709(&tagged, &work).unwrap());
+    assert!(!media.tagged_bt709(&untagged, &work).unwrap());
+
+    media
+        .crop_alignment(&tagged, &work, (320, 256), Some((16, ingod_contracts::PixelFormat::Yuv420p)), || Ok(false))
+        .unwrap();
+    assert_eq!(color_tags(&ffprobe, &tagged), "tv,bt709,bt709,bt709");
+    let green = |rgb: [u8; 3]| rgb[0] < 12 && rgb[1] > 240 && rgb[2] < 12;
+    assert!(green(pixel(&ffmpeg, &tagged, "1.0", 100, 100)), "{:?}", pixel(&ffmpeg, &tagged, "1.0", 100, 100));
+
+    let plain = |file: &Path, start: f64| Clip { trim: 0.0, duration: 1.0, speed: 1.0, fade: 0.0, ..clip(file, start, 0) };
+    for grade in ["none", "kdrama"] {
+        let timeline = Timeline {
+            revision: 0,
+            grade: grade.into(),
+            width: 320,
+            height: 256,
+            clips: vec![plain(&tagged, 0.0), plain(&untagged, 1.0)],
+            subtitles: None,
+        };
+        let episode = media.export(&timeline, &work).unwrap();
+        assert_eq!(color_tags(&ffprobe, &episode), "tv,bt709,bt709,bt709", "{grade}");
+        let first = pixel(&ffmpeg, &episode, "0.5", 100, 100);
+        let second = pixel(&ffmpeg, &episode, "1.5", 100, 100);
+        println!("{grade}: Tela 0.5.23 clip {first:?} · older clip {second:?}");
+        if grade == "none" {
+            assert!(green(first) && green(second), "{first:?} {second:?}");
+        }
+        assert!(first.iter().zip(second).all(|(a, b)| a.abs_diff(b) <= 4), "{first:?} {second:?}");
+        fs::rename(&episode, work.join(format!("episode-{grade}.mp4"))).unwrap();
+    }
+    let _ = fs::remove_dir_all(&work);
+}

@@ -112,7 +112,7 @@ fn reuse_on_success_and_retire_after_failed_cleanup_without_losing_content() -> 
         data: work.clone(),
         temp: work.clone(),
         inputs: Vec::new(),
-        codec_dirs: vec![],
+        codecs: vec![],
     };
     let device = Device {
         id: "0".into(),
