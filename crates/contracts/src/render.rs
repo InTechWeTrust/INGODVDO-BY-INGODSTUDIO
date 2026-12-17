@@ -28,10 +28,11 @@ impl FacePick {
     }
 }
 
-#[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct RenderOptions {
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    /// On unless turned off: Tela's frames show in the studio while it renders.
+    #[serde(skip_serializing_if = "is_true")]
     pub live_preview: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub plato_key: Option<String>,
@@ -74,6 +75,49 @@ pub struct RenderOptions {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub latent: Option<LatentUpscaler>,
     pub warm: bool,
+}
+
+fn is_true(value: &bool) -> bool {
+    *value
+}
+
+impl Default for RenderOptions {
+    fn default() -> Self {
+        Self {
+            live_preview: true,
+            plato_key: Default::default(),
+            ref_tokens: Default::default(),
+            native: Default::default(),
+            model: Default::default(),
+            text_encoder: Default::default(),
+            image_vae: Default::default(),
+            precision: Default::default(),
+            sampler: Default::default(),
+            cfg: Default::default(),
+            shift: Default::default(),
+            spark: Default::default(),
+            ref_cache: Default::default(),
+            crf: Default::default(),
+            pixel_format: Default::default(),
+            cuda_graph: Default::default(),
+            window: Default::default(),
+            loras: Default::default(),
+            no_lora: Default::default(),
+            refmods: Default::default(),
+            guidance: Default::default(),
+            ref_windows: Default::default(),
+            frame_pins: Default::default(),
+            keyframe_until: Default::default(),
+            mask: Default::default(),
+            face_pick: Default::default(),
+            dwd_adapter: Default::default(),
+            storyboard: Default::default(),
+            finish: Default::default(),
+            upscaler: Default::default(),
+            latent: Default::default(),
+            warm: Default::default(),
+        }
+    }
 }
 
 impl RenderOptions {

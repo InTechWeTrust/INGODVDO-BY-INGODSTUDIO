@@ -254,7 +254,8 @@ fn cold_native_flags_resolve_under_library_and_use_one_argument_each() -> Result
     assert!(flags.windows(2).any(|w| w == ["--ref-cache", "off"]));
     // Tela 0.5.21+: no request embedded in the output, no model fetched by Tela itself.
     assert!(flags.windows(2).any(|w| w == ["--metadata", "none"]));
-    assert!(flags.windows(2).any(|w| w == ["--preview", "off"]));
+    // On by default; without TAEH3 Tela draws its coarse preview.
+    assert!(flags.windows(2).any(|w| w == ["--preview", "on"]));
     let env = |cmd: &Command, key: &str| {
         cmd.get_envs()
             .find(|(k, _)| *k == key)
@@ -336,6 +337,7 @@ fn standby_policy_roundtrips_old_settings_and_never_overrides_unsupported_jobs()
     assert_eq!(Settings::default().model_standby, StandbyMode::Auto);
     for policy in [StandbyMode::On, StandbyMode::Off, StandbyMode::Auto] {
         let mut job = RenderSpec::default();
+        job.options.live_preview = false;
         job.options.warm = true;
         assert_eq!(policy.apply(&job).options.warm, policy != StandbyMode::Off);
         job.mode = Mode::Still;

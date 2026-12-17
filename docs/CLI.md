@@ -96,7 +96,7 @@ CLI ตรวจภาพที่ตั้งในหน้าจอเป็�
 {"op":"dry_run","total_mib":8192,"budget":{"mode":"compact"},"model_standby":"auto","spec":{"prompt":"หมอกยามเช้า","seconds":3,"width":832,"height":480}}
 ```
 
-- ตั้งค่า `model_standby` เป็น `auto`, `on` หรือ `off` ค่า AUTO คืนเมื่อคิวว่าง 30 วินาที เฉพาะวิดีโอที่รองรับใช้ `serve` งานอื่นใช้ `cli` และ headless คืนเสมอเมื่อจบคิว
+- ตั้งค่า `model_standby` เป็น `auto`, `on` หรือ `off` ค่า AUTO คืนเมื่อคิวว่าง 30 วินาที เฉพาะวิดีโอที่รองรับใช้ `serve` งานอื่นใช้ `cli` และ headless คืนเสมอเมื่อจบคิว พรีวิวสด (`options.live_preview`) เปิดเป็นค่าเริ่มต้น: AUTO จึงเรนเดอร์แบบ `cli` เพื่อให้เห็นภาพ ส่วน ON ใช้ `serve` และไม่มีพรีวิว ส่ง `"live_preview":false` เพื่อปิด
 - ตัวเลือกรายงาน `options.upscaler` รับ `relay_x2`, `relay_x4` (ค่าเก่า `seed_3b`, `seed_7b` อ่านเป็น `relay_x2`) ต้องมีโมเดล RelayVSR ที่ตรงกัน
 - ใช้ `options.guidance` ระบุบทบาทเรฟและช่วงล็อกเสียงเป็นมิลลิวินาที `options.native` ระบุ ControlNet, Dials และแคช ส่วน `options.latent` ใช้กับ T2V/I2V แบบ 2–6 วินาที ดูชนิดข้อมูลใน [สัญญาการเรนเดอร์](../crates/contracts/src/render.rs)
 - `{"op":"inspect_take","take":1}` ตรวจเทคที่มีอยู่ด้วย CPU ส่งคืนจุดผิดปกติตามเวลา ไม่เปลี่ยนผลอนุมัติ

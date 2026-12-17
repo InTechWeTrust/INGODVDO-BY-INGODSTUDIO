@@ -26,9 +26,22 @@ impl StandbyMode {
             Self::Auto => "AUTO",
         }
     }
+    /// Auto keeps the live preview (a one-shot render); On keeps the model loaded instead and
+    /// drops the preview, which Tela's server cannot draw.
     pub fn apply(self, spec: &RenderSpec) -> RenderSpec {
         let mut planned = spec.clone();
-        planned.options.warm = self != Self::Off && spec.supports_warm();
+        let mut quiet = spec.clone();
+        quiet.options.live_preview = false;
+        match self {
+            Self::Off => planned.options.warm = false,
+            Self::Auto => planned.options.warm = spec.supports_warm(),
+            Self::On => {
+                planned.options.warm = quiet.supports_warm();
+                if planned.options.warm {
+                    planned.options.live_preview = false;
+                }
+            }
+        }
         planned
     }
 }
@@ -82,11 +95,22 @@ mod tests {
         ] {
             assert_eq!(policy.label(), label);
             assert_eq!(policy.as_str(), label.to_lowercase());
+            // The live preview is on by default: Auto keeps it, On drops it to keep the model loaded.
             let job = RenderSpec::default();
-            assert_eq!(policy.apply(&job).options.warm, policy != StandbyMode::Off);
+            assert!(job.options.live_preview);
+            let planned = policy.apply(&job);
+            assert_eq!(planned.options.warm, policy == StandbyMode::On);
+            assert_eq!(planned.options.live_preview, policy != StandbyMode::On);
+            let mut quiet = job.clone();
+            quiet.options.live_preview = false;
+            assert_eq!(policy.apply(&quiet).options.warm, policy != StandbyMode::Off);
+            // Saved without the field, a job reads as preview on; turned off it stays off.
+            assert!(serde_json::from_str::<RenderSpec>("{}").unwrap().options.live_preview);
+            let saved = serde_json::to_string(&quiet).unwrap();
+            assert!(!serde_json::from_str::<RenderSpec>(&saved).unwrap().options.live_preview);
             let unsupported = RenderSpec {
                 mode: crate::Mode::RelayVsr,
-                ..job
+                ..quiet
             };
             assert!(!policy.apply(&unsupported).options.warm);
         }

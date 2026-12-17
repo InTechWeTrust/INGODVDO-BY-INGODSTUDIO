@@ -231,7 +231,8 @@ fn offline_cli_has_no_llm_dependency() -> Result<()> {
 fn dry_run_matches_standby_eligibility_without_loading_a_model() -> Result<()> {
     for (mode, source, expected) in [
         ("off", "text_video", "cli"),
-        ("auto", "text_video", "serve"),
+        // The live preview is on by default: Auto keeps it (one-shot), On keeps the model loaded.
+        ("auto", "text_video", "cli"),
         ("on", "text_video", "serve"),
         ("on", "still", "cli"),
     ] {

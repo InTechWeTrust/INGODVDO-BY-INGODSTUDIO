@@ -143,12 +143,16 @@ fn render_guides_and_masks_keep_metadata_and_force_one_shot() -> Result<()> {
         json!({"ref_tokens":{"mode":"pcrg","mask":"assets/keep.png"}}),
         json!({"latent":{"file":"selflift.safetensors","mode":"only"}}),
     ] {
+        let preview_only = o == json!({"live_preview":true});
         let mut job = spec(o);
         let masked = job.options.ref_tokens.mask.is_some();
         let copy: RenderSpec = serde_json::from_value(serde_json::to_value(&job)?)?;
         assert_eq!(copy, job);
         for policy in [StandbyMode::Auto, StandbyMode::On, StandbyMode::Off] {
-            assert!(!policy.apply(&job).options.warm);
+            // Standby On keeps the model loaded and drops a preview, nothing else.
+            let planned = policy.apply(&job);
+            assert_eq!(planned.options.warm, preview_only && policy == StandbyMode::On);
+            assert_eq!(planned.options.live_preview, !planned.options.warm);
         }
         if masked {
             assert!(job.media_files().any(|f| f == "assets/keep.png"));
@@ -160,6 +164,9 @@ fn render_guides_and_masks_keep_metadata_and_force_one_shot() -> Result<()> {
             assert_eq!(job.options.ref_tokens.mask.as_deref(), Some("moved.png"));
             job.options.ref_tokens = Default::default();
             assert!(!job.media_files().any(|f| f == "moved.png"));
+            // Auto keeps the default live preview, so a one-shot render; without it, Standby.
+            assert!(!StandbyMode::Auto.apply(&job).options.warm);
+            job.options.live_preview = false;
             assert!(StandbyMode::Auto.apply(&job).options.warm);
         }
     }

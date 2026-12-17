@@ -52,7 +52,7 @@ Configure `settings.speech` as described in [Speech setup](VOICE.md). All image 
 
 Send `{"op":"dry_run","total_mib":8192,"budget":{"mode":"compact"},"model_standby":"auto","spec":{"prompt":"Morning mist","seconds":3}}` over stdin with `--cli`. The planner uses the supplied memory size without opening the workspace, querying devices or launching processes. An optional absolute `binary` path enables official bundle validation. Media, model availability and real memory consumption are outside this check.
 
-Use `model_standby` values `on`, `off` or `auto`. The queue applies the saved mode at dispatch. Use `inspect_take` with a take ID for CPU frame inspection, or `studio_prompt` with `offline:true` to format a prompt locally without a model.
+Use `model_standby` values `on`, `off` or `auto`. The queue applies the saved mode at dispatch. The live preview (`options.live_preview`) is on by default, so `auto` renders one-shot to show it, while `on` keeps the model loaded and skips the preview; send `"live_preview":false` to turn it off. Use `inspect_take` with a take ID for CPU frame inspection, or `studio_prompt` with `offline:true` to format a prompt locally without a model.
 
 ## Preview text provider settings without opening a profile or calling a model
 

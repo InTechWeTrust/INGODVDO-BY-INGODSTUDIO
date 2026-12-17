@@ -146,6 +146,7 @@ mod tests {
         assert_eq!(spec.options.upscaler, None);
         assert_eq!(spec.upscale_family(), None);
         assert_eq!(spec.upscale_profile(), None);
+        spec.options.live_preview = false;
         assert!(spec.supports_warm());
     }
 
