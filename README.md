@@ -70,7 +70,15 @@ Commercial License ตกลงเป็นลายลักษณ์อัก�
 
 - **Tela** (Sfumato AI): BSL 1.1 ของ Tela เอง เกณฑ์ USD 1M และข้อจำกัดการโฮสต์
 - **MiniMax H3 / H3-Image**: Community License **ไม่อนุญาตให้ใช้ใน EU, UK, เกาหลีใต้ และสหรัฐฯ (รวมผลงานที่สร้าง)** และมีเกณฑ์รายได้ของตัวเอง
-- **Drama-3 Thai** (SanookAi, Built with Fish Audio): ใช้ได้กับเสียงของตัวเองหรือที่เจ้าของเสียงยินยอมเท่านั้น
+- **[Drama-3 Thai](https://huggingface.co/SanookAi/drama-3-thai) โดย [SanookAi](https://huggingface.co/SanookAi)** (Built with Fish Audio) สร้างจาก
+  **[Fish Audio Drama 3](https://huggingface.co/fishaudio/drama-3)** ของ Fish Audio ทั้งสองใช้
+  **[Fish Audio Community License 1.0](https://huggingface.co/SanookAi/drama-3-thai/blob/main/LICENSE)**
+  ([ฉบับของ Drama 3 เต็ม](https://huggingface.co/fishaudio/drama-3/blob/main/LICENSE)):
+  - ใช้ส่วนตัว วิจัย และไม่หวังกำไร ได้ฟรี
+  - ใช้เชิงพาณิชย์ได้ฟรีเฉพาะเมื่อรายได้ต่อปี **ต่ำกว่า USD 500,000** เกินกว่านั้นต้องขอไลเซนส์จาก Fish Audio
+  - **ห้าม** เปิดเป็นบริการ TTS / API ให้คนอื่นส่งข้อความหรือเสียงมาเอง ถ้าไม่มีไลเซนส์แยก
+  - เลียนเสียงคนจริงได้เฉพาะเสียงตัวเองหรือที่เจ้าของเสียงยินยอมก่อน และห้ามเอาเสียงที่สร้างไปเทรนโมเดลเสียง
+  - ต้องแสดง "Built with Fish Audio" และข้อความ "These Fish Audio Materials are licensed under the Fish Audio Community License, Version 1.0. Copyright © 39 AI, INC. All Rights Reserved."
 - รายละเอียดและเครดิตทั้งหมด: **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** · [ที่มาของส่วนประกอบ](docs/PROVENANCE.md)
 
 > สรุปนี้ช่วยให้อ่านง่าย ข้อความใน [LICENSE](LICENSE) เป็นตัวที่มีผล
@@ -165,7 +173,7 @@ cargo tauri build -- --locked
 ### ขอบคุณ
 
 ขอบคุณผู้สร้าง Tela (Sfumato AI), Basalt (Jesús Gulfo), MiniMax H3, Bandit v2 (Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife),
-audio.cpp (ShugoAI), Drama-3 Thai (SanookAi), OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, ฟอนต์ Anuphan และ Mali, face_yolov8n (Bingsu),
+audio.cpp (ShugoAI), Drama-3 Thai (SanookAi), Drama 3 (Fish Audio), OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, ฟอนต์ Anuphan และ Mali, face_yolov8n (Bingsu),
 PixelAI Labs และทุกโครงการโอเพนซอร์สที่ INGODVDO ใช้ รายชื่อ เวอร์ชัน และไลเซนส์ครบใน [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 ---
@@ -238,7 +246,15 @@ This license covers INGODSTUDIO's own work only. **Tela, Basalt, FFmpeg and ever
 
 - **Tela** (Sfumato AI): Tela's own BSL 1.1, USD 1M threshold and hosting limits
 - **MiniMax H3 / H3-Image**: the Community License **excludes the EU, UK, Republic of Korea and US (outputs included)** and has its own revenue limits
-- **Drama-3 Thai** (SanookAi, Built with Fish Audio): your own voice or voices whose owners consent only
+- **[Drama-3 Thai](https://huggingface.co/SanookAi/drama-3-thai) by [SanookAi](https://huggingface.co/SanookAi)** (Built with Fish Audio), made from
+  **[Fish Audio Drama 3](https://huggingface.co/fishaudio/drama-3)** by Fish Audio. Both are under the
+  **[Fish Audio Community License 1.0](https://huggingface.co/SanookAi/drama-3-thai/blob/main/LICENSE)**
+  ([the full Drama 3's copy](https://huggingface.co/fishaudio/drama-3/blob/main/LICENSE)):
+  - personal, research and non-commercial use is free
+  - commercial use is free only while annual revenue is **under USD 500,000**; above that you need a licence from Fish Audio
+  - **no** hosted TTS service or API where others send their own text or voice, without a separate licence
+  - imitate a real person's voice only your own or with the owner's prior consent, and do not train speech models on its output
+  - show "Built with Fish Audio" and the notice "These Fish Audio Materials are licensed under the Fish Audio Community License, Version 1.0. Copyright © 39 AI, INC. All Rights Reserved."
 - Full credits and licenses: **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** · [component provenance](docs/PROVENANCE.md)
 
 > This summary is for reading ease; the [LICENSE](LICENSE) text governs.
@@ -402,7 +418,7 @@ The signing key always stays outside the repository. See [docs/RELEASE.md](docs/
 ### Credits
 
 Thanks to the authors of Tela (Sfumato AI), Basalt (Jesús Gulfo), MiniMax H3, Bandit v2 (Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife),
-audio.cpp (ShugoAI), Drama-3 Thai (SanookAi), OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, the
+audio.cpp (ShugoAI), Drama-3 Thai (SanookAi), Drama 3 (Fish Audio), OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, the
 Anuphan and Mali typefaces, face_yolov8n (Bingsu), PixelAI Labs and every open-source project INGODVDO uses. Names, versions and licenses:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

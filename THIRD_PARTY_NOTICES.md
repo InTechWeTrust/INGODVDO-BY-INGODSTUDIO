@@ -46,7 +46,11 @@ INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่าน�
   [Fish Audio Drama 3](https://huggingface.co/fishaudio/drama-3) by Fish Audio ([arXiv:2610.18010](https://arxiv.org/abs/2610.18010)).
   Copyright © 39 AI, INC. All Rights Reserved. These Fish Audio Materials are licensed under the Fish Audio Community License,
   Version 1.0 ([LICENSE](https://huggingface.co/SanookAi/drama-3-thai/blob/main/LICENSE), [NOTICE](https://huggingface.co/SanookAi/drama-3-thai/blob/main/NOTICE.md)):
-  own or consented voices only, accepted in the app first. SanookAi trained it on Mozilla Common Voice 22.0 Thai (CC0-1.0),
+  research and non-commercial use free; commercial use free only under USD 500,000 annual revenue; no hosted TTS service or
+  API for others without a separate licence; real voices only your own or with prior consent; no training speech models on
+  its output. The full [Fish Audio Drama 3](https://huggingface.co/fishaudio/drama-3) is under the same licence
+  ([its LICENSE](https://huggingface.co/fishaudio/drama-3/blob/main/LICENSE); the page's "research license" tag points to that
+  file). Terms are accepted in the app before the first download. SanookAi trained it on Mozilla Common Voice 22.0 Thai (CC0-1.0),
   Google FLEURS (CC-BY-4.0), YODAS2-Sidon Thai TTS (CC-BY-3.0) and SCB 10X Thai-Isan dialect data (Apache-2.0)
   ([attribution](https://huggingface.co/SanookAi/drama-3-thai/blob/main/docs/ATTRIBUTION.md)). Its audio.cpp runtime is under
   Apache-2.0; NVIDIA's CUDA 12 runtime DLLs come from NVIDIA's own packages under NVIDIA's license, each pinned by SHA-256.
