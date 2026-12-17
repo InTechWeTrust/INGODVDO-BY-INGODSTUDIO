@@ -382,7 +382,7 @@ fn request_from_cli(command: &Command) -> Result<(Vec<OsString>, Value)> {
         let value = pair[1].to_str().context("Invalid UTF-8 Tela argument")?;
         match key {
             // A served take is always an MP4 whose comment the app rewrites with its own record.
-            "--models" | "--device" | "--preview" | "--metadata" | "-o" => {}
+            "--models" | "--device" | "--preview" | "--preview-scale" | "--metadata" | "-o" => {}
             // Tela loads a LoRA and a DWD adapter when the server starts; a request may not name one.
             "--checkpoint" | "--text-encoder" | "--quant" | "--vram-budget" | "--ram-budget"
             | "--spill-dir" | "--lora" | "--dwd-adapter" | "--image-vae" => {

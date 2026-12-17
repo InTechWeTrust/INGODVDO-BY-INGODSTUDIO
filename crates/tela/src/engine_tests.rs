@@ -254,7 +254,7 @@ fn cold_native_flags_resolve_under_library_and_use_one_argument_each() -> Result
     assert!(flags.windows(2).any(|w| w == ["--ref-cache", "off"]));
     // Tela 0.5.21+: no request embedded in the output, no model fetched by Tela itself.
     assert!(flags.windows(2).any(|w| w == ["--metadata", "none"]));
-    assert!(!flags.iter().any(|f| f == "--preview-tae"));
+    assert!(flags.windows(2).any(|w| w == ["--preview", "off"]));
     let env = |cmd: &Command, key: &str| {
         cmd.get_envs()
             .find(|(k, _)| *k == key)
@@ -281,13 +281,17 @@ fn cold_native_flags_resolve_under_library_and_use_one_argument_each() -> Result
     fs::create_dir_all(root.join("vae_approx"))?;
     fs::write(root.join("vae_approx/taeh3.safetensors"), b"tiny")?;
     let old_cmd = older.prepare_command(RenderTask { spec: &live, ..task }, &root.join("out.mp4"))?;
-    assert!(!old_cmd.get_args().any(|a| a == "--metadata" || a == "--preview-tae"));
+    assert!(!old_cmd.get_args().any(|a| a == "--metadata"));
+    assert!(old_cmd.get_args().collect::<Vec<_>>().windows(2).any(|w| w[0] == "--preview" && w[1] == "on"));
     assert_eq!(env(&old_cmd, "TELA_FFPROBE"), Some(root.join("ffprobe.exe").to_string_lossy().into_owned()));
     let path = env(&old_cmd, "PATH").unwrap();
     assert!(path.starts_with(&*root.to_string_lossy()), "{path}");
     let new_cmd = engine.prepare_command(RenderTask { spec: &live, ..task }, &root.join("out.mp4"))?;
     let new_flags: Vec<_> = new_cmd.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
-    assert!(new_flags.windows(2).any(|w| w[0] == "--preview-tae" && w[1].ends_with("taeh3.safetensors")));
+    assert!(new_flags.windows(2).any(|w| w[0] == "--preview" && w[1].ends_with("taeh3.safetensors")));
+    assert!(!new_flags.iter().any(|f| f == "--preview-tae"));
+    assert!(new_flags.windows(2).any(|w| w == ["--preview-scale", "4"]));
+    assert!(!old_cmd.get_args().any(|a| a == "--preview-scale"));
     fs::remove_file(root.join("vae_approx/taeh3.safetensors"))?;
     fs::remove_dir(root.join("vae_approx"))?;
     fs::remove_file(root.join("prompt.txt"))?;

@@ -316,16 +316,22 @@ impl Tela {
     fn prepare_command(&self, task: RenderTask<'_>, output: &Path) -> Result<Command> {
         let RenderTask { spec, device, .. } = task;
         let mut cmd = self.command("render", device)?;
-        cmd.args([
-            "--device",
-            "0",
-            "--preview",
-            if spec.options.live_preview {
-                "on"
-            } else {
-                "off"
-            },
-        ])
+        // TAEH3 (from the Models checklist) gives Tela 0.5.23 a sharp, moving live preview; it
+        // takes the file as the preview mode. Without it Tela shows its coarse preview.
+        let tae = self.models.join("vae_approx").join("taeh3.safetensors");
+        let preview = if !spec.options.live_preview {
+            "off".into()
+        } else if at_least(self.version, "0.5.23") && tae.is_file() {
+            tae.into_os_string()
+        } else {
+            "on".into()
+        };
+        cmd.args(["--device", "0"]).arg("--preview").arg(preview);
+        // Over a pipe Tela draws a 40-column preview; the app's panel can show four times that.
+        if spec.options.live_preview && at_least(self.version, "0.5.23") {
+            cmd.args(["--preview-scale", "4"]);
+        }
+        cmd
         .arg("--spill-dir")
         .arg(&self.cache)
         .arg("-o")
@@ -334,13 +340,6 @@ impl Tela {
         // the app writes its own record instead.
         if at_least(self.version, "0.5.21") {
             cmd.args(["--metadata", "none"]);
-        }
-        // TAEH3 (from the Models checklist) gives Tela 0.5.23 a sharp, moving live preview.
-        if spec.options.live_preview && at_least(self.version, "0.5.23") {
-            let tae = self.models.join("vae_approx").join("taeh3.safetensors");
-            if tae.is_file() {
-                cmd.arg("--preview-tae").arg(tae);
-            }
         }
         if let Some(vram) = spec.vram_gib {
             cmd.arg("--vram-budget").arg(format!("{vram}gb"));
