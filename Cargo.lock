@@ -2163,7 +2163,7 @@ dependencies = [
 
 [[package]]
 name = "ingod-asr"
-version = "1.7.0"
+version = "1.8.0"
 dependencies = [
  "anyhow",
  "hound",
@@ -2178,7 +2178,7 @@ dependencies = [
 
 [[package]]
 name = "ingod-contracts"
-version = "1.7.0"
+version = "1.8.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2186,7 +2186,7 @@ dependencies = [
 
 [[package]]
 name = "ingod-director"
-version = "1.7.0"
+version = "1.8.0"
 dependencies = [
  "anyhow",
  "base64 0.21.7",
@@ -2201,7 +2201,7 @@ dependencies = [
 
 [[package]]
 name = "ingod-godo"
-version = "1.7.0"
+version = "1.8.0"
 dependencies = [
  "anyhow",
  "serde",
@@ -2210,7 +2210,7 @@ dependencies = [
 
 [[package]]
 name = "ingod-media"
-version = "1.7.0"
+version = "1.8.0"
 dependencies = [
  "anyhow",
  "crc32fast",
@@ -2226,7 +2226,7 @@ dependencies = [
 
 [[package]]
 name = "ingod-onnx"
-version = "1.7.0"
+version = "1.8.0"
 dependencies = [
  "anyhow",
  "ort",
@@ -2234,7 +2234,7 @@ dependencies = [
 
 [[package]]
 name = "ingod-process"
-version = "1.7.0"
+version = "1.8.0"
 dependencies = [
  "anyhow",
  "windows-sys 0.61.2",
@@ -2242,7 +2242,7 @@ dependencies = [
 
 [[package]]
 name = "ingod-project"
-version = "1.7.0"
+version = "1.8.0"
 dependencies = [
  "anyhow",
  "ingod-contracts",
@@ -2253,7 +2253,7 @@ dependencies = [
 
 [[package]]
 name = "ingod-tela"
-version = "1.7.0"
+version = "1.8.0"
 dependencies = [
  "anyhow",
  "base64 0.21.7",
@@ -2271,7 +2271,7 @@ dependencies = [
 
 [[package]]
 name = "ingodvdo"
-version = "1.7.0"
+version = "1.8.0"
 dependencies = [
  "anyhow",
  "dunce",
@@ -2303,7 +2303,7 @@ dependencies = [
 
 [[package]]
 name = "ingodvdo-ui"
-version = "1.7.0"
+version = "1.8.0"
 dependencies = [
  "gloo-timers 0.3.0",
  "ingod-contracts",
