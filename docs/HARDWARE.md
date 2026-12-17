@@ -1,6 +1,6 @@
 # ผลทดสอบเครื่อง / Hardware tests
 
-[ภาษาไทย](../README.md) · [English](../README.en.md)
+[ภาษาไทย](../README.md) · [English](../README.md#english)
 
 ## RTX 5070 Ti · 16 GB VRAM, 64 GB physical RAM
 

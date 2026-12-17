@@ -1,6 +1,6 @@
 # เสียงและซับไตเติล / Speech and subtitles
 
-[ภาษาไทย](../README.md) · [English](../README.en.md) · [INGODSTUDIO](https://ingodstudio.com)
+[ภาษาไทย](../README.md) · [English](../README.md#english) · [INGODSTUDIO](https://ingodstudio.com)
 
 ## โมเดลเสียงอยู่ที่ไหน / Where sound models live
 

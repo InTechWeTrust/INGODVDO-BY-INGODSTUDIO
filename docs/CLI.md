@@ -55,6 +55,7 @@ if ($LASTEXITCODE -ne 0) { throw 'enqueue_episode failed' }
 | `enqueue`, `enqueue_episode`, `enqueue_batch`, `enqueue_derived` | `shot`; `episode`; `episode`/`shots`/`upscale`; หรือ `take`/`mode` (`relay_vsr` หรือ `face_fix` ที่ต้องมี `mask`) | ID งานหรือจำนวนงานที่เพิ่ม `enqueue_episode` เรนเดอร์ทุกคลิปที่ยังไม่มีเทคใช้ได้: ยังไม่เลือกเทค เทคเก่ากว่าสเปก หรือเทคถูกตรวจว่าต้องแก้ เทคที่รอตรวจจะไม่ถูกเรนเดอร์ซ้ำ |
 | `studio_submit` | `spec`, `title` (ละได้), `episode` (ละได้เพื่อเก็บในงานอิสระ) | ID งานที่สร้างจากสเปกโดยตรง จากคิวเดียวกับปุ่มเรนเดอร์ |
 | `studio_recent`, `render_log` | `episode` (ละได้) หรือ `job` | งานและเทคล่าสุดของสตูดิโอ หรือคำสั่ง Tela กับบันทึกของ attempt |
+| `delete_item` | `kind` (`take`, `clip`, `episode`, `film`, `asset`) และ `id` | ลบเหมือนปุ่มลบในแอป ลบเทคแล้วงานสตูดิโอของเทคนั้นหายไปด้วย ไฟล์ถูกพักไว้ให้กู้คืนได้ (`recovery_path`) |
 | `wait_job` | `job`, `max_seconds` (ละได้ สูงสุด 900) | รอจนเรนเดอร์เสร็จ แล้วบอกสถานะและเทค ถ้า `finished` ยังเป็น false ให้เรียกซ้ำ |
 | `skills_list`, `skill_read` | ไม่มี / `name` และ `file` (ละได้) | สกิลที่ติดตั้งไว้และเนื้อหา |
 | `studio_import_take` | `file` (MP4/PNG จาก INGODVDO), `episode` และ `title` (ละได้) | เพิ่มเทคเดิมเข้าประวัติและกระดานซีน พร้อม ID งานที่ติดป้ายว่านำเข้า |

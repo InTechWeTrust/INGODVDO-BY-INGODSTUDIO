@@ -1,4 +1,5 @@
-"""Build docs/INGODVDO-Manual-QA.pdf from docs/manual/manual.html.
+"""Build docs/INGODVDO-Manual-QA.pdf (Thai) and docs/INGODVDO-Manual-QA.en.pdf (English)
+from docs/manual/manual.html and manual.en.html.
 
 Needs Google Chrome and PyMuPDF (pip install pymupdf).
 Pass 1 prints the PDF, pass 2 writes the page numbers into the contents
@@ -14,8 +15,10 @@ import tempfile
 import pymupdf
 
 HERE = pathlib.Path(__file__).resolve().parent
-SRC = HERE / "manual.html"
-OUT = HERE.parent / "INGODVDO-Manual-QA.pdf"
+EDITIONS = [
+    ("manual.html", "INGODVDO-Manual-QA.pdf", "INGODVDO · คู่มือการใช้งาน และ Q&A"),
+    ("manual.en.html", "INGODVDO-Manual-QA.en.pdf", "INGODVDO · User guide and Q&A"),
+]
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
 
@@ -27,7 +30,8 @@ def render(html: pathlib.Path, pdf: pathlib.Path) -> None:
         check=True, capture_output=True)
 
 
-def main() -> None:
+def build(source: str, target: str, title: str) -> None:
+    SRC, OUT = HERE / source, HERE.parent / target
     render(SRC, OUT)
     doc = pymupdf.open(OUT)
     pages = {}
@@ -59,10 +63,15 @@ def main() -> None:
             title = title[:half]
         toc.append([level, title, page])
     doc.set_toc(toc)
-    doc.set_metadata({"title": "INGODVDO · คู่มือการใช้งาน และ Q&A",
+    doc.set_metadata({"title": title,
                       "author": "INGODSTUDIO", "subject": "INGODVDO user guide and Q&A"})
     doc.saveIncr()
     print(f"{OUT} · {doc.page_count} pages · {len(toc)} bookmarks")
+
+
+def main() -> None:
+    for edition in EDITIONS:
+        build(*edition)
 
 
 if __name__ == "__main__":

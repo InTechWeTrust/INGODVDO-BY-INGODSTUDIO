@@ -2,174 +2,155 @@
 
 ![INGOD Studio](docs/images/banner.jpg)
 
+> **ภาษาไทยอยู่ด้านบน ฉบับภาษาอังกฤษอยู่ด้านล่าง → [English version below](#english)**
+
+<a id="thai"></a>
+
+## ภาษาไทย
+
 **แอป Windows สำหรับวางแผน เรนเดอร์ ตรวจ และตัดต่อวิดีโอ AI ในเครื่องของคุณเอง** พัฒนาโดย **[INGODSTUDIO · ingodstudio.com](https://ingodstudio.com)**
 เรนเดอร์ด้วย Tela 0.5.23 รุ่นทางการ (MiniMax H3) และมี **GODO (โกโด)** ผู้ช่วยที่สั่งงานแอปให้ได้ตั้งแต่ต้นจนจบ
 
-**A Windows app to plan, render, check and edit AI video on your own PC.** Made by INGODSTUDIO. It renders with the official
-Tela 0.5.23 (MiniMax H3), and **GODO** is an assistant that can run the whole app for you.
+### ⬇ ดาวน์โหลด
 
-## ⬇ ดาวน์โหลด · Download
+#### [**INGODVDO_x64-setup.exe · รุ่นล่าสุด**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~18 MB
 
-### [**INGODVDO_x64-setup.exe · รุ่นล่าสุด · latest**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~18 MB
+#### [**📘 คู่มือการใช้ + คำถาม-คำตอบ (PDF)**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/raw/main/docs/INGODVDO-Manual-QA.pdf) · สารบัญกดได้
 
-### [**📘 คู่มือการใช้ + คำถาม-คำตอบ (PDF) · User guide & Q&A**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/raw/main/docs/INGODVDO-Manual-QA.pdf) · สารบัญกดได้ · clickable contents
-
-| | ภาษาไทย | English |
-| --- | --- | --- |
-| ตัวติดตั้ง · Installer | ราว 18 MB ตัวโปรแกรมเปล่า ไม่มีโมเดลหรือมีเดีย ลิงก์นี้ให้รุ่นล่าสุดเสมอ ขนาดจริงทุกไบต์ดูได้ในหน้า Release | about 18 MB, the bare program: no models, no media. The link always gives the latest version; exact sizes are on the release page |
-| ระหว่างติดตั้ง · During setup | ดาวน์โหลด runtime ให้เองราว **0.8 GB** (Tela, สมอง GODO, ตัวแยกเสียง Bandit v2) ไม่มี Python สำหรับเสียงแล้ว ข้อ 1 และ 3 แอปโหลด Drama-3 runtime 0.8 GB ตอนเปิดครั้งแรกด้วย (ข้อ 2 ติ๊กเองหลังตั้งโฟลเดอร์ Models) | downloads about **0.8 GB** of runtimes by itself (Tela, GODO's engine, Bandit v2 sound splitter; no speech Python any more), with choices 1 and 3 the app also gets the 0.8 GB Drama-3 runtime on first start (with 2, tick it once your Models folder is set) |
-| พื้นที่หลังติดตั้ง · Disk after setup | ราว 1.3 GB ก่อนโหลดโมเดล | about 1.3 GB before models |
-| SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (รุ่นล่าสุด · latest) · ทุกรุ่น / all releases: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) | |
+| | |
+| --- | --- |
+| ตัวติดตั้ง | ราว 18 MB ตัวโปรแกรมเปล่า ไม่มีโมเดลหรือมีเดีย ลิงก์นี้ให้รุ่นล่าสุดเสมอ ขนาดจริงทุกไบต์ดูได้ในหน้า Release |
+| ระหว่างติดตั้ง | ดาวน์โหลด runtime ให้เองราว **0.8 GB** (Tela, สมอง GODO, ตัวแยกเสียง Bandit v2) ไม่มี Python สำหรับเสียงแล้ว ข้อ 1 และ 3 แอปโหลด Drama-3 runtime 0.8 GB ตอนเปิดครั้งแรกด้วย (ข้อ 2 ติ๊กเองหลังตั้งโฟลเดอร์ Models) |
+| พื้นที่หลังติดตั้ง | ราว 1.3 GB ก่อนโหลดโมเดล |
+| SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (รุ่นล่าสุด) · ทุกรุ่น: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) |
 
 ตอนติดตั้งเลือกได้ว่าจะให้แอปโหลดโมเดลแค่ไหน (โหลดตอนเปิดแอปครั้งแรก ทีละตัว หยุดและต่อได้):
-The installer asks how many models the app should download (on first start, one by one; stop and resume any time):
 
-| ตัวเลือก · Choice | ขนาด · Size | เหมาะกับ · For |
+| ตัวเลือก | ขนาด | เหมาะกับ |
 | --- | ---: | --- |
-| 1. โมเดลมาตรฐาน · Standard models (แนะนำ · recommended) | ~139 GB · 19 items | เริ่มใช้งานครบทุกหน้า · everything the app needs to start |
-| 2. ไม่โหลดโมเดล · No models | 0 | มีโมเดลอยู่แล้ว ชี้โฟลเดอร์ Models ในแอปทีหลัง · you already have them; point the app at your Models folder later |
-| 3. ครบทุกโมเดล · Every model | ~295 GB · 31 items | ทุกขนาด INT8 / INT4 / NVFP4, Drama-3 Max, สมอง GODO ในเครื่อง · all sizes, Drama-3 Max, GODO's local brain |
+| 1. โมเดลมาตรฐาน (แนะนำ) | ~139 GB · 19 รายการ | เริ่มใช้งานครบทุกหน้า |
+| 2. ไม่โหลดโมเดล | 0 | มีโมเดลอยู่แล้ว ชี้โฟลเดอร์ Models ในแอปทีหลัง |
+| 3. ครบทุกโมเดล | ~295 GB · 31 รายการ | ทุกขนาด INT8 / INT4 / NVFP4, Drama-3 Max, สมอง GODO ในเครื่อง |
 
-ต้องมี FFmpeg/FFprobe เอง (ไม่ได้แนบมา) · FFmpeg/FFprobe are not bundled; install your own.
+ต้องมี FFmpeg/FFprobe เอง (ไม่ได้แนบมา)
 
-## ⚖ ไลเซนส์ · License — อ่านก่อนใช้ · read this first
+### ⚖ ไลเซนส์ — อ่านก่อนใช้
 
 INGODVDO ใช้ **[Business Source License 1.1 (BUSL-1.1)](LICENSE)** พร้อม **Additional Use Grant** ของ INGODSTUDIO ([สรุปภาษาไทย](docs/LICENSE.th.md))
-INGODVDO is under the **[Business Source License 1.1 (BUSL-1.1)](LICENSE)** with INGODSTUDIO's **Additional Use Grant**.
 
-### ✅ ใช้ส่วนตัว และคนทำงานรายย่อย · Personal use and small creators — ฟรี · free
+#### ✅ ใช้ส่วนตัว และคนทำงานรายย่อย — ฟรี
 
 ใช้ผลิตสื่อได้ฟรี **ตราบที่ "Total Finances" ของคุณ (รวมบริษัทในเครือ) ไม่เกิน USD 100,000 ต่อปี**
-Free production use **while your Total Finances (with your affiliates) stay at or under USD 100,000 a year**:
 
-| ทำได้ฟรี · Free to | |
+- สร้างภาพ วิดีโอ เสียง หนัง ซีรีส์ คลิป
+- ทำคอนเทนต์ลงโซเชียล และหารายได้บน YouTube / TikTok / Facebook
+- รับจ้างผลิตงานให้ลูกค้า ทำโฆษณา ขายหรือให้สิทธิ์ผลงาน
+- ใช้ในองค์กรเพื่อผลิตสื่อ ใช้ CLI / AI agent / สคริปต์ของแอปกับงานตัวเอง
+- คัดลอก แก้ไข fork และแจกจ่ายซ้ำตาม BSL 1.1 (ต้องแนบ LICENSE)
+
+**"Total Finances"** = ค่าที่สูงกว่าระหว่าง (1) รายได้รวมก่อนหักค่าใช้จ่ายใน 12 เดือนล่าสุดหรือปีบัญชีล่าสุด กับ (2) เงินทุนจากภายนอกที่เคยระดมรวมทั้งหมด
+นับรวมทุกบริษัทในเครือ บุคคลธรรมดานับรายได้จากธุรกิจทุกอย่าง ผลงานที่สร้างเป็นของคุณ INGODSTUDIO ไม่อ้างสิทธิ์ในผลงาน
+
+#### 💼 บริษัทและธุรกิจ
+
+| กรณี | ต้องทำอะไร |
 | --- | --- |
-| สร้างภาพ วิดีโอ เสียง หนัง ซีรีส์ คลิป | make images, video, audio, films, series, clips |
-| ทำคอนเทนต์ลงโซเชียล และหารายได้บน YouTube / TikTok / Facebook | make social content and earn from YouTube / TikTok / Facebook |
-| รับจ้างผลิตงานให้ลูกค้า ทำโฆษณา ขายหรือให้สิทธิ์ผลงาน | produce for paying clients, make ads, sell or license your work |
-| ใช้ในองค์กรเพื่อผลิตสื่อ ใช้ CLI / AI agent / สคริปต์ของแอปกับงานตัวเอง | use it inside an organization, and drive it with its CLI, agents and scripts for your own work |
-| คัดลอก แก้ไข fork และแจกจ่ายซ้ำตาม BSL 1.1 (ต้องแนบ LICENSE) | copy, modify, fork and redistribute under BSL 1.1 (keep the LICENSE) |
-
-- **"Total Finances"** = ค่าที่สูงกว่าระหว่าง (1) รายได้รวมก่อนหักค่าใช้จ่ายใน 12 เดือนล่าสุดหรือปีบัญชีล่าสุด กับ (2) เงินทุนจากภายนอกที่เคยระดมรวมทั้งหมด
-  นับรวมทุกบริษัทในเครือ บุคคลธรรมดานับรายได้จากธุรกิจทุกอย่าง
-  The higher of (1) gross revenue for the last 12 months or last fiscal year and (2) all outside funding ever raised, counted across
-  you and your affiliates.
-- ผลงานที่สร้างเป็นของคุณ INGODSTUDIO ไม่อ้างสิทธิ์ในผลงาน · What you make is yours; INGODSTUDIO claims no ownership of it.
-
-### 💼 บริษัทและธุรกิจ · Companies and businesses
-
-| กรณี · Case | ต้องทำอะไร · What you need |
-| --- | --- |
-| Total Finances **เกิน USD 100,000** · **over USD 100,000** | ใช้ต่อได้อีก **60 วัน** จากนั้นต้องมี **Commercial License** จาก INGODSTUDIO · **60 days** of grace, then a **Commercial License** from INGODSTUDIO |
+| Total Finances **เกิน USD 100,000** | ใช้ต่อได้อีก **60 วัน** จากนั้นต้องมี **Commercial License** จาก INGODSTUDIO |
 | นำแอปไปให้บริการหรือขายเป็นซอฟต์แวร์ **ไม่ว่ารายได้เท่าไร**: ขายต่อ, white-label, เปลี่ยนแบรนด์, SaaS / PaaS, API โฮสต์, บริการ inference, ฝังในผลิตภัณฑ์หรือ backend ที่ขาย, ให้คนอื่นเข้าถึงความสามารถหลักของแอปผ่านบริการของคุณ | **Commercial License ตั้งแต่วันแรก** (รวมการเรียกผ่าน CLI / API / subprocess / proxy / UI wrapper / AI agent ด้วย) |
-| Running it as a software product or service **at any revenue**: resale, white-label, rebranding, SaaS / PaaS, hosted API, managed inference, embedding in a product or backend you sell, giving others access to its core features through your service | **Commercial License from day one** (also when called through CLI, API, subprocess, proxy, UI wrapper or AI agent) |
 
-Commercial License ตกลงเป็นลายลักษณ์อักษรกับ INGODSTUDIO (แบ่งรายได้ ค่าลิขสิทธิ์ enterprise ค่าธรรมเนียมคงที่ หรือพาร์ตเนอร์)
-A Commercial License is agreed in writing with INGODSTUDIO (revenue share, royalty, enterprise, fixed fee or partnership): [ingodstudio.com](https://ingodstudio.com)
+Commercial License ตกลงเป็นลายลักษณ์อักษรกับ INGODSTUDIO (แบ่งรายได้ ค่าลิขสิทธิ์ enterprise ค่าธรรมเนียมคงที่ หรือพาร์ตเนอร์): [ingodstudio.com](https://ingodstudio.com)
 
-### 📅 เปลี่ยนเป็นโอเพนซอร์ส · Change to open source
+#### 📅 เปลี่ยนเป็นโอเพนซอร์ส
 
 แต่ละรุ่นเปลี่ยนเป็น **GPL-2.0-or-later** อัตโนมัติเมื่อครบ 4 ปีนับจากวันเผยแพร่ครั้งแรก (รุ่น 1.0.0: 14 ธ.ค. 2030)
-Each version becomes **GPL-2.0-or-later** four years after its first release (1.0.0: 2030-12-14).
 
-### ⚠ ส่วนประกอบและโมเดลของผู้อื่น · Other people's components and models
+#### ⚠ ส่วนประกอบและโมเดลของผู้อื่น
 
 ไลเซนส์นี้ครอบคลุมเฉพาะงานของ INGODSTUDIO **Tela, Basalt, FFmpeg และโมเดลทุกตัวใช้เงื่อนไขของเจ้าของแต่ละราย** ต้องทำตามด้วย
-This license covers INGODSTUDIO's own work only. **Tela, Basalt, FFmpeg and every model keep their owners' terms**, which you must follow too:
 
-- **Tela** (Sfumato AI): BSL 1.1 ของ Tela เอง เกณฑ์ USD 1M และข้อจำกัดการโฮสต์ · Tela's own BSL 1.1, USD 1M threshold and hosting limits
-- **MiniMax H3 / H3-Image**: Community License **ไม่อนุญาตให้ใช้ใน EU, UK, เกาหลีใต้ และสหรัฐฯ (รวมผลงานที่สร้าง)** และมีเกณฑ์รายได้ของตัวเอง ·
-  Community License **excludes the EU, UK, Republic of Korea and US (outputs included)** and has its own revenue limits
-- **Drama-3 Thai**: ใช้ได้กับเสียงของตัวเองหรือที่เจ้าของยินยอมเท่านั้น · own or consented voices only
-- รายละเอียดและเครดิตทั้งหมด · Full credits and licenses: **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** · [ที่มาของส่วนประกอบ · Provenance](docs/PROVENANCE.md)
+- **Tela** (Sfumato AI): BSL 1.1 ของ Tela เอง เกณฑ์ USD 1M และข้อจำกัดการโฮสต์
+- **MiniMax H3 / H3-Image**: Community License **ไม่อนุญาตให้ใช้ใน EU, UK, เกาหลีใต้ และสหรัฐฯ (รวมผลงานที่สร้าง)** และมีเกณฑ์รายได้ของตัวเอง
+- **Drama-3 Thai** (SanookAi, Built with Fish Audio): ใช้ได้กับเสียงของตัวเองหรือที่เจ้าของเสียงยินยอมเท่านั้น
+- รายละเอียดและเครดิตทั้งหมด: **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** · [ที่มาของส่วนประกอบ](docs/PROVENANCE.md)
 
-> สรุปนี้ช่วยให้อ่านง่าย ข้อความใน [LICENSE](LICENSE) เป็นตัวที่มีผล · This summary is for reading ease; the [LICENSE](LICENSE) text governs.
+> สรุปนี้ช่วยให้อ่านง่าย ข้อความใน [LICENSE](LICENSE) เป็นตัวที่มีผล
 
-## ตัวอย่างงาน · Sample clip
+### ตัวอย่างงาน
 
-คลิปตัวอย่าง 60 วินาที ทำด้วย INGODVDO โดยทีม Ingodstudio (กดเล่นได้บนหน้านี้) · A 60-second sample made with INGODVDO by the Ingodstudio team (plays on this page).
+คลิปตัวอย่าง 60 วินาที ทำด้วย INGODVDO โดยทีม Ingodstudio (กดเล่นได้บนหน้านี้)
 
 https://github.com/user-attachments/assets/562d7781-8634-4d60-b513-8216da2b058c
 
-## ภาพหน้าจอ · Screenshots
+### ภาพหน้าจอ
 
-| คลังโปรเจ้ค + GODO · Projects + GODO | คิวงาน · Job queue |
+| คลังโปรเจ้ค + GODO | คิวงาน |
 | --- | --- |
 | ![Projects](docs/images/projects.png) | ![Queue](docs/images/queue.png) |
-| **สตูดิโองานอิสระ · Studio** | **โมเดล · Models** |
+| **สตูดิโองานอิสระ** | **โมเดล** |
 | ![Studio](docs/images/studio.png) | ![Models](docs/images/models.png) |
-| **คลังเสียง · Sound library** | |
+| **คลังเสียง** | |
 | ![Sound](docs/images/sound.png) | |
 
-## ทำอะไรได้บ้าง · What it does
+### ทำอะไรได้บ้าง
 
-| ภาษาไทย | English |
+- **โปรเจ้ค ตอน ซีน คลิป** พร้อมรูปเรฟตัวละคร พร็อพ สถานที่ และคลิปต่อจากเฟรมท้ายจริงของคลิปก่อน
+- **สตูดิโองานอิสระ**: ข้อความ → วิดีโอ, เฟรมเปิด–ปิด, เรฟภาพ/คลิป/เสียง, แบ่งช็อต, ภาพนิ่ง, Long Take สูงสุด 5 นาที และพรีวิวสดระหว่างเรนเดอร์ (จอเล็ก กดขยายได้)
+- **คิวงาน** กำลังทำ → ต้องให้คุณดู → รอคิว → เสร็จแล้ว พร้อมความคืบหน้าแต่ละตอน
+- **Smart Audit** ให้ AI ตรวจทุกเทค ล่า seed เก็บเทคที่ดีที่สุด และ FaceFix ซ่อมหน้า
+- **เสียง**: เสียงตัวละคร พากย์ไทยด้วย Drama-3 / VoxCPM2 ลิปซิงก์ ถอดเสียงเป็นซับ แยกเสียงพูด/เพลง/เอฟเฟกต์
+- **ไทม์ไลน์หลายแทร็ก** ตัด สปีด เลเยอร์ ซับ ส่งออก MP4
+- **งบหน่วยความจำ** เทียบคลิปกับ VRAM/RAM ของเครื่อง และ Model Standby AUTO / ON / OFF
+- **GODO** สั่งงานเป็นภาษาไทยหรืออังกฤษ ทำได้ตั้งแต่สร้างโปรเจ้คจนส่งออก และขออนุญาตก่อนใช้ GPU
+- **CLI / Headless** ให้สคริปต์หรือ AI agent สั่งผ่าน JSON ใช้คิวเดียวกับหน้าจอ
+
+รายละเอียดเต็ม: [GODO](docs/GODO.md) · [CLI](docs/CLI.md) · [เสียง](docs/VOICE.md)
+
+### ทดสอบแล้ว
+
+| เครื่อง | ผล |
 | --- | --- |
-| **โปรเจ้ค ตอน ซีน คลิป** พร้อมรูปเรฟตัวละคร พร็อพ สถานที่ และคลิปต่อจากเฟรมท้ายจริงของคลิปก่อน | **Projects, episodes, scenes, clips** with character, prop and place refs; each clip continues from the real last frame of the one before |
-| **สตูดิโองานอิสระ**: ข้อความ → วิดีโอ, เฟรมเปิด–ปิด, เรฟภาพ/คลิป/เสียง, แบ่งช็อต, ภาพนิ่ง, Long Take สูงสุด 5 นาที | **Studio**: text to video, first/last frame, image/clip/sound refs, shots, stills, Long Take up to 5 minutes |
-| **คิวงาน** กำลังทำ → ต้องให้คุณดู → รอคิว → เสร็จแล้ว พร้อมความคืบหน้าแต่ละตอน | **Job queue**: running → needs you → waiting → done, with per-episode progress |
-| **Smart Audit** ให้ AI ตรวจทุกเทค ล่า seed เก็บเทคที่ดีที่สุด และ FaceFix ซ่อมหน้า | **Smart Audit** checks every take, hunts seeds, keeps the best take; FaceFix repairs faces |
-| **เสียง**: เสียงตัวละคร พากย์ไทยด้วย Drama-3 / VoxCPM2 ลิปซิงก์ ถอดเสียงเป็นซับ แยกเสียงพูด/เพลง/เอฟเฟกต์ | **Sound**: character voices, Thai dubbing (Drama-3 / VoxCPM2), lip-sync, subtitles from speech, speech/music/SFX split |
-| **ไทม์ไลน์หลายแทร็ก** ตัด สปีด เลเยอร์ ซับ ส่งออก MP4 | **Multi-track timeline**: cut, speed, layers, subtitles, MP4 export |
-| **งบหน่วยความจำ** เทียบคลิปกับ VRAM/RAM ของเครื่อง และ Model Standby AUTO / ON / OFF | **Memory budget** against your VRAM/RAM, and Model Standby AUTO / ON / OFF |
-| **GODO** สั่งงานเป็นภาษาไทยหรืออังกฤษ ทำได้ตั้งแต่สร้างโปรเจ้คจนส่งออก และขออนุญาตก่อนใช้ GPU | **GODO** takes Thai or English requests from project to export, and asks before using the GPU |
-| **CLI / Headless** ให้สคริปต์หรือ AI agent สั่งผ่าน JSON ใช้คิวเดียวกับหน้าจอ | **CLI / headless** JSON interface on the same queue, for scripts and agents |
+| RTX 5090 (32 GB) + RAM 128 GB | ผ่าน |
+| RTX 5070 Ti (16 GB) + RAM 64 GB | ผ่าน |
+| จำกัด VRAM 8 GB + RAM 16 GB | ผ่าน |
 
-รายละเอียดเต็ม · Full details: [GODO](docs/GODO.md) · [CLI](docs/CLI.md) ([EN](docs/CLI.en.md)) · [เสียง · Voice](docs/VOICE.md) · [English README](README.en.md)
+ยังต้องไล่ทดสอบกรณีอื่นเพิ่มเติม ตัวเลขละเอียด: [docs/HARDWARE.md](docs/HARDWARE.md)
 
-## ทดสอบแล้ว · Tested on
-
-| เครื่อง · Machine | ผล · Result |
-| --- | --- |
-| RTX 5090 (32 GB) + RAM 128 GB | ผ่าน · passed |
-| RTX 5070 Ti (16 GB) + RAM 64 GB | ผ่าน · passed |
-| จำกัด VRAM 8 GB + RAM 16 GB · limited to 8 GB VRAM + 16 GB RAM | ผ่าน · passed |
-
-ยังต้องไล่ทดสอบกรณีอื่นเพิ่มเติม · More cases still need testing. ตัวเลขละเอียด · Numbers: [docs/HARDWARE.md](docs/HARDWARE.md)
-
-## ติดตั้ง · Install
+### ติดตั้ง
 
 1. รันตัวติดตั้ง เลือกโฟลเดอร์ (แนะนำ `D:\Programs\INGODVDO-INGODSTUDIO\app`) และเลือกชุดโมเดล ตัวติดตั้งดาวน์โหลด runtime ให้เอง
-   Run the installer, pick a folder (suggested `D:\Programs\INGODVDO-INGODSTUDIO\app`) and a model set; it downloads the runtimes itself.
 2. เปิดแอปครั้งแรก หน้าโมเดลเปิดเองและเริ่มโหลดชุดที่เลือก ถ้าเลือก "ไม่โหลดโมเดล" ให้ตั้งโฟลเดอร์ Models ใน **ตั้งค่า** ก่อน แล้วติ๊กเฉพาะที่ขาด (เช่น Drama-3 Thai runtime) กด **ถัดไป**
-   On first start the Models page opens and starts the chosen downloads. With "No models", set your Models folder in **Settings** first, then tick only what is missing (such as the Drama-3 Thai runtime) and press **Next**.
-3. ตั้ง FFmpeg/FFprobe ใน **ตั้งค่า** · Set FFmpeg/FFprobe in **Settings**.
-4. แอปตรวจรุ่นใหม่จาก GitHub ทุกครั้งที่เปิด ไฟล์อัปเดตมีลายเซ็น · The app checks GitHub for signed updates at every start.
+3. ตั้ง FFmpeg/FFprobe ใน **ตั้งค่า**
+4. แอปตรวจรุ่นใหม่จาก GitHub ทุกครั้งที่เปิด ไฟล์อัปเดตมีลายเซ็น
 
-ถ้าขั้นดาวน์โหลด runtime ไม่เสร็จ (เช่นเน็ตหลุด) กด **ตั้งค่า → ติดตั้ง runtime ให้อัตโนมัติ** · If a runtime download did not finish,
-use **Settings → Install the runtimes for me**.
+ถ้าขั้นดาวน์โหลด runtime ไม่เสร็จ (เช่นเน็ตหลุด) กด **ตั้งค่า → ติดตั้ง runtime ให้อัตโนมัติ**
 
-### ทุกอย่างอยู่ในโฟลเดอร์โปรแกรม · Everything stays beside the program
+#### ทุกอย่างอยู่ในโฟลเดอร์โปรแกรม
 
-เมื่อ `ingodvdo.exe` อยู่ใน `<โฟลเดอร์ INGODVDO…>\app` แอปเก็บทุกอย่างไว้ข้างกัน ไม่ลงไดรฟ์ C ·
-With `ingodvdo.exe` in `<an INGODVDO… folder>\app`, everything is kept next to it, not on drive C:
+เมื่อ `ingodvdo.exe` อยู่ใน `<โฟลเดอร์ INGODVDO…>\app` แอปเก็บทุกอย่างไว้ข้างกัน ไม่ลงไดรฟ์ C
 
-| โฟลเดอร์ · Folder | เก็บอะไร · Holds |
+| โฟลเดอร์ | เก็บอะไร |
 | --- | --- |
-| `app\` | โปรแกรม Tela, Basalt, Bandit v2 · the program, Tela, Basalt, Bandit v2 |
-| `runtime\` | Python สำหรับเสียงของรุ่นก่อน 1.5 ไม่ใช้แล้ว ลบได้ · the speech Python of versions before 1.5, no longer used, safe to delete |
-| `projects\` `studio\` `sound\` `input\` `output\` | โปรเจ้ค งานสตูดิโอ คลังเสียง ไฟล์นำเข้าและส่งมอบ · projects, studio work, sounds, imports, deliveries |
-| `data\` `temp\` | ฐานข้อมูล แชต สกิล ไฟล์ชั่วคราว · database, chats, skills, temporary files |
-| `models\` | โฟลเดอร์ Models เริ่มต้น ย้ายได้ในตั้งค่า · default Models folder, can be moved in Settings |
+| `app\` | โปรแกรม Tela, Basalt, Bandit v2 |
+| `runtime\` | Python สำหรับเสียงของรุ่นก่อน 1.5 ไม่ใช้แล้ว ลบได้ |
+| `projects\` `studio\` `sound\` `input\` `output\` | โปรเจ้ค งานสตูดิโอ คลังเสียง ไฟล์นำเข้าและส่งมอบ |
+| `data\` `temp\` | ฐานข้อมูล แชต สกิล ไฟล์ชั่วคราว |
+| `models\` | โฟลเดอร์ Models เริ่มต้น ย้ายได้ในตั้งค่า |
 
-### ถอนการติดตั้ง · Uninstall
+#### ถอนการติดตั้ง
 
-ตัวถอนการติดตั้งถอนโปรแกรมและ runtime เสมอ แล้วถามด้วยกล่องติ๊กสองช่อง ·
-The uninstaller always removes the program and its runtimes, then asks with two tick boxes:
+ตัวถอนการติดตั้งถอนโปรแกรมและ runtime เสมอ แล้วถามด้วยกล่องติ๊กสองช่อง
 
-| ติ๊ก · Ticked | ลบเพิ่ม · Also removes |
+| ติ๊ก | ลบเพิ่ม |
 | --- | --- |
-| — | ไม่มี: โมเดลและมีเดียอยู่ครบ · nothing: models and media stay |
-| โมเดล · Models | โมเดลที่แอปติดตั้งเอง · models the app installed |
-| มีเดีย · Media | `projects\` `studio\` `sound\` `input\` `output\` `temp\` `data\` |
+| — | ไม่มี: โมเดลและมีเดียอยู่ครบ |
+| โมเดล | โมเดลที่แอปติดตั้งเอง |
+| มีเดีย | `projects\` `studio\` `sound\` `input\` `output\` `temp\` `data\` |
 
-ทุกอย่างไปถังรีไซเคิลของ Windows และแอปลบเฉพาะไฟล์ที่ตัวเองติดตั้งหรือสร้าง ไฟล์ของโปรแกรมอื่นในโฟลเดอร์ Models เดียวกันไม่ถูกแตะ ·
-Everything goes to the Windows Recycle Bin, and only files the app installed or made are taken; other programs' files in a shared
-Models folder stay.
+ทุกอย่างไปถังรีไซเคิลของ Windows และแอปลบเฉพาะไฟล์ที่ตัวเองติดตั้งหรือสร้าง ไฟล์ของโปรแกรมอื่นในโฟลเดอร์ Models เดียวกันไม่ถูกแตะ
 
-## สร้างจากซอร์ส · Build from source
+### สร้างจากซอร์ส
 
-ต้องมี · Needs: Rust, Trunk, Tauri CLI, MSVC build tools, WebView2
+ต้องมี Rust, Trunk, Tauri CLI, MSVC build tools, WebView2
 
 ```powershell
 python -B tools/prepare_basalt.py
@@ -179,16 +160,252 @@ cargo test --workspace --locked
 cargo tauri build -- --locked
 ```
 
-ขั้นตอนออกรุ่น · Release steps: [docs/RELEASE.md](docs/RELEASE.md)
+ขั้นตอนออกรุ่น: [docs/RELEASE.md](docs/RELEASE.md)
 
-## ขอบคุณ · Credits
+### ขอบคุณ
 
 ขอบคุณผู้สร้าง Tela (Sfumato AI), Basalt (Jesús Gulfo), MiniMax H3, Bandit v2 (Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife),
-audio.cpp (ShugoAI), Drama-3 Thai, OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, ฟอนต์ Anuphan และ Mali, face_yolov8n (Bingsu),
+audio.cpp (ShugoAI), Drama-3 Thai (SanookAi), OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, ฟอนต์ Anuphan และ Mali, face_yolov8n (Bingsu),
 PixelAI Labs และทุกโครงการโอเพนซอร์สที่ INGODVDO ใช้ รายชื่อ เวอร์ชัน และไลเซนส์ครบใน [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
-Thanks to the authors of Tela, Basalt, MiniMax H3, Bandit v2, audio.cpp, Drama-3 Thai, OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, the
-Anuphan and Mali typefaces, face_yolov8n, PixelAI Labs and every open-source project INGODVDO uses. Names, versions and licenses:
+---
+
+<a id="english"></a>
+
+## English
+
+[↑ ภาษาไทย](#thai)
+
+**A Windows app to plan, render, check and edit AI video on your own PC**, made by **[INGODSTUDIO · ingodstudio.com](https://ingodstudio.com)**.
+It renders images and video with the official **Tela 0.5.23** builds (MiniMax H3), and **GODO**, its built-in agent, can run the whole app for you from one request.
+
+### ⬇ Download
+
+#### [**INGODVDO_x64-setup.exe · latest**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~18 MB
+
+#### [**📘 User guide & Q&A (PDF)**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/raw/main/docs/INGODVDO-Manual-QA.en.pdf) · clickable contents
+
+| | |
+| --- | --- |
+| Installer | about 18 MB, the bare program: no models, no media. The link always gives the latest version; exact sizes are on the release page |
+| During setup | downloads about **0.8 GB** of runtimes by itself (Tela, GODO's engine, the Bandit v2 sound splitter; no speech Python any more). With choices 1 and 3 the app also gets the 0.8 GB Drama-3 runtime on first start (with 2, tick it once your Models folder is set) |
+| Disk after setup | about 1.3 GB before models |
+| SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (latest) · all releases: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) |
+
+The installer asks how many models the app should download (on first start, one by one; stop and resume any time):
+
+| Choice | Size | For |
+| --- | ---: | --- |
+| 1. Standard models (recommended) | ~139 GB · 19 items | everything the app needs to start |
+| 2. No models | 0 | you already have them; point the app at your Models folder later |
+| 3. Every model | ~295 GB · 31 items | all sizes (INT8 / INT4 / NVFP4), Drama-3 Max, GODO's local brain |
+
+FFmpeg/FFprobe are not bundled; install your own.
+
+### ⚖ License — read this first
+
+INGODVDO is under the **[Business Source License 1.1 (BUSL-1.1)](LICENSE)** with INGODSTUDIO's **Additional Use Grant**.
+
+#### ✅ Personal use and small creators — free
+
+Free production use **while your Total Finances (with your affiliates) stay at or under USD 100,000 a year**:
+
+- make images, video, audio, films, series and clips
+- make social content and earn from YouTube / TikTok / Facebook
+- produce for paying clients, make ads, sell or license your work
+- use it inside an organization, and drive it with its CLI, agents and scripts for your own work
+- copy, modify, fork and redistribute under BSL 1.1 (keep the LICENSE; do not present a fork as an official INGODSTUDIO release)
+
+**Total Finances** = the higher of (1) gross revenue for the last 12 months or last fiscal year and (2) all outside funding ever raised,
+counted across you and your affiliates. What you make is yours; INGODSTUDIO claims no ownership of it.
+
+#### 💼 Companies and businesses
+
+| Case | What you need |
+| --- | --- |
+| Total Finances **over USD 100,000** | **60 days** of grace, then a **Commercial License** from INGODSTUDIO |
+| Running it as a software product or service **at any revenue**: resale, white-label, rebranding, SaaS / PaaS, hosted API, managed inference, embedding in a product or backend you sell, giving others access to its core features through your service | **Commercial License from day one** (also when called through CLI, API, subprocess, proxy, UI wrapper or AI agent) |
+
+A Commercial License is agreed in writing with INGODSTUDIO (revenue share, royalty, enterprise, fixed fee or partnership): [ingodstudio.com](https://ingodstudio.com)
+
+#### 📅 Change to open source
+
+Each version becomes **GPL-2.0-or-later** four years after its first release (1.0.0: 2030-12-14).
+
+#### ⚠ Other people's components and models
+
+This license covers INGODSTUDIO's own work only. **Tela, Basalt, FFmpeg and every model keep their owners' terms**, which you must follow too:
+
+- **Tela** (Sfumato AI): Tela's own BSL 1.1, USD 1M threshold and hosting limits
+- **MiniMax H3 / H3-Image**: the Community License **excludes the EU, UK, Republic of Korea and US (outputs included)** and has its own revenue limits
+- **Drama-3 Thai** (SanookAi, Built with Fish Audio): your own voice or voices whose owners consent only
+- Full credits and licenses: **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)** · [component provenance](docs/PROVENANCE.md)
+
+> This summary is for reading ease; the [LICENSE](LICENSE) text governs.
+
+### Sample clip
+
+A 60-second sample made with INGODVDO by the Ingodstudio team (plays on this page): see the video in the Thai part above.
+
+### Install and update
+
+1. Download the [latest installer](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe)
+   and run it. Recommended location: `D:\Programs\INGODVDO-INGODSTUDIO\app` (any folder whose name starts with `INGODVDO` and holds an `app` folder works).
+2. Choose the models the app downloads on first start (table above). With **No models**, set your Models folder in **Settings**, tick only
+   what is missing (such as the Drama-3 Thai runtime) and press **Next**.
+3. The installer downloads about 0.8 GB of runtimes by itself, each file pinned by SHA-256: the official Tela 0.5.23 build
+   (cu134 or cu128 to match the driver), Basalt for GODO and the Bandit v2 sound splitter (no Python). If a step did not
+   finish, use **Settings → Install the runtimes for me**.
+4. Set FFmpeg/FFprobe in **Settings**.
+5. The app checks GitHub for a newer version on every start. Updates are signed and verified before they install.
+
+#### Everything stays in the program folder
+
+When `ingodvdo.exe` sits in `<INGODVDO… folder>\app`, the app keeps all its files beside it, not on drive C:
+
+| Folder | Holds |
+| --- | --- |
+| `app\` | the program and the runtimes the installer downloads (Tela, Basalt, Bandit v2) |
+| `projects\` | one folder per project (see below); can move to another drive in **Settings**, existing projects move with it |
+| `studio\` | standalone studio work, one folder per day (`studio\2026-12-14\`) |
+| `sound\` | the shared sound library: `voice`, `bgm`, `music`, `effects`, Voice Masters (`voice-masters`) and generated lines (`voice-lines`) |
+| `output\` | deliveries, one folder per project (`output\<project>\`), and SRT subtitles |
+| `input\` | files not yet in any project |
+| `data\` | system files: the database, render work folders, GODO chats, skills and database copies in `data\backup` |
+| `temp\` | temporary files, caches and WebView data |
+| `models\` | the default Models folder, sorted by kind: `LLM`, `Diffusion`, `ASR`, `TTS`, `Audio`, `Other`. Move it in Settings, and point at an existing Tela model folder instead of `Diffusion`. |
+| `runtime\` | the speech Python of versions before 1.5: no longer used, safe to delete |
+
+Inside a project, folders are named after the project, its episodes and clips:
+
+```
+projects\<project>\
+  input\                      files to import; this project's file pickers open here
+  refs\characters|locations|props|keyframes|clips|other\
+  covers\                     project.png and episode covers ep01.png
+  sound\                      the project's dubbing and other sound
+  ep01 <title>\clips\01.02 <clip>\take01.mp4   take01-preview.png   take01-last.png
+  ep01 <title>\export\ep01.mp4   ep01_v2.mp4
+  studio\                     studio work tied to this project
+```
+
+📁 buttons on the project, episode, clip, studio and settings pages open these folders. The project page shows its disk
+use and **Clean unused takes** (takes that are not chosen, not marked good and not continued by another take);
+**Settings** has **Clean temporary files**. Both move files to the Windows Recycle Bin. Deleting a project keeps its
+deliveries in `output\`.
+
+If the program folder is read-only (for example under Program Files), the app uses `%LOCALAPPDATA%\com.ingodstudio.ingodvdo` instead.
+Scripts and tests can choose their own location with `INGODVDO_DATA`. **Settings** shows the paths in use.
+
+#### Uninstall
+
+The uninstaller (Windows → Apps → INGODVDO → Uninstall) always removes the program and its runtimes (Tela, Basalt, Bandit v2, and the speech Python of older versions),
+then asks with two tick boxes:
+
+| Ticked | Also removes |
+| --- | --- |
+| nothing | nothing more: models and media stay |
+| Models | every model the app installed |
+| Media | `projects\` `studio\` `sound\` `input\` `output\` `temp\` `data\` |
+
+Everything goes to the Windows Recycle Bin. The app removes only files it installed or made: other programs' files in a shared Models folder stay,
+and a projects folder moved elsewhere loses only the folders of projects the app knows. An update never asks and removes nothing but the program.
+
+### GODO, the in-app agent
+
+<img src="docs/images/godo.png" alt="GODO" width="140" align="right">
+
+Press the round GODO button in the bottom-right corner and say what you want, in English or Thai, for example
+“Make a vertical short about an orange cat lost at a floating market: 1 episode, 2 scenes, then render it.”
+
+- GODO uses the same operations as the app's CLI: it creates projects, episodes, scenes and clips, writes prompts, renders, waits for results, reviews takes and exports.
+- Every step appears as a ✓/✗ line you can open. GPU work, exports and cancelling a job **wait for your approval** unless you turn on Autopilot.
+- The default brain is **Qwen4** on your PC (`qwen4-35b-a3b@basalt`, through a local service on `127.0.0.1:1234` or the bundled Basalt runtime). Change it in **Settings → AI brain**.
+- Chats are saved in `data\godo`; start a new chat, reopen an earlier one or delete it from the panel.
+- More in the [GODO guide](docs/GODO.md).
+
+#### Skills
+
+GODO reads skills before it writes prompts. **Settings → GODO's skills** installs a `.skill` / `.zip` file or a folder with a `SKILL.md`, and uninstalls skills to the Recycle Bin.
+Three skills are installed by default:
+
+- **director-skill-ingodvdoversion** (the director, version 0.1): from an idea or a script it reads the story and the reference pictures, sharpens the hook and the pacing, lays out scenes and clips with every spoken line written, lists missing pictures, writes clip prompts 3–5 at a time, gives an episode plan JSON the app imports, repairs failed takes, plans the cut on the Timeline and writes the publish pack.
+- **ingodvdo-workflow:** how an agent works the app, from a new project to the export: the order of operations, which steps ask first, and the house rules.
+- MiniMax's **h3-prompt-writing:** on first start the app downloads it from its [official repository](https://github.com/MiniMax-AI/MiniMax-H3/tree/main/skills/h3-prompt-writing) at a fixed commit and checks every file's SHA-256 first. The skill belongs to MiniMax, so it is not part of this repository or the installer.
+
+The first two are INGODVDO's own and ship with the app (sources in `skills\`, `.skill` files in `resources\skills\` for use with other agents). An uninstalled default skill stays uninstalled; an installed one is updated with the app.
+
+### Features
+
+- **Projects and episodes:** theme, synopsis, aspect (16:9, 9:16, 1:1) and 480p/720p/1080p resolution; AI or offline episode drafts; JSON plan import.
+- **Reference pictures:** a clip's character, prop and place pictures are tagged in its prompt (`<Picture N>` after each name) before it renders, so the look comes from the picture.
+- **Clips:** grouped by scene, with previews, takes (one click shows any older take), reviews and the selected take.
+- **Clips that join up:** each clip starts from the real last frame of the clip before it in the episode, across scenes too. Mark a clip **Hard cut** for a new place or a time jump.
+- **Covers:** generate the project cover and each episode cover with GPT Image or Tela from the story, the main characters and your own instruction; Regen keeps the instruction, and every drawn cover stays as a version.
+- **Versions:** pictures, takes, character voices, spoken lines, BGM and music keep numbered versions (v1, v2 …) under one name; the newest is in use, older ones open with one click. Voices and spoken lines can be renamed.
+- **Standalone studio:** text to video, first/last frame, image/clip/audio references, shot splits and stills, with a live preview while rendering (a small picture you can enlarge or show full screen; on by default).
+- **Text to H3prompt:** writes an H3 prompt from text in any language with the h3-prompt-writing skill installed in the app; dialogue and reference tags stay as written.
+- **Tela tools:** FL2VA, Ref2VA, talking images, H3 Image, Long Take up to 5 minutes, FaceFix, RelayVSR ×2/×4, SelfLift, RefMod and INT4/NVFP4 conversion.
+- **Model Standby:** AUTO / ON / OFF from the status strip on every page, with a running line of the models in memory and their VRAM/RAM; one click opens them all.
+- **Models page:** what is loaded now (VRAM and RAM per model) and every model folder by kind, with buttons to open them.
+- **Memory budget:** each clip is counted in tokens (picture size × length × references, plus sound) against your GPU's VRAM and RAM. The clip editor shows the meter; GODO warns and says what fits; left as is, the queue shortens the clip first (3–15 s), then lowers the resolution, and keeps the model.
+- **Queue page:** read top to bottom: running now (steps and time) → needs you (plain reasons) → waiting (in order) → finished (with pictures), plus episode progress and GPUs.
+- **Smart Audit:** a picture-reading AI (local Qwen4) scores every take part by part: file, picture, people, head count and positions, wardrobe, place, continuity from the previous shot, action and sound. For a clip with lines it also looks at frames taken while the voice plays, to check the mouth moves. Each part's weight is set in Settings.
+- **Seed / take hunting:** on per episode; by default 3 renders over 2 takes. Seeds first; if none passes, the prompt is fixed from what Smart Audit found, and the best-scoring take waits for your call.
+- **Lip-sync:** in a clip with lines, each speaker's Voice Master (a bound one, or one made from the character's notes) goes to H3 as a voice reference. H3 speaks the lines in that voice and makes the sound effects and the mouth movement together. For the exact cloned voice word for word, turn on "Lip-sync with the exact cloned voice" in Settings (lines are placed where the prompt puts them and only the spoken part is locked; H3 makes the sound effects outside it). The dub language is set when the project is created and can change.
+- **Continuity notebook:** the AI writes tables of characters, scenes and clips (people, positions, wardrobe, lines, end state) into the project database; Smart Audit and lip-sync read it.
+- **GPT Image:** sign in with your ChatGPT account in Settings and draw character, prop, place or keyframe references and four-view character sheets within your plan's allowance. References may have any background colour; a red ✕ removes one, a click enlarges it, and ☆ makes it the main reference.
+- **Clip check, FaceFix and A/B:** dark, white or frozen frames · FaceFix follows the face through the clip, has Tela redraw it zoomed in from the clip's first picture reference and pastes it back softly (the face detector ships with the app; credits in THIRD_PARTY_NOTICES), with Tela's own face fix as the fallback, into a new take · A/B two takes on the screen, either side chosen, sound from the side you pick.
+- **Sound library:** shelves for character voices, BGM, music and effects fed by folders you keep (read only, never moved); play, search, pick several and add them to a project; make character voices and speak lines with VoxCPM2; Thai lines use Drama-3 Thai by SanookAi (Built with Fish Audio) once you install it from its official page and accept its terms (the app ships neither the model nor CUDA files); transcribe to SRT on the CPU with no Python: Thai with OpenThai2.1 ASR Edge (iApp Technology), timed on the sound or on your script, other languages with Whisper large-v3 ([Speech setup](docs/VOICE.md)).
+- **Multi-track timeline:** trims, speed, layers, audio fades, subtitles and MP4 export.
+- **Model library:** scans weights and shows their licenses; core downloads are SHA-256 checked.
+- **White/blue and dark themes**, Thai and English.
+- **CLI / headless:** scripts and external agents send JSON and share the desktop queue.
+
+### Scripts and external agents
+
+```powershell
+'{"op":"board","episode":null}' | .\ingodvdo.exe --cli
+'{"op":"godo","message":"What is in the render queue?"}' | .\ingodvdo.exe --cli
+.\ingodvdo.exe --headless | ConvertFrom-Json
+```
+
+`--cli` reads one UTF-8 JSON object on stdin and writes JSON to stdout. See the [CLI guide](docs/CLI.en.md).
+
+### Tested on
+
+| Machine | Result |
+| --- | --- |
+| RTX 5090 (32 GB) + 128 GB RAM | passed |
+| RTX 5070 Ti (16 GB) + 64 GB RAM | passed |
+| limited to 8 GB VRAM + 16 GB RAM | passed |
+
+More cases still need testing. Numbers: [docs/HARDWARE.md](docs/HARDWARE.md)
+
+### Build from source
+
+Install Rust, Trunk, the Tauri CLI, the MSVC build tools and WebView2 (timeline export needs an FFmpeg build with `-/filter_complex`).
+
+```powershell
+python -B tools/prepare_basalt.py
+rustup target add wasm32-unknown-unknown
+Push-Location ui; trunk build --release; Pop-Location
+cargo test --workspace --locked
+cargo tauri build -- --locked
+```
+
+The installer carries no runtimes: after copying the program it runs `ingodvdo.exe --setup-runtime`, which downloads them, each pinned by size and SHA-256 in `src-tauri/src/runtime_setup.rs`.
+Releases: `.\tools\release.ps1` reads the commits since the last tag and picks the next version (`feat` → minor, `BREAKING CHANGE` or `!` → major, anything else → patch),
+builds the signed installer, writes `latest.json` and `SHA256SUMS.txt` and publishes a GitHub Release marked **Latest**, so installed apps update themselves.
+The signing key always stays outside the repository. See [docs/RELEASE.md](docs/RELEASE.md).
+
+### Credits
+
+Thanks to the authors of Tela (Sfumato AI), Basalt (Jesús Gulfo), MiniMax H3, Bandit v2 (Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife),
+audio.cpp (ShugoAI), Drama-3 Thai (SanookAi), OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, the
+Anuphan and Mali typefaces, face_yolov8n (Bingsu), PixelAI Labs and every open-source project INGODVDO uses. Names, versions and licenses:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
 
 © 2026 INGODSTUDIO · [ingodstudio.com](https://ingodstudio.com)

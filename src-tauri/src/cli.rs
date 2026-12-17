@@ -262,6 +262,12 @@ enum Request {
     StudioRecent {
         episode: Option<Id>,
     },
+    /// Delete a take (its studio job goes with it), clip, episode, film or asset, as the
+    /// app's delete button does: files are parked where the app can bring them back.
+    DeleteItem {
+        kind: ingod_project::DeleteKind,
+        id: Id,
+    },
     StudioImportTake {
         episode: Option<Id>,
         file: String,
@@ -728,6 +734,7 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
             encode(crate::studio::submit(desktop, episode, title.as_deref(), &spec)?)
         }
         Request::StudioRecent { episode } => encode(desktop.db(|s| s.studio_recent(episode))?),
+        Request::DeleteItem { kind, id } => encode(crate::deletion::delete(desktop, kind, id)?),
         Request::StudioImportTake {
             episode,
             file,
