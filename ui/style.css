@@ -23,7 +23,7 @@ body{margin:0}
 }
 .sidebar-header{display:grid;gap:15px;min-width:0}
 .brand{display:flex;gap:9px;align-items:center;min-width:0}
-.brand-icon{display:block;flex:none;width:36px;height:36px;border-radius:10px;object-fit:cover;box-shadow:0 0 0 1px var(--stroke)}
+.brand-logo{display:block;flex:none;height:36px;width:auto}.brand-logo.dark{display:none}.app.dark .brand-logo.light{display:none}.app.dark .brand-logo.dark{display:block}
 .brand p,.nav-label{margin:0;color:var(--muted);font-size:.75rem;font-weight:650}
 .brand .brand-name{font-size:1.16rem;font-weight:800;color:var(--ink);line-height:1.2;letter-spacing:-.025em}
 .preferences{display:flex;align-items:center;gap:6px;min-width:0}

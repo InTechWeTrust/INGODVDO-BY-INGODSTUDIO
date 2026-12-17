@@ -102,5 +102,5 @@ INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่าน�
 
 Copyright © 2026 INGODSTUDIO. This notice applies to INGODVDO configuration files and original artwork, including
 `src-tauri/tauri.conf.json`, `src-tauri/capabilities/desktop.json`, `crates/tela/src/model_sources.json`, `src-tauri/icons/`,
-`ui/brand-mark.png`, `ui/godo.png` and `docs/images/` (the GODO character and INGOD Studio artwork were made for INGODSTUDIO).
+`ui/brand-logo.png`, `ui/brand-logo-dark.png`, `ui/godo.png`, `src-tauri/icons/` and `docs/images/` (the GODO character and INGOD Studio artwork were made for INGODSTUDIO).
 See [LICENSE](LICENSE).

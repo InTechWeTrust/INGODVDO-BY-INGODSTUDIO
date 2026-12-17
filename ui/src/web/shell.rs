@@ -67,7 +67,8 @@ pub(super) fn sidebar(
         <aside class="sidebar" aria-label={lang.t("เมนูหลัก","Main menu")}>
             <div class="sidebar-header">
                 <div class="brand">
-                    <img class="brand-icon" src="brand-mark.png" alt="" aria-hidden="true"/>
+                    <img class="brand-logo light" src="brand-logo.png" alt="" aria-hidden="true"/>
+                    <img class="brand-logo dark" src="brand-logo-dark.png" alt="" aria-hidden="true"/>
                     <div><p class="brand-name">{"INGOD"}<i>{"VDO"}</i></p><p>{"by INGODSTUDIO"}</p></div>
                 </div>
                 <div class="preferences">

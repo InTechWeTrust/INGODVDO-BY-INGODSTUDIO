@@ -1,6 +1,6 @@
 # INGODVDO · Ingodvdo-Preview-V1.7.0
 
-![INGOD Studio](docs/images/banner.jpg)
+![INGOD Studio](docs/images/banner.png)
 
 > **ภาษาไทยอยู่ด้านบน ฉบับภาษาอังกฤษอยู่ด้านล่าง → [English version below](#english)**
 
