@@ -12,6 +12,8 @@ Tela 0.5.23 (MiniMax H3), and **GODO** is an assistant that can run the whole ap
 
 ### [**INGODVDO_x64-setup.exe · รุ่นล่าสุด · latest**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~18 MB
 
+### [**📘 คู่มือการใช้ + คำถาม-คำตอบ (PDF) · User guide & Q&A**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/raw/main/docs/INGODVDO-Manual-QA.pdf) · สารบัญกดได้ · clickable contents
+
 | | ภาษาไทย | English |
 | --- | --- | --- |
 | ตัวติดตั้ง · Installer | ราว 18 MB ตัวโปรแกรมเปล่า ไม่มีโมเดลหรือมีเดีย ลิงก์นี้ให้รุ่นล่าสุดเสมอ ขนาดจริงทุกไบต์ดูได้ในหน้า Release | about 18 MB, the bare program: no models, no media. The link always gives the latest version; exact sizes are on the release page |

@@ -5,7 +5,7 @@
 A Windows app for planning, rendering, reviewing and editing video on your own PC, made by **[INGODSTUDIO · ingodstudio.com](https://ingodstudio.com)**.
 It renders images and video with the official **Tela 0.5.23** builds, and **GODO** (โกโด), its built-in agent, can run the whole app for you from one request.
 
-[ภาษาไทย + English](README.md) · [Download the latest Windows 64-bit installer (~18 MB)](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · [License: BSL 1.1](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [CLI](docs/CLI.en.md)
+[ภาษาไทย + English](README.md) · [Download the latest Windows 64-bit installer (~18 MB)](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · [User guide & Q&A (PDF, Thai)](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/raw/main/docs/INGODVDO-Manual-QA.pdf) · [License: BSL 1.1](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [CLI](docs/CLI.en.md)
 
 ![INGODVDO project library](docs/images/projects.png)
 

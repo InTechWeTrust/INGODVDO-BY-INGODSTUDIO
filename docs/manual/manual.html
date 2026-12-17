@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>INGODVDO · คู่มือการใช้งาน และ คำถาม-คำตอบ (Q&amp;A)</title>
+<style>
+@font-face{font-family:Anuphan;src:url(../../ui/fonts/anuphan-thai-wght-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0E00-0E7F}
+@font-face{font-family:Anuphan;src:url(../../ui/fonts/anuphan-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:Anuphan;src:url(../../ui/fonts/anuphan-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0100-024F,U+1E00-1EFF}
+@page{size:A4;margin:16mm 15mm 18mm 15mm}
+*{box-sizing:border-box}
+body{font-family:Anuphan,"Leelawadee UI",Tahoma,sans-serif;font-size:11pt;line-height:1.6;color:#1d1d1f;margin:0}
+h1,h2,h3{line-height:1.3;color:#111}
+h2{font-size:17pt;margin:0 0 8pt;padding-bottom:4pt;border-bottom:2.5pt solid #f07a1a;break-before:page}
+h3{font-size:12.5pt;margin:14pt 0 4pt}
+a{color:#c55a00;text-decoration:none}
+code{font-family:Consolas,monospace;font-size:9.5pt;background:#f4f1ec;padding:0 3pt;border-radius:3pt}
+table{border-collapse:collapse;width:100%;margin:6pt 0 10pt;font-size:10pt;break-inside:avoid}
+th,td{border:0.6pt solid #d8d2c8;padding:4pt 6pt;vertical-align:top;text-align:left}
+th{background:#fbf1e6}
+figure{margin:8pt 0 12pt;text-align:center;break-inside:avoid}
+figure img{max-width:100%;max-height:105mm;border:0.6pt solid #ccc;border-radius:4pt}
+figcaption{font-size:9pt;color:#666;margin-top:3pt}
+.note{background:#fff6ea;border-left:3pt solid #f07a1a;padding:6pt 9pt;margin:8pt 0;font-size:10pt;break-inside:avoid}
+.cover{height:262mm;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.cover img{width:100%;border-radius:6pt}
+.cover h1{font-size:28pt;margin:18pt 0 4pt}
+.cover p{font-size:13pt;color:#555;margin:2pt}
+.toc{break-before:page}
+.toc h2{break-before:avoid}
+.toc ol{list-style:none;padding:0;margin:0}
+.toc li{margin:2pt 0}
+.toc li.sec{font-weight:700;margin-top:8pt}
+.toc li.q{padding-left:14pt;font-size:10pt}
+.toc a{color:#1d1d1f;display:flex}
+.toc a .pg{min-width:14pt;text-align:right}
+.toc a .dots{flex:1;border-bottom:0.6pt dotted #aaa;margin:0 4pt 4pt}
+.qa{break-inside:avoid;margin:0 0 10pt;padding:7pt 10pt;border:0.6pt solid #e7e1d8;border-radius:5pt}
+.qa h3{margin:0 0 3pt;font-size:11.5pt;color:#a34700}
+.qa p{margin:3pt 0}
+.qa ul{margin:3pt 0;padding-left:16pt}
+.back{font-size:8.5pt;text-align:right;margin-top:2pt}
+ol.steps li{margin:3pt 0}
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <img src="../images/banner.jpg" alt="INGOD Studio">
+  <h1>INGODVDO</h1>
+  <p><b>คู่มือการใช้งาน และ คำถาม-คำตอบ (Q&amp;A)</b></p>
+  <p>User guide and Q&amp;A</p>
+  <p style="margin-top:14pt;font-size:10.5pt">รวบรวมจากคำถามที่ผู้ใช้ส่งมาทางกล่องข้อความเพจ INGOD Studio · ฉบับ 17 ธ.ค. 2026 (แอปรุ่น 1.5)</p>
+  <p style="font-size:10.5pt">ดาวน์โหลดแอปและคู่มือฉบับล่าสุด: <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO">github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO</a></p>
+</section>
+
+<section class="toc">
+  <h2 id="toc">สารบัญ · Contents</h2>
+  <p style="font-size:9.5pt;color:#666">กดที่หัวข้อเพื่อข้ามไปหน้านั้น · Click a heading to jump to it.</p>
+  <ol>
+    <li class="sec"><a href="#s1">1. INGODVDO คืออะไร<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="sec"><a href="#s2">2. เครื่องที่ใช้ได้ (สเปค)<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="sec"><a href="#s3">3. ดาวน์โหลดและติดตั้ง<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="sec"><a href="#s4">4. เลือกโมเดล: ต้องโหลดทุกตัวไหม<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="sec"><a href="#s5">5. ตั้งค่าครั้งแรก: สมอง, GPT Image, FFmpeg<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="sec"><a href="#s6">6. เริ่มทำคลิปแรก (ขั้นตอนการทำงาน)<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="sec"><a href="#s7">7. GODO ผู้ช่วยในแอป<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="sec"><a href="#s8">8. เทคนิคให้คลิปชัดและเนียน<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="sec"><a href="#s9">9. ไลเซนส์: ใช้ฟรีได้แค่ไหน<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="sec"><a href="#qa">10. คำถาม-คำตอบ (Q&amp;A)<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q1">Q1. ดาวน์โหลดโปรแกรมได้ที่ไหน ต้องทำอะไรก่อน<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q2">Q2. ใช้บนมือถือได้ไหม<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q3">Q3. ใช้กับการ์ดจอ AMD ได้ไหม<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q4">Q4. การ์ดจอ 6–8 GB (RTX 2070 Super, 3050 6 GB) ไหวไหม<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q5">Q5. การ์ดจอ 12 GB (RTX 3060, 5070) กับแรม 32 GB พอไหม<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q6">Q6. ผลงานขึ้นกับ RAM หรือ VRAM แค่ไหน<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q7">Q7. ต้องมีพื้นที่ดิสก์เท่าไร รันบน HDD ได้ไหม<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q8">Q8. ต้องติดตั้งโมเดลทั้งหมดก่อนถึงจะใช้ได้ไหม<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q9">Q9. "โมเดลมาตรฐาน" กับ "ครบทุกโมเดล" (295 GB) ต่างกันอย่างไร<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q10">Q10. โหลดโมเดลไม่สำเร็จ / อยากโหลดเอง ต้องวางไว้โฟลเดอร์ไหน<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q11">Q11. "เอเจนต์" ที่แนะนำให้ปรึกษาคืออะไร<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q12">Q12. ต้องตั้งค่าอะไรบ้าง สมองกับภาพอยู่เมนูไหน<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q13">Q13. ตั้งสมองแล้วลองสามตัว ผลเหมือนกันหมด<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q14">Q14. แอปค้าง ไม่ไปต่อ ต้องทำอย่างไร<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q15">Q15. ภาพออกมาดูเก่า ต้องเขียน prompt อย่างไร<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q16">Q16. ตั้งค่าอย่างไรให้วิดีโอชัดและเนียน<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q17">Q17. เริ่มจากศูนย์ มีขั้นตอนการทำงานไหม<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q18">Q18. ทำเป็นหนังหรือซีรีส์ได้ไหม<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q19">Q19. Tela ต่างจาก ComfyUI อย่างไร<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q20">Q20. ใช้อะไรเขียน prompt วิดีโอ<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q21">Q21. ใช้ฟรีจริงไหม เอาไปทำงานหาเงินได้ไหม<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q22">Q22. เจอบั๊ก หรืออยากเสนอฟีเจอร์ แจ้งที่ไหน<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q23">Q23. กดไลก์เพจไม่ได้ ไม่มีปุ่ม<span class="dots"></span><span class="pg"></span></a></li>
+  </ol>
+</section>
+
+<!-- ============ 1 ============ -->
+<section>
+<h2 id="s1">1. INGODVDO คืออะไร</h2>
+<p><b>INGODVDO</b> เป็นแอป Windows สำหรับวางแผน เรนเดอร์ ตรวจ และตัดต่อวิดีโอ AI <b>บนเครื่องของคุณเอง</b> พัฒนาโดย INGODSTUDIO
+เรนเดอร์ด้วย <b>Tela</b> (MiniMax H3) ซึ่งเร็วและกินทรัพยากรน้อย ไม่ต้องเติมเครดิต ไม่ต้องซื้อคีย์ ไม่มีค่าสมาชิก และมี <b>GODO (โกโด)</b> ผู้ช่วยที่สั่งงานแอปให้ได้ตั้งแต่ต้นจนจบ</p>
+<table>
+<tr><th style="width:30%">ส่วนของแอป</th><th>ทำอะไรได้</th></tr>
+<tr><td>โปรเจ้ค · ตอน · ซีน · คลิป</td><td>ทำเรื่องยาวเป็นตอน มีรูปเรฟตัวละคร พร็อพ สถานที่ แต่ละคลิปต่อจากเฟรมท้ายจริงของคลิปก่อน</td></tr>
+<tr><td>สตูดิโองานอิสระ</td><td>ข้อความ → วิดีโอ, เฟรมเปิด–ปิด, เรฟภาพ/คลิป/เสียง, แบ่งช็อต, ภาพนิ่ง, Long Take สูงสุด 5 นาที</td></tr>
+<tr><td>คิวงาน</td><td>กำลังทำ → ต้องให้คุณดู → รอคิว → เสร็จแล้ว</td></tr>
+<tr><td>Smart Audit / FaceFix</td><td>AI ตรวจทุกเทค ล่า seed เก็บเทคที่ดีที่สุด และซ่อมหน้า</td></tr>
+<tr><td>เสียง</td><td>เสียงตัวละคร พากย์ไทย (Drama-3 / VoxCPM2) ลิปซิงก์ ถอดเสียงเป็นซับ แยกเสียงพูด/เพลง/เอฟเฟกต์</td></tr>
+<tr><td>ไทม์ไลน์</td><td>ตัด สปีด เลเยอร์ ซับ ส่งออก MP4</td></tr>
+<tr><td>GODO</td><td>สั่งงานเป็นภาษาไทยหรืออังกฤษ และขออนุญาตก่อนใช้ GPU ทุกครั้ง</td></tr>
+</table>
+<figure><img src="../images/projects.png" alt="Projects"><figcaption>หน้าคลังโปรเจ้คและแผง GODO</figcaption></figure>
+<p class="back"><a href="#toc">↑ กลับสารบัญ</a></p>
+</section>
+
+<!-- ============ 2 ============ -->
+<section>
+<h2 id="s2">2. เครื่องที่ใช้ได้ (สเปค)</h2>
+<table>
+<tr><th style="width:30%">รายการ</th><th>ต้องมี / ผลทดสอบ</th></tr>
+<tr><td>ระบบปฏิบัติการ</td><td>Windows 10/11 64-bit (ไม่มีรุ่นมือถือ, macOS หรือ Linux)</td></tr>
+<tr><td>การ์ดจอ</td><td><b>NVIDIA</b> เท่านั้นในตอนนี้ (AMD ยังไม่รองรับ)</td></tr>
+<tr><td>ทดสอบผ่านแล้ว</td><td>RTX 5090 32 GB + RAM 128 GB · RTX 5070 Ti 16 GB + RAM 64 GB · จำกัด VRAM 8 GB + RAM 16 GB</td></tr>
+<tr><td>ดิสก์</td><td>แนะนำ SSD; ตัวแอปหลังติดตั้งราว 1.3 GB บวกโมเดลที่เลือก (ดูหัวข้อ 4)</td></tr>
+<tr><td>อื่น ๆ</td><td>FFmpeg / FFprobe (ติดตั้งเอง แอปไม่ได้แนบมา)</td></tr>
+</table>
+<div class="note">ผลทดสอบ 8 GB เป็นการจำกัดงบหน่วยความจำบนการ์ดที่ใหญ่กว่า ยังไม่ได้รับรองการ์ด 8 GB ทุกรุ่น การ์ดต่ำกว่า 8 GB ยังไม่ได้ทดสอบ รายละเอียดตัวเลขอยู่ใน <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/blob/main/docs/HARDWARE.md">docs/HARDWARE.md</a></div>
+<p class="back"><a href="#toc">↑ กลับสารบัญ</a></p>
+</section>
+
+<!-- ============ 3 ============ -->
+<section>
+<h2 id="s3">3. ดาวน์โหลดและติดตั้ง</h2>
+<ol class="steps">
+<li>เปิดหน้า <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO">GitHub ของ INGODVDO</a> กดลิงก์แรก <b>INGODVDO_x64-setup.exe</b> (ราว 18 MB ลิงก์นี้ให้รุ่นล่าสุดเสมอ)<br>
+ลิงก์ตรง: <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe">releases/latest/download/INGODVDO_x64-setup.exe</a></li>
+<li>รันตัวติดตั้ง เลือกโฟลเดอร์ (แนะนำ <code>D:\Programs\INGODVDO-INGODSTUDIO\app</code>) และเลือกชุดโมเดล (ดูหัวข้อ 4)</li>
+<li>ตัวติดตั้งโหลด runtime ให้เองราว 0.8 GB (Tela, สมอง GODO, ตัวแยกเสียง) ต้องต่อเน็ตไว้</li>
+<li>เปิดแอปครั้งแรก หน้าโมเดลเปิดเองและเริ่มโหลดชุดที่เลือก หยุดแล้วต่อได้</li>
+<li>ตั้ง FFmpeg/FFprobe ใน <b>ตั้งค่า</b></li>
+<li>แอปตรวจรุ่นใหม่จาก GitHub ทุกครั้งที่เปิด กดอัปเดตได้ในแอป</li>
+</ol>
+<div class="note">ถ้าโหลด runtime ไม่เสร็จ (เช่นเน็ตหลุด) กด <b>ตั้งค่า → ติดตั้ง runtime ให้อัตโนมัติ</b><br>
+ทุกอย่าง (โปรเจ้ค มีเดีย โมเดล) เก็บอยู่ข้างโฟลเดอร์ <code>app\</code> ไม่ลงไดรฟ์ C</div>
+<p class="back"><a href="#toc">↑ กลับสารบัญ</a></p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section>
+<h2 id="s4">4. เลือกโมเดล: ต้องโหลดทุกตัวไหม</h2>
+<p><b>ไม่ต้อง</b> โหลดเฉพาะตัวที่งานและเครื่องของคุณต้องใช้ ตอนติดตั้งมีสามตัวเลือก:</p>
+<table>
+<tr><th>ตัวเลือก</th><th>ขนาด</th><th>เหมาะกับ</th></tr>
+<tr><td>1. โมเดลมาตรฐาน (แนะนำ)</td><td>~139 GB · 19 รายการ</td><td>เริ่มใช้งานได้ครบทุกหน้า</td></tr>
+<tr><td>2. ไม่โหลดโมเดล</td><td>0</td><td>มีโมเดลอยู่แล้ว หรืออยากเลือกเองทีละตัว</td></tr>
+<tr><td>3. ครบทุกโมเดล</td><td>~295 GB · 31 รายการ</td><td>ทุกขนาด INT8 / INT4 / NVFP4, Drama-3 Max, สมอง GODO ในเครื่อง</td></tr>
+</table>
+<h3>วิธีเลือกให้พอดีเครื่อง</h3>
+<ul>
+<li>งานทั่วไป (คลิปเล่าเรื่อง ดราม่า) ไม่ต้องใช้สเปคสูง โหลดแค่ตัวจำเป็น เครื่องจะไม่หนัก</li>
+<li>งานแอคชั่น/ต่อสู้ ใช้เครื่องมือเยอะกว่า ต้องการการ์ดและพื้นที่มากกว่า</li>
+<li>การ์ด VRAM น้อย เลือกรุ่นเล็ก (INT4 / NVFP4) แทน INT8</li>
+<li>ถ้าไม่แน่ใจ ถามเอเจนต์ AI ในเครื่อง (หัวข้อ <a href="#q11">Q11</a>) ว่า "เครื่องสเปคนี้ ทำงานแบบนี้ ควรโหลดตัวไหน" แล้วสั่งให้มันช่วยติดตั้ง</li>
+</ul>
+<figure><img src="../images/models.png" alt="Models"><figcaption>หน้าโมเดล: ติ๊กเฉพาะตัวที่ต้องการ แล้วกด ถัดไป</figcaption></figure>
+<p class="back"><a href="#toc">↑ กลับสารบัญ</a></p>
+</section>
+
+<!-- ============ 5 ============ -->
+<section>
+<h2 id="s5">5. ตั้งค่าครั้งแรก: สมอง, GPT Image, FFmpeg</h2>
+<table>
+<tr><th style="width:28%">ตั้งค่า</th><th>ทำอะไร</th></tr>
+<tr><td><b>ตั้งค่า → สมอง</b></td><td>เลือกสมองที่ใช้คิด เขียน prompt และสั่งงาน: <b>ในเครื่อง</b> (Qwen4 ผ่าน Basalt) หรือ <b>บัญชี ChatGPT</b></td></tr>
+<tr><td><b>เชื่อมต่อบัญชี ChatGPT</b></td><td>อยู่ใน ตั้งค่า → สมอง กดแล้วแอปให้ลิงก์และรหัสครั้งเดียว เข้าสู่ระบบ ChatGPT ในเบราว์เซอร์แล้วใส่รหัส ใช้โควตาแพ็กเกจ ChatGPT กับ GODO, GPT Sub และ <b>GPT Image</b> (ไม่ต้องลง Codex CLI)</td></tr>
+<tr><td><b>ภาพ (GPT Image)</b></td><td>ใช้วาดชีทตัวละคร ปก และภาพเรฟ ต้องเชื่อมบัญชี ChatGPT ก่อน</td></tr>
+<tr><td><b>โฟลเดอร์ Models</b></td><td>ย้ายไปไว้ไดรฟ์ไหนก็ได้ ข้างในแยกตามประเภท LLM · Diffusion · ASR · TTS · Audio · Other</td></tr>
+<tr><td><b>งบหน่วยความจำ</b></td><td>กำหนดงบ VRAM/RAM ให้ Tela ตามเครื่อง ช่วยไม่ให้เครื่องค้าง</td></tr>
+<tr><td><b>Model Standby</b></td><td>AUTO / ON / OFF เก็บโมเดลไว้ในหน่วยความจำให้เรนเดอร์ต่อเร็วขึ้น ถ้าเครื่องตึงตั้ง OFF หรือกด "ล้าง VRAM"</td></tr>
+<tr><td><b>FFmpeg / FFprobe</b></td><td>ชี้ไปที่ไฟล์ ffmpeg.exe และ ffprobe.exe ที่ติดตั้งไว้</td></tr>
+</table>
+<div class="note">แนวที่ทีมใช้: <b>สมองใช้ Qwen (ในเครื่อง) ภาพใช้ GPT Image</b> ถ้าวาดภาพด้วยโมเดลในเครื่องแล้วภาพดูเก่าหรือไม่สวย ให้เปลี่ยนไปใช้ GPT Image</div>
+<p class="back"><a href="#toc">↑ กลับสารบัญ</a></p>
+</section>
+
+<!-- ============ 6 ============ -->
+<section>
+<h2 id="s6">6. เริ่มทำคลิปแรก (ขั้นตอนการทำงาน)</h2>
+<h3>ทางลัด: ให้ GODO พาทำ</h3>
+<p>กดปุ่ม GODO มุมขวาล่าง แล้วพิมพ์ เช่น <i>"สร้างโปรเจ้คชื่อ ฝนตก เป็นดราม่าสั้น 3 ซีน แล้วเรนเดอร์ซีนแรกที่ 480P"</i> GODO จะทำทีละขั้นและถามก่อนใช้ GPU</p>
+<h3>ทำเอง: งานสั้นใน สตูดิโอ</h3>
+<ol class="steps">
+<li>เปิดหน้า <b>สตูดิโอ</b> พิมพ์สิ่งที่อยากเห็น หรือใส่เฟรมเปิด/ปิด ภาพเรฟ คลิปเรฟ เสียงเรฟ</li>
+<li>เลือกความยาวและความละเอียด เริ่มที่ <b>480P</b> เพื่อดูไว</li>
+<li>กดส่งเข้าคิว ดูความคืบหน้าที่หน้า <b>คิวงาน</b></li>
+<li>ได้เทคที่ชอบแล้ว ทำใหม่ที่ 720P หรือสั่ง Upscale ตอนส่งออก</li>
+</ol>
+<figure><img src="../images/studio.png" alt="Studio"><figcaption>หน้าสตูดิโองานอิสระ</figcaption></figure>
+<h3>งานยาว: โปรเจ้ค → ตอน → ซีน → คลิป</h3>
+<ol class="steps">
+<li>สร้างโปรเจ้ค ใส่เรื่องย่อ ตัวละคร พร็อพ สถานที่ (วาดชีทด้วย GPT Image ได้)</li>
+<li>เพิ่มตอนและซีน แต่ละซีนแบ่งเป็นช็อต/คลิป</li>
+<li>เรนเดอร์ คลิปถัดไปต่อจากเฟรมท้ายจริงของคลิปก่อน ทำให้ตัวละครและฉากต่อเนื่อง</li>
+<li>Smart Audit ตรวจเทค ถ้าไม่ผ่านกด Hunt ล่า seed ใหม่ หน้าเพี้ยนใช้ FaceFix</li>
+<li>ใส่เสียง ซับ ตัดต่อในไทม์ไลน์ แล้วส่งออก MP4</li>
+</ol>
+<figure><img src="../images/queue.png" alt="Queue"><figcaption>คิวงาน: กำลังทำ → ต้องให้คุณดู → รอคิว → เสร็จแล้ว</figcaption></figure>
+<figure><img src="../images/sound.png" alt="Sound"><figcaption>คลังเสียง: เสียงตัวละคร พากย์ไทย ถอดเสียง แยกเสียง</figcaption></figure>
+<p class="back"><a href="#toc">↑ กลับสารบัญ</a></p>
+</section>
+
+<!-- ============ 7 ============ -->
+<section>
+<h2 id="s7">7. GODO ผู้ช่วยในแอป</h2>
+<p style="text-align:center"><img src="../images/godo.png" alt="GODO" style="width:34mm"></p>
+<ol class="steps">
+<li>กดปุ่มกลมมุมขวาล่าง</li>
+<li>พิมพ์คำสั่งแล้วกด Enter (Shift+Enter ขึ้นบรรทัดใหม่)</li>
+<li>กดบรรทัด ✓ หรือ ✗ เพื่อดูผลแต่ละขั้น</li>
+<li>เมื่อ GODO ถามก่อนใช้ GPU ส่งออกไฟล์ หรือหยุดงาน กด <b>อนุญาต</b> หรือ <b>ไม่อนุญาต</b></li>
+<li><b>หยุด</b> = จบหลังขั้นปัจจุบัน · <b>ทำต่อเองไม่ต้องถาม</b> = Autopilot</li>
+</ol>
+<p>GODO เลือกสมองได้จากรายการ "สมอง" ใต้หัวแชต (ตามการตั้งค่า, ในเครื่อง หรือโมเดลในบัญชี ChatGPT)
+ก่อนเขียน prompt วิดีโอ GODO อ่านสกิลที่ติดตั้งไว้: ผู้กำกับ (director-skill-ingodvdoversion), วิธีใช้แอป (ingodvdo-workflow) และ h3-prompt-writing ของ MiniMax
+GODO เปลี่ยนการตั้งค่าหรือลบโปรเจ้คไม่ได้</p>
+<p class="back"><a href="#toc">↑ กลับสารบัญ</a></p>
+</section>
+
+<!-- ============ 8 ============ -->
+<section>
+<h2 id="s8">8. เทคนิคให้คลิปชัดและเนียน</h2>
+<ol class="steps">
+<li><b>เริ่ม 480P ก่อน</b> เร็วและประหยัด ดูท่าทาง มุมกล้อง จังหวะ</li>
+<li>ไม่ถูกใจ สั่ง 480P ใหม่ หรือแก้เฉพาะช่วงวินาทีที่เพี้ยน</li>
+<li>ถูกใจแล้ว <b>ล่า seed (Hunt)</b> และทำใหม่ที่ <b>720P</b></li>
+<li>อยากได้ใหญ่ขึ้น ใช้ <b>Upscale</b> (RelayVSR ×2 เช่น 720P → 1440P, ×4 ช้ากว่าและกินหน่วยความจำกว่า) ใช้เมื่อสั่งเท่านั้น</li>
+<li>ผิวคนสวยขึ้น: โมเดล <b>Eros 10max</b> ให้ผิวค่อนข้างดี ควรโหลดไว้ถ้าพื้นที่พอ</li>
+<li>ฉากต่อสู้ยากกว่าคลิปปกติ บางเทคจะออกมาแปลก ใช้ Smart Audit + Hunt ช่วยคัด</li>
+<li>หน้าละลายหรือเพี้ยนเล็กน้อย ใช้ <b>FaceFix</b></li>
+</ol>
+<p class="back"><a href="#toc">↑ กลับสารบัญ</a></p>
+</section>
+
+<!-- ============ 9 ============ -->
+<section>
+<h2 id="s9">9. ไลเซนส์: ใช้ฟรีได้แค่ไหน</h2>
+<p>INGODVDO ใช้ <b>Business Source License 1.1</b> พร้อม Additional Use Grant ของ INGODSTUDIO</p>
+<ul>
+<li><b>ฟรี</b> สำหรับบุคคลและผู้ผลิตรายย่อย ตราบที่ "Total Finances" (รายได้รวมหรือเงินทุนที่ระดม รวมบริษัทในเครือ) ไม่เกิน <b>USD 100,000 ต่อปี</b></li>
+<li>ทำคลิป ทำคอนเทนต์หารายได้บน YouTube / TikTok / Facebook รับจ้างผลิต ทำโฆษณา ได้ฟรี ผลงานเป็นของคุณ</li>
+<li>เกิน USD 100,000 ใช้ต่อได้ 60 วัน แล้วต้องมี Commercial License</li>
+<li>นำแอปไปขาย ให้บริการ SaaS/API, white-label หรือเปลี่ยนแบรนด์ ต้องมี Commercial License ตั้งแต่วันแรก</li>
+<li>Tela, MiniMax H3, FFmpeg และโมเดลทุกตัวมีเงื่อนไขของเจ้าของเอง (เช่น MiniMax H3 ไม่อนุญาตใน EU, UK, เกาหลีใต้ และสหรัฐฯ)</li>
+</ul>
+<p>ข้อความเต็ม: <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/blob/main/LICENSE">LICENSE</a> · <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/blob/main/docs/LICENSE.th.md">สรุปภาษาไทย</a></p>
+<p class="back"><a href="#toc">↑ กลับสารบัญ</a></p>
+</section>
+
+<!-- ============ 10 QA ============ -->
+<section>
+<h2 id="qa">10. คำถาม-คำตอบ (Q&amp;A)</h2>
+<p style="font-size:10pt;color:#555">รวบรวมจากคำถามจริงที่ส่งมาทางกล่องข้อความเพจ INGOD Studio (ไม่ระบุชื่อผู้ถาม) จัดกลุ่มคำถามที่ซ้ำกันไว้ด้วยกัน</p>
+
+<div class="qa" id="q1"><h3>Q1. ดาวน์โหลดโปรแกรมได้ที่ไหน ต้องทำอะไรก่อน</h3>
+<p>โหลดฟรีที่ <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO">GitHub ของ INGODVDO</a> ลิงก์แรกคือตัวติดตั้งรุ่นล่าสุด ลิงก์ที่สองคือคู่มือนี้ ไม่ต้องสมัครหรือขอรหัส กดติดตามเพจ INGOD Studio ไว้เพื่อรับข่าวอัปเดต แล้วทำตาม<a href="#s3">หัวข้อ 3</a></p></div>
+
+<div class="qa" id="q2"><h3>Q2. ใช้บนมือถือได้ไหม</h3>
+<p>ไม่ได้ แอปต้องใช้การ์ดจอ NVIDIA บนคอม Windows ถ้าอยากทำบนมือถือต้องใช้บริการออนไลน์อย่าง Grok หรือ Meta AI แทน</p></div>
+
+<div class="qa" id="q3"><h3>Q3. ใช้กับการ์ดจอ AMD ได้ไหม</h3>
+<p>ตอนนี้ยังไม่ได้ โฟกัสการ์ด NVIDIA ก่อน ถ้ารองรับ AMD เมื่อไรจะประกาศที่เพจ</p></div>
+
+<div class="qa" id="q4"><h3>Q4. การ์ดจอ 6–8 GB (เช่น RTX 2070 Super 8 GB, RTX 3050 6 GB) ไหวไหม</h3>
+<p>ทีมทดสอบผ่านที่งบ VRAM 8 GB + RAM 16 GB การ์ด 8 GB จึงมีโอกาสใช้ได้ ส่วน 6 GB ยังไม่ได้ทดสอบ ต้องปรับให้เข้ากับเครื่อง:</p>
+<ul><li>โหลดเฉพาะโมเดลที่จำเป็น เลือกรุ่นเล็ก (INT4 / NVFP4)</li><li>ตั้ง <b>งบหน่วยความจำ</b> ให้ตรงกับการ์ด และเริ่มที่ 480P คลิปสั้น</li><li>ให้เอเจนต์ AI ในเครื่องช่วยดูสเปคและปรับค่า (<a href="#q11">Q11</a>)</li></ul></div>
+
+<div class="qa" id="q5"><h3>Q5. การ์ดจอ 12 GB (เช่น RTX 3060, RTX 5070) กับแรม 32 GB พอไหม</h3>
+<p>พอสำหรับเริ่มใช้งาน แต่ไม่ควรโหลดทุกโมเดล เลือกตัวที่งานใช้ ทำคลิปทั่วไปได้สบายกว่างานแอคชั่น ถ้าเรนเดอร์แล้วค้างดู <a href="#q14">Q14</a></p></div>
+
+<div class="qa" id="q6"><h3>Q6. ผลงานขึ้นกับ RAM หรือ VRAM แค่ไหน</h3>
+<p>คุณภาพภาพหลัก ๆ มาจาก <b>ภาพเรฟ prompt และโมเดล</b> ที่เลือก VRAM มากทำให้ใช้ตัวเลือกได้เยอะขึ้น (โมเดลใหญ่ ความละเอียดสูง คลิปยาว) การ์ดรุ่นใหม่ทำให้เจนเร็วขึ้น RAM ช่วยให้โหลดโมเดลได้ลื่นขึ้น</p></div>
+
+<div class="qa" id="q7"><h3>Q7. ต้องมีพื้นที่ดิสก์เท่าไร รันบน HDD ได้ไหม</h3>
+<p>ตัวแอปหลังติดตั้งราว 1.3 GB บวกโมเดล: มาตรฐาน ~139 GB, ครบทุกตัว ~295 GB หรือเลือกเองน้อยกว่านั้น
+ใช้ HDD ได้แต่จะ<b>ช้ามาก</b> (โหลดโมเดลเข้าหน่วยความจำนาน) แนะนำวางโฟลเดอร์ Models ไว้บน SSD</p></div>
+
+<div class="qa" id="q8"><h3>Q8. ต้องติดตั้งโมเดลทั้งหมดก่อนถึงจะใช้ได้ไหม</h3>
+<p>ไม่ต้อง ขึ้นกับงานของคุณ โหลดทุกตัวจะหนักเครื่องและเปลืองพื้นที่ ทีมโหลดครบเพราะทำงานแอคชั่นและเครื่องรับไหว ถ้าพื้นที่พอจะโหลดครบชุดก็ได้ ดู<a href="#s4">หัวข้อ 4</a></p></div>
+
+<div class="qa" id="q9"><h3>Q9. "โมเดลมาตรฐาน" กับ "ครบทุกโมเดล" (295 GB) ต่างกันอย่างไร</h3>
+<p><b>มาตรฐาน</b> (~139 GB, 19 รายการ) พอให้ใช้ได้ทุกหน้า <b>ครบทุกโมเดล</b> (~295 GB, 31 รายการ) เพิ่มโมเดลทุกขนาด INT8 / INT4 / NVFP4, Drama-3 Max และสมอง GODO ในเครื่อง ส่วนใหญ่เลือกมาตรฐาน หรือเลือก "ไม่โหลด" แล้วติ๊กเองทีละตัว</p></div>
+
+<div class="qa" id="q10"><h3>Q10. โหลดโมเดลไม่สำเร็จ / อยากโหลดเอง ต้องวางไว้โฟลเดอร์ไหน</h3>
+<ul>
+<li>เช็กพื้นที่ดิสก์ก่อน (ชุดเต็มใหญ่มาก) แล้วกดโหลดต่อในหน้าโมเดล การโหลดหยุดแล้วต่อได้</li>
+<li>เลือกโหลดเฉพาะที่ต้องใช้ แทนการโหลดทั้งหมดในครั้งเดียว</li>
+<li>runtime โหลดไม่ครบ: <b>ตั้งค่า → ติดตั้ง runtime ให้อัตโนมัติ</b></li>
+<li>โหลดเอง: ดูตำแหน่งที่ <b>ตั้งค่า → โฟลเดอร์ Models</b> (ค่าเริ่มต้นคือ <code>models\</code> ข้างโฟลเดอร์ <code>app\</code>) ข้างในแยกเป็น LLM · Diffusion · ASR · TTS · Audio · Other วางไฟล์ตามประเภทแล้วกดสแกนในหน้าโมเดล</li>
+</ul></div>
+
+<div class="qa" id="q11"><h3>Q11. "เอเจนต์" ที่แนะนำให้ปรึกษาคืออะไร</h3>
+<p>คือผู้ช่วย AI ที่ติดตั้งในคอม และอ่านสเปคเครื่องได้เอง เช่น Antigravity, Codex, OpenCode, Claude Code
+บอกมันว่า "เครื่องนี้ ทำงานแบบนี้ ควรโหลดโมเดลตัวไหน ช่วยติดตั้งและตั้งค่าให้หน่อย"
+ถ้าไม่มี ถาม ChatGPT ได้ (บอกสเปคเครื่องเอง) และในแอปมี <a href="#s7">GODO</a> ช่วยสั่งงานอยู่แล้ว</p></div>
+
+<div class="qa" id="q12"><h3>Q12. ต้องตั้งค่าอะไรบ้าง สมองกับภาพอยู่เมนูไหน</h3>
+<p>ไปที่ <b>ตั้งค่า → สมอง</b> เลือก "ในเครื่อง" (Qwen4) หรือกด <b>เชื่อมต่อบัญชี ChatGPT</b> การวาดภาพด้วย <b>GPT Image</b> ใช้บัญชี ChatGPT ที่เชื่อมไว้นี้ แนวที่ทีมใช้คือ สมอง = Qwen ภาพ = GPT Image รายละเอียดอยู่ใน<a href="#s5">หัวข้อ 5</a></p></div>
+
+<div class="qa" id="q13"><h3>Q13. ตั้งสมองแล้วลองสามตัว ผลเหมือนกันหมด</h3>
+<p>ในรุ่นแรก ๆ สมองที่ใช้แปลงบทเป็น Qwen4 อย่างเดียว ส่วน GPT ใช้สร้างภาพ ตั้งแต่รุ่นใหม่เลือก GPT เป็นสมองได้แล้ว (ตั้งค่า → สมอง → เชื่อมต่อบัญชี ChatGPT แล้วเลือกโมเดล) อัปเดตแอปเป็นรุ่นล่าสุดก่อน</p></div>
+
+<div class="qa" id="q14"><h3>Q14. แอปค้าง ไม่ไปต่อ ต้องทำอย่างไร</h3>
+<ul>
+<li>ส่วนใหญ่เพราะงานหนักเกินเครื่อง: ลดความละเอียด (480P) ลดความยาว เลือกโมเดลเล็กลง</li>
+<li>ตั้ง <b>งบหน่วยความจำ</b> ให้ตรงกับ VRAM/RAM จริง ตั้ง Model Standby เป็น OFF หรือกด "ล้าง VRAM"</li>
+<li>ให้เอเจนต์ในเครื่องช่วยตรวจและปรับค่า</li>
+<li>ยังค้างอยู่ อาจเป็นบั๊ก: แจ้งตาม <a href="#q22">Q22</a> พร้อมภาพหน้าจอ สเปคเครื่อง และไฟล์ log</li>
+</ul></div>
+
+<div class="qa" id="q15"><h3>Q15. ภาพออกมาดูเก่า ต้องเขียน prompt อย่างไร</h3>
+<p>ภาพที่วาดด้วยระบบในเครื่องอาจดูเก่า ให้ใช้ <b>GPT Image</b> สร้างภาพเรฟและชีทตัวละครก่อน แล้วค่อยเอาไปทำวิดีโอ ให้ GODO เขียน prompt ให้ได้ (มันอ่านสกิล h3-prompt-writing และผู้กำกับก่อนเขียน)</p></div>
+
+<div class="qa" id="q16"><h3>Q16. ตั้งค่าอย่างไรให้วิดีโอชัดและเนียน</h3>
+<p>แอปรุ่นที่แจกปรับจูนมาแล้ว ลดความยุ่งยากบางอย่างลง วิธีที่ทีมใช้: 480P ก่อน → ถูกใจแล้วล่า seed ทำใหม่ที่ 720P → Upscale ถ้าต้องการ ไม่ถูกใจสั่ง 480P ใหม่หรือแก้เป็นช่วงวินาที ดู<a href="#s8">หัวข้อ 8</a></p></div>
+
+<div class="qa" id="q17"><h3>Q17. เริ่มจากศูนย์ มีขั้นตอนการทำงานไหม</h3>
+<p>มี ดู<a href="#s6">หัวข้อ 6</a> ถ้าไม่รู้จะเริ่มตรงไหน ให้พิมพ์บอก GODO ในแอปว่าอยากทำอะไร มันจะพาทำทีละขั้น หรือปรึกษาเอเจนต์ AI ในเครื่อง ทีมเองก็เริ่มจากการปรึกษา AI</p></div>
+
+<div class="qa" id="q18"><h3>Q18. ทำเป็นหนังหรือซีรีส์ได้ไหม</h3>
+<p>ได้ แอปจัดงานเป็นโปรเจ้ค → ตอน → ซีน → คลิป และต่อคลิปจากเฟรมท้ายจริง จึงทำเรื่องยาวได้ แต่ขึ้นกับงานและเครื่อง งานแอคชั่นบนเครื่องสเปคต่ำโหลดเครื่องมือได้ไม่ครบ ผลจะไม่ดีเท่าที่ควร งานเล่าเรื่องธรรมดาไม่ต้องใช้สเปคสูง</p></div>
+
+<div class="qa" id="q19"><h3>Q19. Tela ต่างจาก ComfyUI อย่างไร</h3>
+<p>Tela เรนเดอร์ MiniMax H3 ได้<b>เร็วกว่ามาก</b>และใช้ทรัพยากรน้อยกว่า ไม่ต้องต่อโหนดเอง แอปจัดการงบหน่วยความจำให้</p></div>
+
+<div class="qa" id="q20"><h3>Q20. ใช้อะไรเขียน prompt วิดีโอ</h3>
+<p>ทีมใช้โมเดลภาษาใหญ่ช่วยเขียน (เช่น Claude Opus) ในแอปให้ GODO เขียนได้เลย GODO อ่านสกิลผู้กำกับและ h3-prompt-writing ของ MiniMax ก่อนเขียนทุกครั้ง</p></div>
+
+<div class="qa" id="q21"><h3>Q21. ใช้ฟรีจริงไหม เอาไปทำงานหาเงินได้ไหม</h3>
+<p>ฟรี ไม่ต้องเติมเครดิต ไม่ต้องซื้อคีย์ ไม่มีค่าสมาชิก ทำคอนเทนต์หารายได้และรับจ้างผลิตได้ ตราบที่รายได้รวมไม่เกิน USD 100,000 ต่อปี ดู<a href="#s9">หัวข้อ 9</a></p></div>
+
+<div class="qa" id="q22"><h3>Q22. เจอบั๊ก หรืออยากเสนอฟีเจอร์ แจ้งที่ไหน</h3>
+<ul>
+<li>เปิด issue ที่ <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/issues">GitHub Issues</a> (ให้เอเจนต์ในเครื่องช่วยตรวจและเขียน issue หรือ pull request ได้)</li>
+<li>หรือคอมเมนต์ใต้โพสต์ที่เพจ INGOD Studio</li>
+<li>แนบภาพหน้าจอ สเปคเครื่อง (การ์ดจอ VRAM RAM) รุ่นของแอป และสิ่งที่ทำก่อนเกิดปัญหา</li>
+</ul></div>
+
+<div class="qa" id="q23"><h3>Q23. กดไลก์เพจไม่ได้ ไม่มีปุ่ม</h3>
+<p>กดเข้าโปรไฟล์เพจ INGOD Studio แล้วกด <b>ติดตาม</b> แทน ไม่ต้องรอแอดมินส่งลิงก์ โหลดได้เองจาก GitHub ตาม <a href="#q1">Q1</a></p></div>
+
+<p class="back"><a href="#toc">↑ กลับสารบัญ</a></p>
+<p style="margin-top:16pt;font-size:9pt;color:#777;text-align:center">© 2026 INGODSTUDIO · <a href="https://ingodstudio.com">ingodstudio.com</a> · เนื้อหาอ้างอิงแอปรุ่น 1.5 เมนูในรุ่นใหม่อาจเปลี่ยน ดู README บน GitHub เป็นหลัก</p>
+</section>
+</body>
+</html>
