@@ -42,10 +42,15 @@ INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่าน�
 
 - **Model weights** chosen in the installer (standard, none or all) or on the Models page: each under its publisher's license, shown
   beside it on the Models page. Not in this repository or installer. โมเดลแต่ละตัวใช้ไลเซนส์ของผู้เผยแพร่ ดูได้ในหน้าโมเดล
-- **[Drama-3 Thai](https://huggingface.co/SanookAi/drama-3-thai)** (Built with Fish Audio): weights under the
-  [Fish Audio Community License v1.0](https://huggingface.co/SanookAi/drama-3-thai/blob/main/LICENSE) (own or consented voices only,
-  accepted in the app first); its audio.cpp runtime under Apache-2.0; NVIDIA's CUDA 12 runtime DLLs from NVIDIA's own packages
-  under NVIDIA's license, each pinned by SHA-256.
+- **[Drama-3 Thai](https://huggingface.co/SanookAi/drama-3-thai)** by **SanookAi**, Built with Fish Audio: a Thai edition of
+  [Fish Audio Drama 3](https://huggingface.co/fishaudio/drama-3) by Fish Audio ([arXiv:2610.18010](https://arxiv.org/abs/2610.18010)).
+  Copyright © 39 AI, INC. All Rights Reserved. These Fish Audio Materials are licensed under the Fish Audio Community License,
+  Version 1.0 ([LICENSE](https://huggingface.co/SanookAi/drama-3-thai/blob/main/LICENSE), [NOTICE](https://huggingface.co/SanookAi/drama-3-thai/blob/main/NOTICE.md)):
+  own or consented voices only, accepted in the app first. SanookAi trained it on Mozilla Common Voice 22.0 Thai (CC0-1.0),
+  Google FLEURS (CC-BY-4.0), YODAS2-Sidon Thai TTS (CC-BY-3.0) and SCB 10X Thai-Isan dialect data (Apache-2.0)
+  ([attribution](https://huggingface.co/SanookAi/drama-3-thai/blob/main/docs/ATTRIBUTION.md)). Its audio.cpp runtime is under
+  Apache-2.0; NVIDIA's CUDA 12 runtime DLLs come from NVIDIA's own packages under NVIDIA's license, each pinned by SHA-256.
+  The app downloads none of it until you ask, and ships neither the model nor the CUDA files.
 - **[TAEH3](https://github.com/madebyollin/taehv)** (`taeh3.safetensors`, optional, Tela's sharp live preview): Copyright (c) 2025
   Ollin Boer Bohan, [MIT](https://github.com/madebyollin/taehv/blob/main/LICENSE). Downloaded on request from the author's repository
   at commit `62f7591`, pinned by SHA-256, into `Models\Diffusion\vae_approx`.
