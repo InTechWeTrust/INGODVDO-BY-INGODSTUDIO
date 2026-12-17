@@ -1,4 +1,4 @@
-# INGODVDO · Ingodvdo-Preview-V1.6.0
+# INGODVDO · Ingodvdo-Preview-V1.7.0
 
 ![INGOD Studio](docs/images/banner.jpg)
 
