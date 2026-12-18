@@ -26,13 +26,14 @@
 
 ### 🧠 โมเดล: โหลดเองจากหน้าเว็บ วางในโฟลเดอร์เดียว
 
-> **INGODVDO ไม่แจกโมเดล และไม่ดาวน์โหลดโมเดลให้**
+> **INGODVDO ไม่แจกโมเดล และไม่ดาวน์โหลดโมเดลให้** ยกเว้นโมเดลที่ไลเซนส์อนุญาตให้แจกต่อได้เมื่อให้เครดิตที่มา
 > ตัวติดตั้งและตัวแอปไม่มีโมเดลสำหรับสร้างวิดีโอ ภาพ เสียง ซับ หรือสมอง AI ผู้ใช้โหลดเองจากหน้าของเจ้าของโมเดล
 > อ่านและยอมรับไลเซนส์กับเจ้าของโดยตรง แอปแค่ชี้ลิงก์ ตรวจไฟล์ และจัดเข้าที่
 >
-> ไฟล์เล็กสองตัวยังมากับโปรแกรม เพราะ INGODSTUDIO แปลงเป็น ONNX เองและไม่มีให้โหลดที่อื่น:
+> ที่มากับโปรแกรมมีสองไฟล์ ทั้งคู่ไลเซนส์อนุญาตให้แจกต่อเมื่อให้เครดิต และ INGODSTUDIO แปลงเป็น ONNX เอง:
 > ตัวหาหน้าของ FaceFix (`face_yolov8n.onnx`, 12 MB, Apache-2.0 ตามการ์ดของ Bingsu) และตัวแยกเสียง Bandit v2
-> (`bandit-v2-multi.onnx`, 143 MB, CC BY-SA 4.0) เครดิตและไลเซนส์อยู่ใน [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md)
+> (`bandit-v2-multi.onnx`, 143 MB, CC BY-SA 4.0 ของ Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife)
+> เครดิต ไลเซนส์ และบันทึกการแปลงอยู่ใน [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) และในไฟล์ LICENSE ข้างแต่ละไฟล์
 
 แอปไม่โหลดโมเดลให้ กดลิงก์ไปหน้าจริงของแต่ละโมเดล อ่านไลเซนส์บนหน้านั้น แล้วกดดาวน์โหลดไฟล์
 วางไฟล์ไว้ในโฟลเดอร์ Models ได้เลย (ค่าเริ่มต้น `<โฟลเดอร์ INGODVDO…>\models`) **ไม่ต้องสร้างโฟลเดอร์ย่อย**
@@ -237,14 +238,15 @@ It renders images and video with the official **Tela 0.5.23** builds (MiniMax H3
 
 ### 🧠 Models: download them yourself, drop them in one folder
 
-> **INGODVDO does not distribute models and does not download them for you.**
-> Neither the installer nor the app contains any model for video, images, voice, subtitles or the AI brain. You download each
-> from its owner's page and accept its license with the owner directly; the app only links to the page, checks the file and
-> puts it in place.
+> **INGODVDO does not distribute models and does not download them for you**, except models whose license allows
+> redistribution with credit to the source. Neither the installer nor the app contains any model for video, images, voice,
+> subtitles or the AI brain. You download each from its owner's page and accept its license with the owner directly; the app
+> only links to the page, checks the file and puts it in place.
 >
-> Two small files still come with the program, because INGODSTUDIO converted them to ONNX and they are not available elsewhere:
+> Two files come with the program; both licenses allow redistribution with credit, and INGODSTUDIO converted both to ONNX:
 > FaceFix's face detector (`face_yolov8n.onnx`, 12 MB, Apache-2.0 per Bingsu's model card) and the Bandit v2 sound splitter
-> (`bandit-v2-multi.onnx`, 143 MB, CC BY-SA 4.0). Credits and licenses are in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).
+> (`bandit-v2-multi.onnx`, 143 MB, CC BY-SA 4.0, by Karn N. Watcharasupat, Chih-Wei Wu and Iroro Orife). Credits, licenses
+> and conversion notes are in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) and in the LICENSE file beside each.
 
 The app downloads no models. Follow each link to the model's own page, read its license there, and download the file.
 Drop the files into the Models folder as they are (default `<INGODVDO… folder>\models`); **no sub-folders needed**.
