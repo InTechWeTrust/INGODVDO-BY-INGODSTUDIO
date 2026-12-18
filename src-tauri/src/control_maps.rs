@@ -6,7 +6,7 @@ use crate::{
 };
 use anyhow::{Result, ensure};
 use ingod_contracts::{Asset, Id, Settings};
-use ingod_media::{ControlMap, MOVE_BYTES, MOVE_SHA, verify_pose};
+use ingod_media::ControlMap;
 use serde::Deserialize;
 use std::{fs, path::PathBuf, sync::Mutex};
 use tauri::State;
@@ -14,7 +14,8 @@ use tauri::State;
 #[cfg(test)]
 mod tests;
 
-const SOURCE: &str = "https://huggingface.co/Xenova/movenet-singlepose-lightning/resolve/ed0f314bb7356fd1dbf1e4f52c2d40791bf6534f/onnx/model.onnx";
+/// MoveNet's page: the person downloads `model.onnx` there and drops it in the Models folder.
+pub(crate) const PAGE: &str = "https://huggingface.co/Xenova/movenet-singlepose-lightning/blob/ed0f314bb7356fd1dbf1e4f52c2d40791bf6534f/onnx/model.onnx";
 const WEIGHTS: &str = "movenet-singlepose-lightning.onnx";
 static PROCESS: Mutex<()> = Mutex::new(());
 
@@ -33,7 +34,7 @@ enum MapType {
     Pose,
 }
 
-fn pose_file(settings: &Settings) -> Result<PathBuf> {
+pub(crate) fn pose_file(settings: &Settings) -> Result<PathBuf> {
     let root = ingod_tela::isolated_root(
         &settings
             .model_dir(ingod_contracts::ModelKind::Diffusion)
@@ -51,33 +52,6 @@ fn pose_file(settings: &Settings) -> Result<PathBuf> {
         );
     }
     Ok(target)
-}
-
-#[tauri::command]
-pub async fn install_pose_model(desktop: State<'_, Desktop>) -> Reply<()> {
-    let desktop = desktop.inner().clone();
-    blocking(move || {
-        let _task = desktop.task()?;
-        install_pose(&desktop.settings()?)
-    })
-    .await
-}
-
-/// Download MoveNet into the control preprocessors folder when it is missing, then check it.
-pub(crate) fn install_pose(settings: &Settings) -> Result<()> {
-    let _lock = PROCESS
-        .try_lock()
-        .map_err(|_| anyhow::anyhow!("Control maps are busy"))?;
-    let file = pose_file(settings)?;
-    let folder = file.parent().expect("model path always has a parent");
-    if !folder.try_exists()? {
-        fs::create_dir(folder)?;
-    }
-    model_fetch::safe_folder(folder)?;
-    if !file.try_exists()? {
-        model_fetch::download(&file, SOURCE, MOVE_BYTES, MOVE_SHA, |_| {})?;
-    }
-    verify_pose(&file)
 }
 
 /// MoveNet's place in the Models folder, and whether it is there.

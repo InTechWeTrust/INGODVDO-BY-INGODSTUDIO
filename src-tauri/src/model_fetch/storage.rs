@@ -12,44 +12,6 @@ fn wide(path: &Path) -> Result<Vec<u16>> {
     Ok(utf16)
 }
 
-#[cfg(windows)]
-pub(crate) fn preflight(dir: &Path) -> Result<()> {
-    use std::{io, ptr::null_mut};
-    use windows_sys::Win32::Storage::FileSystem::{GetVolumeInformationW, GetVolumePathNameW};
-    let dir = wide(dir)?;
-    let mut volume = vec![0u16; 32768];
-    let mut fs = [0u16; 261];
-    // SAFETY: the path is NUL-terminated and lengths are UTF-16 code units.
-    let ok = unsafe {
-        GetVolumePathNameW(dir.as_ptr(), volume.as_mut_ptr(), volume.len() as u32) != 0
-            && GetVolumeInformationW(
-                volume.as_ptr(),
-                null_mut(),
-                0,
-                null_mut(),
-                null_mut(),
-                null_mut(),
-                fs.as_mut_ptr(),
-                fs.len() as u32,
-            ) != 0
-    };
-    if !ok {
-        return Err(io::Error::last_os_error().into());
-    }
-    let end = fs.iter().position(|&c| c == 0).unwrap_or(fs.len());
-    let kind = String::from_utf16(&fs[..end])?;
-    ensure!(
-        !kind.to_ascii_uppercase().starts_with("FAT"),
-        "A 34.38 GB Qwen pack needs a volume supporting large files, such as NTFS or exFAT"
-    );
-    Ok(())
-}
-
-#[cfg(not(windows))]
-pub(crate) fn preflight(_dir: &Path) -> Result<()> {
-    Ok(())
-}
-
 /// Both names are in the selected directory. Never replace a racing writer's file.
 pub(super) fn publish(staging: &Path, target: &Path) -> Result<()> {
     ensure!(

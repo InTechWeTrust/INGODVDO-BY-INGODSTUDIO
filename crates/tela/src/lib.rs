@@ -723,7 +723,7 @@ pub fn isolated_root(value: &str) -> Result<PathBuf> {
 }
 
 pub use models::{
-    MODEL_FOLDERS, download_model, inventory, model_choices, regular_model, retired_model,
+    CatalogueFile, MODEL_FOLDERS, catalogue, inventory, model_choices, regular_model, retired_model,
 };
 
 mod validation;

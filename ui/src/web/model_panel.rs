@@ -119,8 +119,8 @@ pub fn model_library(props: &LibraryProps) -> Html {
                 format!(
                     "{}\n{} · {}\n{root}\n\n{license}\n{usage}\n\n{}",
                     lang.t(
-                        "ดาวน์โหลดโมเดลนี้จาก Hugging Face หรือไม่?",
-                        "Download this model from Hugging Face?"
+                        "ดาวน์โหลด runtime นี้หรือไม่? (ตัวรัน ไม่ใช่โมเดล)",
+                        "Download this runtime? (an engine, not a model)"
                     ),
                     entry.name,
                     gib(entry.expected_bytes.unwrap_or(0)),
@@ -174,6 +174,18 @@ pub fn model_library(props: &LibraryProps) -> Html {
             });
         })
     };
+    // Open the Models folder itself: downloaded models are dropped there.
+    let open_models = {
+        let (root, notice) = (props.saved_root.clone(), notice.clone());
+        Callback::from(move |_: MouseEvent| {
+            let (root, notice) = (root.clone(), notice.clone());
+            spawn_local(async move {
+                if let Err(error) = invoke::<()>("reveal_model", json!({"path": root})).await {
+                    notice.set(Some(ModelNotice::Error(error)));
+                }
+            });
+        })
+    };
     let refresh_bar: Callback<MouseEvent> = Callback::from(refresh.clone());
     let stop_download = {
         let stop = stop.clone();
@@ -200,7 +212,7 @@ pub fn model_library(props: &LibraryProps) -> Html {
                 .join("\n");
             let ask = format!(
                 "{}\n{root}\n\n{listed}\n\n{}",
-                lang.t("ดาวน์โหลดโมเดลเหล่านี้จาก Hugging Face ทีละตัวหรือไม่?", "Download these models from Hugging Face, one after another?"),
+                lang.t("ดาวน์โหลด runtime เหล่านี้ทีละตัวหรือไม่? (ตัวรัน ไม่ใช่โมเดล)", "Download these runtimes, one after another? (engines, not models)"),
                 lang.t("ดำเนินการเมื่อยอมรับเงื่อนไขของต้นทางแล้ว", "Continue after accepting the source terms."),
             );
             let mut steps: Vec<(String, Step)> = queue.iter().map(|entry| (entry.name.clone(), Step::Waiting)).collect();
@@ -240,77 +252,6 @@ pub fn model_library(props: &LibraryProps) -> Html {
             });
         })
     };
-    // First start after the installer: set up the speech runtime if the installer could not, then
-    // download the set chosen in the installer, one after another, with no question in between.
-    {
-        let ready = inventory
-            .as_ref()
-            .filter(|(root, _)| root == &props.root)
-            .map(|(_, report)| report.clone());
-        let started = use_mut_ref(|| false);
-        let (busy, progress, fast, stop, notice) =
-            (busy.clone(), progress.clone(), fast.clone(), stop.clone(), notice.clone());
-        let (root, change, enabled) = (props.root.clone(), props.changed.clone(), props.checklist_only);
-        use_effect_with(ready.is_some(), move |is_ready| {
-            if enabled && *is_ready && !*started.borrow() && let Some(report) = ready {
-                *started.borrow_mut() = true;
-                spawn_local(async move {
-                    let Ok(Some(choice)) = invoke::<Option<String>>("first_run", json!({"take": true})).await else {
-                        return;
-                    };
-                    // "No models": the person has them elsewhere, so nothing is fetched into the default
-                    // folder; the Drama-3 runtime comes once that folder is set, from the ticked list.
-                    if choice == "none" {
-                        notice.set(Some(ModelNotice::Info(lang.t(
-                            "เลือก \"ไม่โหลดโมเดล\" ไว้: ตั้งโฟลเดอร์ Models ที่มีอยู่ใน ตั้งค่า → โมเดล ก่อน แล้วกลับมาที่นี่ ติ๊กเฉพาะที่ยังขาด (เช่น Drama-3 Thai runtime) แล้วกด ถัดไป",
-                            "You chose \"No models\": set your existing Models folder in Settings → Models first, then come back, tick only what is missing (such as the Drama-3 Thai runtime) and press Next.",
-                        ).into())));
-                        return;
-                    }
-                    let mut queue: Vec<ModelEntry> = report
-                        .entries
-                        .iter()
-                        .filter(|entry| entry.bytes.is_none() && downloadable(entry))
-                        .filter(|entry| choice == "all" || entry.needed)
-                        .cloned()
-                        .collect();
-                    queue.sort_by_key(|entry| (category_of(entry), entry.name.clone()));
-                    let mut steps: Vec<(String, Step)> =
-                        queue.iter().map(|entry| (entry.name.clone(), Step::Waiting)).collect();
-                    if steps.is_empty() {
-                        return;
-                    }
-                    *stop.borrow_mut() = false;
-                    fast.set(steps.clone());
-                    notice.set(None);
-                    for (index, entry) in queue.iter().enumerate() {
-                        if *stop.borrow() {
-                            for step in &mut steps[index..] {
-                                step.1 = Step::Stopped;
-                            }
-                            break;
-                        }
-                        steps[index].1 = Step::Running;
-                        fast.set(steps.clone());
-                        progress.set(None);
-                        busy.set(Some(entry.file.clone()));
-                        let args = json!({"root":root,"folder":entry.folder,"file":entry.file});
-                        steps[index].1 = match invoke::<Value>("download_model_file", args).await {
-                            Ok(_) => Step::Done,
-                            Err(_) if *stop.borrow() => Step::Stopped,
-                            Err(error) => Step::Failed(error),
-                        };
-                        fast.set(steps.clone());
-                    }
-                    fast.set(steps);
-                    busy.set(None);
-                    progress.set(None);
-                    change.emit(());
-                });
-            }
-            || ()
-        });
-    }
     let report = inventory
         .as_ref()
         .filter(|(root, _)| root == &props.root)
@@ -398,6 +339,29 @@ pub fn model_library(props: &LibraryProps) -> Html {
                 }
                 if let Some(report) = report {
                     <p class="muted path-text" title={report.root.clone()}>{&report.root}</p>
+                    <div class="notice model-howto">
+                        <p><strong>{lang.t("โหลดโมเดลเอง แล้ววางในโฟลเดอร์ Models", "Download models yourself, then drop them in the Models folder")}</strong></p>
+                        <ol>
+                            <li>{lang.t("กด \"หน้าโหลด ↗\" ของโมเดลที่ต้องการ อ่านไลเซนส์บนหน้านั้น แล้วกดดาวน์โหลดไฟล์", "Press \"Download page ↗\" of a model, read its license on that page, then download the file")}</li>
+                            <li>{lang.t("วางไฟล์ไว้ในโฟลเดอร์ Models ได้เลย ไม่ต้องสร้างโฟลเดอร์ย่อย", "Drop the file into the Models folder as it is: no sub-folders needed")}</li>
+                            <li>{lang.t("กด สแกนใหม่ แอปตรวจขนาดไฟล์แล้วย้ายเข้าที่ให้เอง", "Press Rescan: the app checks the file and puts it in place")}</li>
+                        </ol>
+                        <p class="muted">{lang.t("ขั้นต่ำสำหรับสร้างวิดีโอ: 4 รายการที่ขึ้นว่า \"ต้องมี\" ในหมวดวิดีโอ ตัวอ่านพรอมต์ และ VAE (ราว 51 GB) ที่เหลือเป็นตัวเสริม",
+                            "Minimum for video: the 4 items marked \"Required\" under Video, Text encoder and VAE (about 51 GB). Everything else is an extra.")}</p>
+                        <button type="button" class="small" disabled={props.root != props.saved_root} onclick={open_models.clone()}>{lang.t("📁 เปิดโฟลเดอร์ Models", "📁 Open the Models folder")}</button>
+                    </div>
+                    if !report.placed.is_empty() {
+                        <div class="notice">
+                            <p>{lang.t("ย้ายไฟล์ที่โหลดมาเข้าที่แล้ว:", "Moved these downloaded files into place:")}</p>
+                            <ul class="muted">{for report.placed.iter().map(|item| html!{<li>{item}</li>})}</ul>
+                        </div>
+                    }
+                    if !report.problems.is_empty() {
+                        <div class="notice">
+                            <p role="alert" class="error-text">{lang.t("ไฟล์เหล่านี้ยังจัดเข้าที่ไม่ได้:", "These files could not be placed:")}</p>
+                            <ul class="muted">{for report.problems.iter().map(|item| html!{<li>{item}</li>})}</ul>
+                        </div>
+                    }
                     {fast_bar(report, lang, can_manage, busy.is_some() && fast.iter().any(|(_, step)| *step == Step::Running),
                         &fast, &fast_install, &stop_download, &picked, &category, &|entry: &ModelEntry| model_action(entry, true), &explained,
                         &|entry: &ModelEntry| reveal(entry), &refresh_bar, report.free_bytes)}
@@ -454,7 +418,7 @@ pub fn model_library(props: &LibraryProps) -> Html {
                                      } else if !entry.manual_install && !entry.consent && entry.source.is_some() {
                                          <button type="button" class="small" disabled={!can_manage} onclick={model_action(entry,false)}>{lang.t("ดาวน์โหลด", "Download")}</button>
                                      } else if let Some(source)=&entry.source {
-                                         <a href={source.clone()} target="_blank" rel="noopener noreferrer">{lang.t("ติดตั้งเอง ↗", "Install manually ↗")}</a>
+                                         <a href={source.clone()} target="_blank" rel="noopener noreferrer">{lang.t("หน้าโหลด ↗", "Download page ↗")}</a>
                                      }
                                 </div>
                             }})}
@@ -617,12 +581,10 @@ fn fast_bar(
         let can = downloadable(entry);
         let badge = if have {
             lang.t("มีแล้ว", "Installed")
-        } else if !can {
-            lang.t("ติดตั้งเอง", "By hand")
         } else if entry.needed {
-            lang.t("ค่าเริ่มต้น", "Default")
+            lang.t("ต้องมี", "Required")
         } else {
-            lang.t("เลือกเอง", "Optional")
+            lang.t("เสริม", "Extra")
         };
         let open = explained.as_deref() == Some(key.as_str());
         let explain = {
@@ -648,6 +610,11 @@ fn fast_bar(
                     }
                 } else {
                     <span class="item-badge">{badge}</span>
+                    if !can && let Some(source) = &entry.source {
+                        <a class="item-get" href={source.clone()} target="_blank" rel="noopener noreferrer"
+                            title={lang.t("ไปหน้าโหลดจริงของโมเดลนี้ อ่านไลเซนส์ที่นั่น", "Go to this model's own download page and read its license there")}>
+                            {lang.t("หน้าโหลด ↗", "Download page ↗")}</a>
+                    }
                 }
                 if open {
                     <div class="item-guide">
@@ -661,7 +628,7 @@ fn fast_bar(
                         <p class="muted">{format!("{} · {}", entry.file.rsplit(['\\', '/']).next().unwrap_or(&entry.file), entry.expected_bytes.or(entry.bytes).map(gib).unwrap_or_default())}</p>
                         <p class="muted">{format!("{license} · {usage}")}</p>
                         if let Some(source) = &entry.source {
-                            <a href={source.clone()} target="_blank" rel="noopener noreferrer">{lang.t("หน้าต้นทาง ↗", "Source page ↗")}</a>
+                            <a href={source.clone()} target="_blank" rel="noopener noreferrer">{if can {lang.t("หน้าต้นทาง ↗", "Source page ↗")} else {lang.t("หน้าโหลด ↗", "Download page ↗")}}</a>
                         }
                     </div>
                 }
@@ -671,8 +638,9 @@ fn fast_bar(
     html! {
         <div class="fast-install install-checklist">
             <div class="install-head">
-                <button type="button" class="primary small" disabled={!can_manage || queue.is_empty() || running} onclick={start(queue)}>
-                    {lang.t("ถัดไป · ติดตั้งที่เลือก", "Next · install ticked")}
+                <button type="button" class="primary small" disabled={!can_manage || queue.is_empty() || running} onclick={start(queue)}
+                    title={lang.t("แอปโหลดให้เฉพาะ runtime (ตัวรันเสียง) โมเดลต้องโหลดเองจากหน้าโหลด", "The app downloads only runtimes (speech engines); models come from their download pages")}>
+                    {lang.t("ถัดไป · โหลด runtime ที่ติ๊ก", "Next · get ticked runtimes")}
                 </button>
                 <small class="muted">{fast_summary(report, &ticks, lang)}</small>
                 <small class="muted">{format!("{} {}", lang.t("ว่าง", "Free"), free.map(gib).unwrap_or_else(|| "—".into()))}</small>
@@ -702,8 +670,8 @@ fn fast_bar(
                 })}
             </div>
             <p class="install-hint muted">{lang.t(
-                "กดที่ชื่อเพื่อดูว่าโมเดลคืออะไร",
-                "Click a name to see what the model is"
+                "กดที่ชื่อเพื่อดูว่าโมเดลคืออะไร · \"ต้องมี\" = ขั้นต่ำ · \"เสริม\" = ไม่บังคับ",
+                "Click a name to see what the model is · \"Required\" = the minimum · \"Extra\" = optional"
             )}</p>
             if !steps.is_empty() {
                 <ul class="fast-queue">
@@ -722,7 +690,6 @@ fn fast_bar(
 }
 
 enum ModelNotice {
-    Info(String),
     Working(bool, String),
     Complete(bool),
     Error(String),
@@ -731,7 +698,6 @@ enum ModelNotice {
 impl ModelNotice {
     fn view(&self, lang: Lang) -> Html {
         let message = match self {
-            Self::Info(text) => text.clone(),
             Self::Working(true, name) => format!("{} {name}…", lang.t("กำลังนำไฟล์ออก", "Removing")),
             Self::Working(false, name) => {
                 format!("{} {name}…", lang.t("กำลังดาวน์โหลด", "Downloading"))

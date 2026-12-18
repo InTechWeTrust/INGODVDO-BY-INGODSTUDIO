@@ -718,6 +718,12 @@ pub struct ModelInventory {
     /// Folders and files at the top of the Models folder that are not a kind folder.
     #[serde(default)]
     pub unsorted: Vec<String>,
+    /// Downloaded model files this scan moved from the top of the Models folder into place.
+    #[serde(default)]
+    pub placed: Vec<String>,
+    /// Downloaded files with a model's name that could not be placed, and why.
+    #[serde(default)]
+    pub problems: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]

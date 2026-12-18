@@ -26,11 +26,9 @@ cargo test --locked -p ingodvdo basalt_install::tests
 
 ## โมเดลและข้อจำกัด
 
-ผู้ใช้สั่งติดตั้งโมเดลแยกต่างหาก แอปจะตรวจไฟล์ที่มีอยู่ก่อนเพื่อหลีกเลี่ยงการดาวน์โหลดซ้ำ การติดตั้งใหม่ใช้ [Qwen4-35B-A3B-NVFP4.basalt จาก jesdga](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/tree/fde27ca96fb02865c677d689a453ae23e826ddfb) ขนาด 34,384,266,513 ไบต์ ภายใต้ Apache 2.0 ตรวจขนาดและ SHA-256 ก่อนนำไฟล์ไปใช้ และไม่เขียนทับไฟล์เดิม รองรับไฟล์จาก [รุ่นเดิม 8d5b276](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/tree/8d5b27684bcfd9c4950f443ac727a8802716aa4d) เมื่อแฮชตรงกันด้วย
+ผู้ใช้โหลดโมเดลเอง (แอปไม่ดาวน์โหลด) ใช้ [Qwen4-35B-A3B-NVFP4.basalt จาก jesdga](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/tree/fde27ca96fb02865c677d689a453ae23e826ddfb) ขนาด 34,384,266,513 ไบต์ ภายใต้ Apache 2.0 ตรวจขนาดและ SHA-256 ก่อนนำไฟล์ไปใช้ และไม่เขียนทับไฟล์เดิม รองรับไฟล์จาก [รุ่นเดิม 8d5b276](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/tree/8d5b27684bcfd9c4950f443ac727a8802716aa4d) เมื่อแฮชตรงกันด้วย
 
-ค่าเริ่มต้นสำหรับไฟล์ใหม่อยู่ใต้ `Models\LLM\Qwen4-35B-A3B-NVFP4-Basalt-fde27ca` ในโฟลเดอร์ Models ที่ตั้งไว้ (ค่าเริ่มต้นคือ `models\` ในโฟลเดอร์โปรแกรม) หรือเลือกโฟลเดอร์อื่นก่อนดาวน์โหลด หรือชี้ไฟล์ `.basalt` ที่มีอยู่แล้วในตั้งค่าสมอง เลือกไดรฟ์ที่ว่างอย่างน้อย 35 GB และรองรับไฟล์ขนาดใหญ่ เช่น NTFS หรือ exFAT แอปจะปฏิเสธ FAT32 ก่อนเริ่มดาวน์โหลด การตรวจไฟล์ครั้งแรกอาจใช้เวลาตามความเร็ว SSD และ CPU
-
-บน Windows แอปเปลี่ยนชื่อไฟล์ที่ตรวจแฮชผ่านแล้วในโฟลเดอร์เดิมด้วย [MoveFileW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefilew) หากมีกระบวนการอื่นสร้างไฟล์ชื่อนี้ระหว่างดาวน์โหลด แอปจะเก็บไฟล์เดิมและแจ้งตำแหน่งไฟล์ที่ตรวจผ่านแล้วซึ่งยังลงท้ายด้วย `.incomplete` เพื่อให้เก็บกลับเป็นไฟล์ `.basalt` แยกไว้ได้
+วางไฟล์ที่โหลดมาไว้บนสุดของโฟลเดอร์ Models (ค่าเริ่มต้นคือ `models\` ในโฟลเดอร์โปรแกรม) แล้วกด สแกนใหม่ ในหน้าโมเดล แอปตรวจขนาดแล้วย้ายเข้า `Models\LLM\Qwen4-35B-A3B-NVFP4-Basalt-fde27ca` ให้ หรือชี้ไฟล์ `.basalt` ที่อยู่ที่อื่นในตั้งค่าสมอง ใช้ไดรฟ์ที่รองรับไฟล์ใหญ่ เช่น NTFS หรือ exFAT การตรวจไฟล์ครั้งแรกอาจใช้เวลาตามความเร็ว SSD และ CPU
 
 Basalt ชุดนี้ต้องใช้ GPU NVIDIA Blackwell รุ่น sm_120, ไดรเวอร์ที่เหมาะสม และ CUDA 13 พร้อม cuBLAS ซึ่งต้องติดตั้งแยก ดู [ข้อกำหนด Windows ของ Basalt](https://github.com/jesdga95/basalt/blob/v0.7.3/docs/platforms.md#release-archives) และ [แผนการใช้หน่วยความจำของ Qwen4](https://github.com/jesdga95/basalt/blob/v0.7.3/docs/models/qwen4-35b-a3b.md#memory-and-cards) เป้าหมาย VRAM 8 GB และ RAM 16 GB ของงานวิดีโอไม่ได้รับรองว่าโมเดลภาษานี้จะทำงานได้ในงบเดียวกัน
 

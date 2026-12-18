@@ -61,7 +61,7 @@ ol.steps li{margin:3pt 0}
     <li class="sec"><a href="#s1">1. INGODVDO คืออะไร<span class="dots"></span><span class="pg"></span></a></li>
     <li class="sec"><a href="#s2">2. เครื่องที่ใช้ได้ (สเปค)<span class="dots"></span><span class="pg"></span></a></li>
     <li class="sec"><a href="#s3">3. ดาวน์โหลดและติดตั้ง<span class="dots"></span><span class="pg"></span></a></li>
-    <li class="sec"><a href="#s4">4. เลือกโมเดล: ต้องโหลดทุกตัวไหม<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="sec"><a href="#s4">4. โมเดล: โหลดเองจากหน้าเว็บ วางในโฟลเดอร์เดียว<span class="dots"></span><span class="pg"></span></a></li>
     <li class="sec"><a href="#s5">5. ตั้งค่าครั้งแรก: สมอง, GPT Image, FFmpeg<span class="dots"></span><span class="pg"></span></a></li>
     <li class="sec"><a href="#s6">6. เริ่มทำคลิปแรก (ขั้นตอนการทำงาน)<span class="dots"></span><span class="pg"></span></a></li>
     <li class="sec"><a href="#s7">7. GODO ผู้ช่วยในแอป<span class="dots"></span><span class="pg"></span></a></li>
@@ -76,8 +76,8 @@ ol.steps li{margin:3pt 0}
     <li class="q"><a href="#q6">Q6. ผลงานขึ้นกับ RAM หรือ VRAM แค่ไหน<span class="dots"></span><span class="pg"></span></a></li>
     <li class="q"><a href="#q7">Q7. ต้องมีพื้นที่ดิสก์เท่าไร รันบน HDD ได้ไหม<span class="dots"></span><span class="pg"></span></a></li>
     <li class="q"><a href="#q8">Q8. ต้องติดตั้งโมเดลทั้งหมดก่อนถึงจะใช้ได้ไหม<span class="dots"></span><span class="pg"></span></a></li>
-    <li class="q"><a href="#q9">Q9. "โมเดลมาตรฐาน" กับ "ครบทุกโมเดล" (295 GB) ต่างกันอย่างไร<span class="dots"></span><span class="pg"></span></a></li>
-    <li class="q"><a href="#q10">Q10. โหลดโมเดลไม่สำเร็จ / อยากโหลดเอง ต้องวางไว้โฟลเดอร์ไหน<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q9">Q9. "ต้องมี" กับ "เสริม" ต่างกันอย่างไร<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q10">Q10. โหลดโมเดลมาแล้ว ต้องวางไว้ที่ไหน<span class="dots"></span><span class="pg"></span></a></li>
     <li class="q"><a href="#q11">Q11. "เอเจนต์" ที่แนะนำให้ปรึกษาคืออะไร<span class="dots"></span><span class="pg"></span></a></li>
     <li class="q"><a href="#q12">Q12. ต้องตั้งค่าอะไรบ้าง สมองกับภาพอยู่เมนูไหน<span class="dots"></span><span class="pg"></span></a></li>
     <li class="q"><a href="#q13">Q13. ตั้งสมองแล้วลองสามตัว ผลเหมือนกันหมด<span class="dots"></span><span class="pg"></span></a></li>
@@ -134,9 +134,9 @@ ol.steps li{margin:3pt 0}
 <ol class="steps">
 <li>เปิดหน้า <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO">GitHub ของ INGODVDO</a> กดลิงก์แรก <b>INGODVDO_x64-setup.exe</b> (ราว 18 MB ลิงก์นี้ให้รุ่นล่าสุดเสมอ)<br>
 ลิงก์ตรง: <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe">releases/latest/download/INGODVDO_x64-setup.exe</a></li>
-<li>รันตัวติดตั้ง เลือกโฟลเดอร์ (แนะนำ <code>D:\Programs\INGODVDO-INGODSTUDIO\app</code>) และเลือกชุดโมเดล (ดูหัวข้อ 4)</li>
+<li>รันตัวติดตั้ง เลือกโฟลเดอร์ (แนะนำ <code>D:\Programs\INGODVDO-INGODSTUDIO\app</code>) </li>
 <li>ตัวติดตั้งโหลด runtime ให้เองราว 0.8 GB (Tela, สมอง GODO, ตัวแยกเสียง) ต้องต่อเน็ตไว้</li>
-<li>เปิดแอปครั้งแรก หน้าโมเดลเปิดเองและเริ่มโหลดชุดที่เลือก หยุดแล้วต่อได้</li>
+<li>โหลดโมเดลจากหน้าโหลดของแต่ละตัว วางในโฟลเดอร์ Models แล้วกด สแกนใหม่ ในหน้าโมเดล (ดูหัวข้อ 4)</li>
 <li>ตั้ง FFmpeg/FFprobe ใน <b>ตั้งค่า</b></li>
 <li>แอปตรวจรุ่นใหม่จาก GitHub ทุกครั้งที่เปิด กดอัปเดตได้ในแอป</li>
 </ol>
@@ -147,22 +147,39 @@ ol.steps li{margin:3pt 0}
 
 <!-- ============ 4 ============ -->
 <section>
-<h2 id="s4">4. เลือกโมเดล: ต้องโหลดทุกตัวไหม</h2>
-<p><b>ไม่ต้อง</b> โหลดเฉพาะตัวที่งานและเครื่องของคุณต้องใช้ ตอนติดตั้งมีสามตัวเลือก:</p>
+<h2 id="s4">4. โมเดล: โหลดเองจากหน้าเว็บ วางในโฟลเดอร์เดียว</h2>
+<p>แอปไม่โหลดโมเดลให้ ในหน้า <b>โมเดล</b> (แถบซ้าย) ทุกรายการมีลิงก์ <b>หน้าโหลด ↗</b> ไปหน้าจริงของโมเดล อ่านไลเซนส์บนหน้านั้นแล้วกดดาวน์โหลด
+วางไฟล์ไว้ในโฟลเดอร์ Models ได้เลย <b>ไม่ต้องสร้างโฟลเดอร์ย่อย</b> แล้วกด <b>สแกนใหม่</b> แอปตรวจขนาดไฟล์แล้วย้ายเข้าที่ให้เอง</p>
+<h3>สร้างวิดีโอ: ขั้นต่ำที่ต้องมี 4 ไฟล์ (~51 GB) ป้าย "ต้องมี"</h3>
 <table>
-<tr><th>ตัวเลือก</th><th>ขนาด</th><th>เหมาะกับ</th></tr>
-<tr><td>1. โมเดลมาตรฐาน (แนะนำ)</td><td>~139 GB · 19 รายการ</td><td>เริ่มใช้งานได้ครบทุกหน้า</td></tr>
-<tr><td>2. ไม่โหลดโมเดล</td><td>0</td><td>มีโมเดลอยู่แล้ว หรืออยากเลือกเองทีละตัว</td></tr>
-<tr><td>3. ครบทุกโมเดล</td><td>~295 GB · 31 รายการ</td><td>ทุกขนาด INT8 / INT4 / NVFP4, Drama-3 Max, สมอง GODO ในเครื่อง</td></tr>
+<tr><th>ไฟล์</th><th>ขนาด</th><th>ใช้ทำอะไร</th></tr>
+<tr><td><a href="https://huggingface.co/TenStrip/10Eros-Max/blob/e2411fbe43e7a4629e271aba9aad68fe3a5c0137/10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors">10Eros_Max_8stepTurbo …int8</a></td><td>20.2 GB</td><td>โมเดลวิดีโอหลัก ใช้ได้ทั้งพรอมต์ ภาพแรก/สุดท้าย และภาพอ้างอิง</td></tr>
+<tr><td><a href="https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors">qwen3vl_32b_minimax_h3_int8_convrot</a></td><td>27.1 GB</td><td>ตัวอ่านพรอมต์ ใช้ได้ทุกการ์ด</td></tr>
+<tr><td><a href="https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/vae/minimax_h3_video_vae_int8_convrot.safetensors">minimax_h3_video_vae_int8_convrot</a></td><td>2.8 GB</td><td>VAE ภาพ</td></tr>
+<tr><td><a href="https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/vae/minimax_h3_audio_vae_fp32.safetensors">minimax_h3_audio_vae_fp32</a></td><td>0.6 GB</td><td>VAE เสียง</td></tr>
 </table>
+<h3>เสียงและซับ: มาตรฐานอย่างละ 1</h3>
+<table>
+<tr><th>โมเดล</th><th>ขนาด</th><th>ใช้ทำอะไร</th></tr>
+<tr><td><a href="https://huggingface.co/audio-cpp/audio.cpp-gguf/blob/d10b30545a7488e023baf7e34833c26a431734d7/VoxCPM2-GGUF/voxcpm2-q8_0.gguf">VoxCPM2 · voxcpm2-q8_0.gguf</a></td><td>3.0 GB</td><td>ตัวสร้างเสียงมาตรฐาน ไทยและหลายภาษา (runtime แอปโหลดให้: กด ถัดไป ในหน้าโมเดล)</td></tr>
+<tr><td><a href="https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205/tree/3791e157165e9f72d1c7010858de5228203be860">OpenThai2.1 ASR Edge</a></td><td>0.14 GB · 7 ไฟล์</td><td>ซับไทย: LICENSE, NOTICE และในโฟลเดอร์ onnx 5 ไฟล์</td></tr>
+<tr><td><a href="https://huggingface.co/onnx-community/whisper-large-v3-ONNX/tree/3b6257ad5e67aa523c7c07f4fea04d445eecc4a6">Whisper large-v3 int8</a></td><td>1.8 GB · 5 ไฟล์</td><td>ซับภาษาอื่น: config.json, added_tokens.json, vocab.json และ encoder/decoder int8 ในโฟลเดอร์ onnx</td></tr>
+</table>
+<h3>ตัวเสริม (ป้าย "เสริม" ไม่บังคับ)</h3>
+<ul>
+<li><b>H3 มาตรฐาน</b> FL2VA / Ref2VA INT8 (21 GB ต่อไฟล์) และตัวเร่ง pi-H3, Pika Flex LoRA</li>
+<li><b>รุ่นเล็ก</b> INT4 (ทุกการ์ด) และ NVFP4 (RTX 50) สำหรับการ์ด VRAM น้อย</li>
+<li><b>ภาพนิ่ง</b> H3 Image + Image VAE, LoRA Seedream · <b>อัปสเกล</b> RelayVSR ×2 / ×4 · <b>สลับคน</b> Viggle Remake</li>
+<li><b>อื่น ๆ</b> TAEH3 (พรีวิวสดคม), MoveNet (ท่าทาง), Drama-3 Thai (เสียงไทยของ SanookAi), Qwen4 Basalt (สมอง GODO ในเครื่อง)</li>
+</ul>
 <h3>วิธีเลือกให้พอดีเครื่อง</h3>
 <ul>
-<li>งานทั่วไป (คลิปเล่าเรื่อง ดราม่า) ไม่ต้องใช้สเปคสูง โหลดแค่ตัวจำเป็น เครื่องจะไม่หนัก</li>
+<li>งานทั่วไป (คลิปเล่าเรื่อง ดราม่า) โหลดแค่ขั้นต่ำกับเสียงมาตรฐานก็พอ</li>
 <li>งานแอคชั่น/ต่อสู้ ใช้เครื่องมือเยอะกว่า ต้องการการ์ดและพื้นที่มากกว่า</li>
 <li>การ์ด VRAM น้อย เลือกรุ่นเล็ก (INT4 / NVFP4) แทน INT8</li>
-<li>ถ้าไม่แน่ใจ ถามเอเจนต์ AI ในเครื่อง (หัวข้อ <a href="#q11">Q11</a>) ว่า "เครื่องสเปคนี้ ทำงานแบบนี้ ควรโหลดตัวไหน" แล้วสั่งให้มันช่วยติดตั้ง</li>
+<li>ถ้าไม่แน่ใจ ถามเอเจนต์ AI ในเครื่อง (หัวข้อ <a href="#q11">Q11</a>) ว่า "เครื่องสเปคนี้ ทำงานแบบนี้ ควรโหลดตัวไหน"</li>
 </ul>
-<figure><img src="../images/models.png" alt="Models"><figcaption>หน้าโมเดล: ติ๊กเฉพาะตัวที่ต้องการ แล้วกด ถัดไป</figcaption></figure>
+<figure><img src="../images/models.png" alt="Models"><figcaption>หน้าโมเดล: กด หน้าโหลด ↗ โหลดไฟล์ วางในโฟลเดอร์ Models แล้วกด สแกนใหม่</figcaption></figure>
 <p class="back"><a href="#toc">↑ กลับสารบัญ</a></p>
 </section>
 
@@ -281,26 +298,26 @@ GODO เปลี่ยนการตั้งค่าหรือลบโป
 <p>คุณภาพภาพหลัก ๆ มาจาก <b>ภาพเรฟ prompt และโมเดล</b> ที่เลือก VRAM มากทำให้ใช้ตัวเลือกได้เยอะขึ้น (โมเดลใหญ่ ความละเอียดสูง คลิปยาว) การ์ดรุ่นใหม่ทำให้เจนเร็วขึ้น RAM ช่วยให้โหลดโมเดลได้ลื่นขึ้น</p></div>
 
 <div class="qa" id="q7"><h3>Q7. ต้องมีพื้นที่ดิสก์เท่าไร รันบน HDD ได้ไหม</h3>
-<p>ตัวแอปหลังติดตั้งราว 1.3 GB บวกโมเดล: มาตรฐาน ~139 GB, ครบทุกตัว ~295 GB หรือเลือกเองน้อยกว่านั้น
+<p>ตัวแอปหลังติดตั้งราว 1.3 GB บวกโมเดล: ขั้นต่ำสำหรับวิดีโอ ~51 GB บวกเสียงและซับมาตรฐาน ~5 GB ตัวเสริมแต่ละตัวเพิ่มตามที่เลือก
 ใช้ HDD ได้แต่จะ<b>ช้ามาก</b> (โหลดโมเดลเข้าหน่วยความจำนาน) แนะนำวางโฟลเดอร์ Models ไว้บน SSD</p></div>
 
 <div class="qa" id="q8"><h3>Q8. ต้องติดตั้งโมเดลทั้งหมดก่อนถึงจะใช้ได้ไหม</h3>
-<p>ไม่ต้อง ขึ้นกับงานของคุณ โหลดทุกตัวจะหนักเครื่องและเปลืองพื้นที่ ทีมโหลดครบเพราะทำงานแอคชั่นและเครื่องรับไหว ถ้าพื้นที่พอจะโหลดครบชุดก็ได้ ดู<a href="#s4">หัวข้อ 4</a></p></div>
+<p>ไม่ต้อง ขึ้นกับงานของคุณ โหลดทุกตัวจะหนักเครื่องและเปลืองพื้นที่ ขั้นต่ำคือ 4 ไฟล์ที่ขึ้นว่า "ต้องมี" ที่เหลือเป็นตัวเสริม ทีมโหลดครบเพราะทำงานแอคชั่นและเครื่องรับไหว ดู<a href="#s4">หัวข้อ 4</a></p></div>
 
-<div class="qa" id="q9"><h3>Q9. "โมเดลมาตรฐาน" กับ "ครบทุกโมเดล" (295 GB) ต่างกันอย่างไร</h3>
-<p><b>มาตรฐาน</b> (~139 GB, 19 รายการ) พอให้ใช้ได้ทุกหน้า <b>ครบทุกโมเดล</b> (~295 GB, 31 รายการ) เพิ่มโมเดลทุกขนาด INT8 / INT4 / NVFP4, Drama-3 Max และสมอง GODO ในเครื่อง ส่วนใหญ่เลือกมาตรฐาน หรือเลือก "ไม่โหลด" แล้วติ๊กเองทีละตัว</p></div>
+<div class="qa" id="q9"><h3>Q9. "ต้องมี" กับ "เสริม" ต่างกันอย่างไร</h3>
+<p><b>ต้องมี</b> คือ 4 ไฟล์ขั้นต่ำสำหรับสร้างวิดีโอ (~51 GB) ส่วนเสียงและซับมาตรฐานคือ VoxCPM2, OpenThai และ Whisper อย่างละตัว <b>เสริม</b> คือทุกอย่างที่เหลือ (รุ่นเล็ก INT4 / NVFP4, ภาพนิ่ง, อัปสเกล, Drama-3, สมอง GODO ในเครื่อง ฯลฯ) โหลดเพิ่มเมื่องานต้องใช้</p></div>
 
-<div class="qa" id="q10"><h3>Q10. โหลดโมเดลไม่สำเร็จ / อยากโหลดเอง ต้องวางไว้โฟลเดอร์ไหน</h3>
+<div class="qa" id="q10"><h3>Q10. โหลดโมเดลมาแล้ว ต้องวางไว้ที่ไหน</h3>
 <ul>
-<li>เช็กพื้นที่ดิสก์ก่อน (ชุดเต็มใหญ่มาก) แล้วกดโหลดต่อในหน้าโมเดล การโหลดหยุดแล้วต่อได้</li>
-<li>เลือกโหลดเฉพาะที่ต้องใช้ แทนการโหลดทั้งหมดในครั้งเดียว</li>
+<li>วางไว้ในโฟลเดอร์ Models ได้เลย ไม่ต้องสร้างโฟลเดอร์ย่อย (ค่าเริ่มต้นคือ <code>models\</code> ข้างโฟลเดอร์ <code>app\</code> ดูหรือย้ายได้ที่ <b>ตั้งค่า → โฟลเดอร์ Models</b> หรือกด <b>📁 เปิดโฟลเดอร์ Models</b> ในหน้าโมเดล)</li>
+<li>กด <b>สแกนใหม่</b> ในหน้าโมเดล แอปตรวจขนาดไฟล์ (ไฟล์เล็กตรวจ SHA-256 ด้วย) แล้วย้ายเข้าโฟลเดอร์ LLM · Diffusion · ASR · TTS · Audio ให้เอง</li>
+<li>ถ้าแอปขึ้นว่าขนาดไม่ตรง แปลว่าโหลดไม่ครบ ลบแล้วโหลดใหม่</li>
 <li>runtime โหลดไม่ครบ: <b>ตั้งค่า → ติดตั้ง runtime ให้อัตโนมัติ</b></li>
-<li>โหลดเอง: ดูตำแหน่งที่ <b>ตั้งค่า → โฟลเดอร์ Models</b> (ค่าเริ่มต้นคือ <code>models\</code> ข้างโฟลเดอร์ <code>app\</code>) ข้างในแยกเป็น LLM · Diffusion · ASR · TTS · Audio · Other วางไฟล์ตามประเภทแล้วกดสแกนในหน้าโมเดล</li>
 </ul></div>
 
 <div class="qa" id="q11"><h3>Q11. "เอเจนต์" ที่แนะนำให้ปรึกษาคืออะไร</h3>
 <p>คือผู้ช่วย AI ที่ติดตั้งในคอม และอ่านสเปคเครื่องได้เอง เช่น Antigravity, Codex, OpenCode, Claude Code
-บอกมันว่า "เครื่องนี้ ทำงานแบบนี้ ควรโหลดโมเดลตัวไหน ช่วยติดตั้งและตั้งค่าให้หน่อย"
+บอกมันว่า "เครื่องนี้ ทำงานแบบนี้ ควรโหลดโมเดลตัวไหน ช่วยตั้งค่าให้หน่อย"
 ถ้าไม่มี ถาม ChatGPT ได้ (บอกสเปคเครื่องเอง) และในแอปมี <a href="#s7">GODO</a> ช่วยสั่งงานอยู่แล้ว</p></div>
 
 <div class="qa" id="q12"><h3>Q12. ต้องตั้งค่าอะไรบ้าง สมองกับภาพอยู่เมนูไหน</h3>

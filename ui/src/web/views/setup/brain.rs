@@ -59,19 +59,16 @@ mod panel {
         Plan,
         Check,
         Logout,
-        Install,
     }
 
     enum Feedback {
         Message(String),
-        Installed(String),
     }
 
     #[derive(Clone)]
     struct Panel {
         lang: Lang,
         draft: UseStateHandle<BrainSettings>,
-        folder: UseStateHandle<String>,
         busy: UseStateHandle<bool>,
         message: UseStateHandle<Result<String, String>>,
         progress: UseStateHandle<Option<(u64, u64)>>,
@@ -124,19 +121,6 @@ mod panel {
                 panel.busy.set(true);
                 spawn_local(async move {
                     let outcome = panel.request(task).await.map(|feedback| match feedback {
-                        Feedback::Installed(path) => {
-                            panel.draft.set(BrainSettings {
-                                basalt_model: path,
-                                ..(*panel.draft).clone()
-                            });
-                            panel
-                                .lang
-                                .t(
-                                    "ตรวจไฟล์แล้ว กดบันทึกการตั้งค่าเพื่อใช้โมเดลนี้",
-                                    "Verified. Save settings to use this model.",
-                                )
-                                .into()
-                        }
                         Feedback::Message(text) => text,
                     });
                     panel.message.set(outcome);
@@ -201,12 +185,6 @@ mod panel {
                     invoke::<()>("subscription_logout", command).await?;
                     self.models.set(Vec::new());
                     lang.t("ออกจากระบบ ChatGPT แล้ว", "Signed out of ChatGPT.").into()
-                }
-                Task::Install => {
-                    let folder = (!self.folder.is_empty()).then_some(self.folder.as_str());
-                    return invoke::<String>("install_qwen4", json!({"folder":folder}))
-                        .await
-                        .map(Feedback::Installed);
                 }
                 Task::Plan => {
                     let plan = invoke::<Value>("brain_plan", json!({"brain":&*self.draft})).await?;
@@ -399,13 +377,12 @@ mod panel {
                         <label class="field">{lang.t("พาธเต็มของไฟล์โมเดล Basalt","Absolute path to the Basalt model file")}
                             <input name="basalt_model" type="text" spellcheck="false" value={draft.basalt_model.clone()} oninput={model}/>
                         </label>
-                        <PathField {lang} kind="folder" name="install_folder"
-                            label={lang.t(r"โฟลเดอร์ติดตั้ง (ค่าเริ่มต้น: โฟลเดอร์ LLM ในโฟลเดอร์ Models ของแอป)",r"Installation folder (default: the LLM folder in the app's Models folder)")}
-                            initial={(*self.folder).clone()}
-                            changed={let folder=self.folder.clone();Callback::from(move|path:String|folder.set(path))}/>
-                        <div><button type="button" onclick={self.submit(Task::Install)}>
-                            {lang.t("ดาวน์โหลดและตรวจ Qwen4 · ประมาณ 32 GiB","Download and verify Qwen4 · about 32 GiB")}
-                        </button></div>
+                        <small>{lang.t(
+                            "ไม่มีไฟล์? โหลด Qwen4-35B-A3B-NVFP4.basalt (ประมาณ 32 GiB) จากหน้าโมเดล วางในโฟลเดอร์ Models แล้วกด สแกนใหม่ ในหน้าโมเดล แอปย้ายเข้าโฟลเดอร์ LLM ให้เอง",
+                            "No file yet? Download Qwen4-35B-A3B-NVFP4.basalt (about 32 GiB) from its page, drop it in the Models folder and press Rescan on the Models page: the app moves it into the LLM folder."
+                        )}</small>
+                        <a href="https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/tree/main" target="_blank" rel="noopener noreferrer">
+                            {lang.t("หน้าโหลด Qwen4 Basalt ↗","Qwen4 Basalt download page ↗")}</a>
                     } else {
                         <p class="muted">{format!("localhost:1234 (llama-swap, LM Studio …) · {} {DEFAULT_PROMPT_MODEL}",lang.t("ชื่อโมเดล","model"))}</p>
                         <small>{lang.t("กำหนดชื่อโมเดลเองในตัวเลือกขั้นสูงด้านล่าง","Override local model names in Advanced settings below.")}</small>
@@ -421,7 +398,6 @@ mod panel {
         let pane = Panel {
             lang,
             draft: props.draft.clone(),
-            folder: use_state_eq(String::new),
             busy: use_state_eq(|| false),
             message: use_state_eq(|| Ok(String::new())),
             progress: use_state_eq(|| None),

@@ -20,17 +20,44 @@
 | | |
 | --- | --- |
 | ตัวติดตั้ง | ราว 18 MB ตัวโปรแกรมเปล่า ไม่มีโมเดลหรือมีเดีย ลิงก์นี้ให้รุ่นล่าสุดเสมอ ขนาดจริงทุกไบต์ดูได้ในหน้า Release |
-| ระหว่างติดตั้ง | ดาวน์โหลด runtime ให้เองราว **0.8 GB** (Tela, สมอง GODO, ตัวแยกเสียง Bandit v2) ไม่มี Python สำหรับเสียงแล้ว ข้อ 1 และ 3 แอปโหลด Drama-3 runtime 0.8 GB ตอนเปิดครั้งแรกด้วย (ข้อ 2 ติ๊กเองหลังตั้งโฟลเดอร์ Models) |
+| ระหว่างติดตั้ง | ดาวน์โหลด runtime ให้เองราว **0.8 GB** (Tela, สมอง GODO, ตัวแยกเสียง Bandit v2) ไม่มี Python สำหรับเสียง ไม่โหลดโมเดล (ดูหัวข้อโมเดลด้านล่าง) |
 | พื้นที่หลังติดตั้ง | ราว 1.3 GB ก่อนโหลดโมเดล |
 | SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (รุ่นล่าสุด) · ทุกรุ่น: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) |
 
-ตอนติดตั้งเลือกได้ว่าจะให้แอปโหลดโมเดลแค่ไหน (โหลดตอนเปิดแอปครั้งแรก ทีละตัว หยุดและต่อได้):
+### 🧠 โมเดล: โหลดเองจากหน้าเว็บ วางในโฟลเดอร์เดียว
 
-| ตัวเลือก | ขนาด | เหมาะกับ |
+แอปไม่โหลดโมเดลให้ กดลิงก์ไปหน้าจริงของแต่ละโมเดล อ่านไลเซนส์บนหน้านั้น แล้วกดดาวน์โหลดไฟล์
+วางไฟล์ไว้ในโฟลเดอร์ Models ได้เลย (ค่าเริ่มต้น `<โฟลเดอร์ INGODVDO…>\models`) **ไม่ต้องสร้างโฟลเดอร์ย่อย**
+เปิดแอป → หน้า **โมเดล** (แถบซ้าย) กด **สแกนใหม่** แอปตรวจขนาดไฟล์แล้วย้ายเข้าที่ให้เอง ลิงก์ชุดเดียวกันนี้อยู่ในหน้าโมเดลของแอปด้วย
+
+**1. สร้างวิดีโอ: ขั้นต่ำที่ต้องมี 4 ไฟล์ (~51 GB)**
+
+| ไฟล์ | ขนาด | ใช้ทำอะไร |
 | --- | ---: | --- |
-| 1. โมเดลมาตรฐาน (แนะนำ) | ~139 GB · 19 รายการ | เริ่มใช้งานครบทุกหน้า |
-| 2. ไม่โหลดโมเดล | 0 | มีโมเดลอยู่แล้ว ชี้โฟลเดอร์ Models ในแอปทีหลัง |
-| 3. ครบทุกโมเดล | ~295 GB · 31 รายการ | ทุกขนาด INT8 / INT4 / NVFP4, Drama-3 Max, สมอง GODO ในเครื่อง |
+| [10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors](https://huggingface.co/TenStrip/10Eros-Max/blob/e2411fbe43e7a4629e271aba9aad68fe3a5c0137/10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors) | 20.2 GB | โมเดลวิดีโอหลัก ใช้ได้ทั้งจากพรอมต์ ภาพแรก/ภาพสุดท้าย และภาพอ้างอิงตัวละคร |
+| [qwen3vl_32b_minimax_h3_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors) | 27.1 GB | ตัวอ่านพรอมต์ (ใช้ได้ทุกการ์ด) |
+| [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/vae/minimax_h3_video_vae_int8_convrot.safetensors) | 2.8 GB | VAE ภาพ |
+| [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/vae/minimax_h3_audio_vae_fp32.safetensors) | 0.6 GB | VAE เสียง |
+
+**2. เสียงและซับ: มาตรฐานอย่างละ 1**
+
+| โมเดล | ขนาด | ใช้ทำอะไร |
+| --- | ---: | --- |
+| [VoxCPM2 · voxcpm2-q8_0.gguf](https://huggingface.co/audio-cpp/audio.cpp-gguf/blob/d10b30545a7488e023baf7e34833c26a431734d7/VoxCPM2-GGUF/voxcpm2-q8_0.gguf) | 3.0 GB | ตัวสร้างเสียงมาตรฐาน ไทยและหลายภาษา CPU หรือ GPU (ตัวรัน audio.cpp แอปโหลดให้: กด **ถัดไป** ในหน้าโมเดล) |
+| [OpenThai2.1 ASR Edge](https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205/tree/3791e157165e9f72d1c7010858de5228203be860) | 0.14 GB · 7 ไฟล์ | ซับไทย: `LICENSE`, `NOTICE` และในโฟลเดอร์ `onnx`: `encoder.onnx`, `decoder_joint.onnx`, `frontend.npz`, `meta.json`, `tokenizer.model` |
+| [Whisper large-v3 int8](https://huggingface.co/onnx-community/whisper-large-v3-ONNX/tree/3b6257ad5e67aa523c7c07f4fea04d445eecc4a6) | 1.8 GB · 5 ไฟล์ | ซับภาษาอื่น: `config.json`, `added_tokens.json`, `vocab.json` และในโฟลเดอร์ `onnx`: `encoder_model_int8.onnx`, `decoder_model_merged_int8.onnx` |
+
+**3. ตัวเสริม (ไม่บังคับ)** อยู่ในหน้าโมเดลของแอป ป้าย "เสริม" พร้อมลิงก์หน้าโหลด
+
+| กลุ่ม | ไฟล์ | ใช้เมื่อ |
+| --- | --- | --- |
+| H3 มาตรฐาน | FL2VA / Ref2VA INT8 (21 GB ต่อไฟล์) | อยากใช้ H3 ต้นฉบับแทน 10Eros หรือใช้ตัวเร่ง pi-H3 |
+| รุ่นเล็ก | INT4 (11.8 GB) ทุกการ์ด, NVFP4 (12.8 GB) และตัวอ่านพรอมต์ NVFP4 (15.7 GB) เฉพาะ RTX 50 | การ์ด VRAM น้อยหรืออยากเร็วขึ้น |
+| ภาพนิ่ง | H3 Image INT8 + Image VAE, LoRA Seedream style | วาดภาพตัวละคร สถานที่ คีย์เฟรมในเครื่อง |
+| เร่งและแต่ง | pi-H3 (4 สเต็ป), Pika Flex LoRA ×2 | ร่างงานเร็ว หรือให้การเคลื่อนไหวลื่นขึ้น |
+| อัปสเกล | RelayVSR ×2 / ×4 + VAE | ขยายความละเอียดตอนส่งออก |
+| สลับคน | Viggle Remake | งาน Remake / Swap |
+| อื่น ๆ | TAEH3 (พรีวิวสดคม 22 MB), MoveNet (ท่าทาง), Drama-3 Thai Any GPU / Max (เสียงไทยของ SanookAi), Qwen4 Basalt (สมอง GODO ในเครื่อง 34 GB) | ตามงาน |
 
 ต้องมี FFmpeg/FFprobe เอง (ไม่ได้แนบมา)
 
@@ -125,8 +152,8 @@ https://github.com/user-attachments/assets/562d7781-8634-4d60-b513-8216da2b058c
 
 ### ติดตั้ง
 
-1. รันตัวติดตั้ง เลือกโฟลเดอร์ (แนะนำ `D:\Programs\INGODVDO-INGODSTUDIO\app`) และเลือกชุดโมเดล ตัวติดตั้งดาวน์โหลด runtime ให้เอง
-2. เปิดแอปครั้งแรก หน้าโมเดลเปิดเองและเริ่มโหลดชุดที่เลือก ถ้าเลือก "ไม่โหลดโมเดล" ให้ตั้งโฟลเดอร์ Models ใน **ตั้งค่า** ก่อน แล้วติ๊กเฉพาะที่ขาด (เช่น Drama-3 Thai runtime) กด **ถัดไป**
+1. รันตัวติดตั้ง เลือกโฟลเดอร์ (แนะนำ `D:\Programs\INGODVDO-INGODSTUDIO\app`) ตัวติดตั้งดาวน์โหลด runtime ให้เอง
+2. โหลดโมเดลจากลิงก์ในหัวข้อ **โมเดล** ด้านบน (ขั้นต่ำ 4 ไฟล์สำหรับวิดีโอ) วางในโฟลเดอร์ Models แล้วกด **สแกนใหม่** ในหน้าโมเดล ถ้าใช้เสียงด้วย กด **ถัดไป** ให้แอปโหลด runtime ของ VoxCPM2
 3. ตั้ง FFmpeg/FFprobe ใน **ตั้งค่า**
 4. แอปตรวจรุ่นใหม่จาก GitHub ทุกครั้งที่เปิด ไฟล์อัปเดตมีลายเซ็น
 
@@ -196,17 +223,44 @@ It renders images and video with the official **Tela 0.5.23** builds (MiniMax H3
 | | |
 | --- | --- |
 | Installer | about 18 MB, the bare program: no models, no media. The link always gives the latest version; exact sizes are on the release page |
-| During setup | downloads about **0.8 GB** of runtimes by itself (Tela, GODO's engine, the Bandit v2 sound splitter; no speech Python any more). With choices 1 and 3 the app also gets the 0.8 GB Drama-3 runtime on first start (with 2, tick it once your Models folder is set) |
+| During setup | downloads about **0.8 GB** of runtimes by itself (Tela, GODO's engine, the Bandit v2 sound splitter; no speech Python). No models: see Models below |
 | Disk after setup | about 1.3 GB before models |
 | SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (latest) · all releases: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) |
 
-The installer asks how many models the app should download (on first start, one by one; stop and resume any time):
+### 🧠 Models: download them yourself, drop them in one folder
 
-| Choice | Size | For |
+The app downloads no models. Follow each link to the model's own page, read its license there, and download the file.
+Drop the files into the Models folder as they are (default `<INGODVDO… folder>\models`); **no sub-folders needed**.
+Open the app → the **Models** page (left bar) and press **Rescan**: the app checks each file's size and puts it in place. The same links are on the app's Models page.
+
+**1. Video: the minimum, 4 files (~51 GB)**
+
+| File | Size | What for |
 | --- | ---: | --- |
-| 1. Standard models (recommended) | ~139 GB · 19 items | everything the app needs to start |
-| 2. No models | 0 | you already have them; point the app at your Models folder later |
-| 3. Every model | ~295 GB · 31 items | all sizes (INT8 / INT4 / NVFP4), Drama-3 Max, GODO's local brain |
+| [10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors](https://huggingface.co/TenStrip/10Eros-Max/blob/e2411fbe43e7a4629e271aba9aad68fe3a5c0137/10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors) | 20.2 GB | the main video model: from a prompt, first/last frames or character references |
+| [qwen3vl_32b_minimax_h3_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors) | 27.1 GB | prompt encoder (any GPU) |
+| [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/vae/minimax_h3_video_vae_int8_convrot.safetensors) | 2.8 GB | video VAE |
+| [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/vae/minimax_h3_audio_vae_fp32.safetensors) | 0.6 GB | audio VAE |
+
+**2. Voice and subtitles: one standard model each**
+
+| Model | Size | What for |
+| --- | ---: | --- |
+| [VoxCPM2 · voxcpm2-q8_0.gguf](https://huggingface.co/audio-cpp/audio.cpp-gguf/blob/d10b30545a7488e023baf7e34833c26a431734d7/VoxCPM2-GGUF/voxcpm2-q8_0.gguf) | 3.0 GB | the standard voice model, Thai and many languages, CPU or GPU (the app fetches its audio.cpp runtime: press **Next** on the Models page) |
+| [OpenThai2.1 ASR Edge](https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205/tree/3791e157165e9f72d1c7010858de5228203be860) | 0.14 GB · 7 files | Thai subtitles: `LICENSE`, `NOTICE` and, in the `onnx` folder, `encoder.onnx`, `decoder_joint.onnx`, `frontend.npz`, `meta.json`, `tokenizer.model` |
+| [Whisper large-v3 int8](https://huggingface.co/onnx-community/whisper-large-v3-ONNX/tree/3b6257ad5e67aa523c7c07f4fea04d445eecc4a6) | 1.8 GB · 5 files | subtitles in other languages: `config.json`, `added_tokens.json`, `vocab.json` and, in the `onnx` folder, `encoder_model_int8.onnx`, `decoder_model_merged_int8.onnx` |
+
+**3. Extras (optional)**, marked "Extra" on the app's Models page with their download links
+
+| Group | Files | Use when |
+| --- | --- | --- |
+| Standard H3 | FL2VA / Ref2VA INT8 (21 GB each) | you want the original H3 instead of 10Eros, or the pi-H3 speed adapter |
+| Smaller builds | INT4 (11.8 GB) any GPU; NVFP4 (12.8 GB) and the NVFP4 prompt encoder (15.7 GB) RTX 50 only | little VRAM, or more speed |
+| Stills | H3 Image INT8 + Image VAE, Seedream style LoRA | character, place and keyframe pictures on this PC |
+| Speed and motion | pi-H3 (4 steps), Pika Flex LoRA ×2 | fast drafts, smoother motion |
+| Upscale | RelayVSR ×2 / ×4 + VAE | higher resolution at export |
+| Person swap | Viggle Remake | Remake / Swap work |
+| Others | TAEH3 (sharp live preview, 22 MB), MoveNet (pose), Drama-3 Thai Any GPU / Max (SanookAi's Thai voice), Qwen4 Basalt (GODO's local brain, 34 GB) | as the work needs |
 
 FFmpeg/FFprobe are not bundled; install your own.
 
@@ -267,8 +321,8 @@ A 60-second sample made with INGODVDO by the Ingodstudio team (plays on this pag
 
 1. Download the [latest installer](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe)
    and run it. Recommended location: `D:\Programs\INGODVDO-INGODSTUDIO\app` (any folder whose name starts with `INGODVDO` and holds an `app` folder works).
-2. Choose the models the app downloads on first start (table above). With **No models**, set your Models folder in **Settings**, tick only
-   what is missing (such as the Drama-3 Thai runtime) and press **Next**.
+2. Download the models from the links under **Models** above (4 files is the minimum for video), drop them in the Models folder and
+   press **Rescan** on the Models page. For voices, press **Next** there so the app fetches VoxCPM2's runtime.
 3. The installer downloads about 0.8 GB of runtimes by itself, each file pinned by SHA-256: the official Tela 0.5.23 build
    (cu134 or cu128 to match the driver), Basalt for GODO and the Bandit v2 sound splitter (no Python). If a step did not
    finish, use **Settings → Install the runtimes for me**.
@@ -374,7 +428,7 @@ The first two are INGODVDO's own and ship with the app (sources in `skills\`, `.
 - **Clip check, FaceFix and A/B:** dark, white or frozen frames · FaceFix follows the face through the clip, has Tela redraw it zoomed in from the clip's first picture reference and pastes it back softly (the face detector ships with the app; credits in THIRD_PARTY_NOTICES), with Tela's own face fix as the fallback, into a new take · A/B two takes on the screen, either side chosen, sound from the side you pick.
 - **Sound library:** shelves for character voices, BGM, music and effects fed by folders you keep (read only, never moved); play, search, pick several and add them to a project; make character voices and speak lines with VoxCPM2; Thai lines use Drama-3 Thai by SanookAi (Built with Fish Audio) once you install it from its official page and accept its terms (the app ships neither the model nor CUDA files); transcribe to SRT on the CPU with no Python: Thai with OpenThai2.1 ASR Edge (iApp Technology), timed on the sound or on your script, other languages with Whisper large-v3 ([Speech setup](docs/VOICE.md)).
 - **Multi-track timeline:** trims, speed, layers, audio fades, subtitles and MP4 export.
-- **Model library:** scans weights and shows their licenses; core downloads are SHA-256 checked.
+- **Model library:** links to each model's own download page, sorts the files you drop in the Models folder into place (checked by size, small files by SHA-256) and shows their licenses.
 - **White/blue and dark themes**, Thai and English.
 - **CLI / headless:** scripts and external agents send JSON and share the desktop queue.
 

@@ -879,7 +879,7 @@ pub fn app() -> Html {
             if *first_run {
                 <div class="first-run" role="dialog" aria-modal="true" aria-labelledby="first-run-title">
                     <section class="panel first-run-panel">
-                        <h2 id="first-run-title">{lang.t("ติดตั้ง INGODVDO · เลือกโมเดล", "Install INGODVDO · choose models")}</h2>
+                        <h2 id="first-run-title">{lang.t("ติดตั้ง INGODVDO · โหลดโมเดล", "Install INGODVDO · get the models")}</h2>
                         if settings.model_root.is_empty() {
                             <p class="queue-callout">{lang.t(
                                 "เลือกและบันทึกโฟลเดอร์ Models ในตั้งค่าก่อน แล้วรายการโมเดลจะขึ้นที่นี่และในหน้าโมเดล",

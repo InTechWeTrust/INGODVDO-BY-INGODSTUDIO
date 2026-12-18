@@ -109,7 +109,6 @@ pub const TOOLS: &[Tool] = &[
     tool("sound_transcribe", "file, language?", "Transcribe audio or video to text and SRT (ASR).", Gate::Spend),
     tool("sound_separate", "series, take? or file?", "Split a take or file into speech, music and SFX tracks (Audio model).", Gate::Spend),
     tool("sound_model_adopt", "model (stems), file", "Check a picked model file by SHA-256 and copy it into Models\\Audio.", Gate::Edit),
-    tool("download_model", "folder, file", "Download a core model file.", Gate::Spend),
     tool("cancel_job", "job", "Cancel a queued or running render.", Gate::Undo),
 ];
 

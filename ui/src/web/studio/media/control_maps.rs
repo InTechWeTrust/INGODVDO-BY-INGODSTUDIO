@@ -13,7 +13,6 @@ pub(super) struct MapProps {
 #[derive(Clone)]
 enum Outcome {
     Guide(Asset),
-    Installed,
     Error(String),
 }
 
@@ -63,7 +62,7 @@ pub(super) fn map_builder(props: &MapProps) -> Html {
             outcome.set(None);
         })
     };
-    let process = |install: bool| {
+    let process = || {
         let (outcome, busy) = (outcome.clone(), busy.clone());
         let source = (*input).clone();
         let map = if *pose {
@@ -81,15 +80,9 @@ pub(super) fn map_builder(props: &MapProps) -> Html {
             let request =
                 json!({"request":{"episode":episode,"series":series,"source":source,"map":map}});
             spawn_local(async move {
-                let result = if install {
-                    invoke::<()>("install_pose_model", json!({}))
-                        .await
-                        .map(|_| Outcome::Installed)
-                } else {
-                    invoke::<Asset>("create_control_map", request)
-                        .await
-                        .map(Outcome::Guide)
-                };
+                let result = invoke::<Asset>("create_control_map", request)
+                    .await
+                    .map(Outcome::Guide);
                 outcome.set(Some(result.unwrap_or_else(Outcome::Error)));
                 busy.set(false);
             })
@@ -110,8 +103,8 @@ pub(super) fn map_builder(props: &MapProps) -> Html {
                     <small class="file-name" title={file.clone()}>{leaf(file)}</small>
                 }
                 if *pose {
-                    <small>{lang.t("ทำงานในแอปบน CPU ไม่ต้องใช้ Python ติดตั้ง MoveNet ครั้งแรกจาก Xenova บน Hugging Face","Runs in the app on the CPU, no Python. Install MoveNet once from Xenova on Hugging Face.")}</small>
-                    <button type="button" onclick={process(true)}>{lang.t("ติดตั้ง MoveNet · 9.4 MB","Install MoveNet · 9.4 MB")}</button>
+                    <small>{lang.t("ทำงานในแอปบน CPU ไม่ต้องใช้ Python ต้องมี MoveNet (9.4 MB): โหลด model.onnx จากหน้าโหลด วางในโฟลเดอร์ Models แล้วกด สแกนใหม่ ในหน้าโมเดล","Runs in the app on the CPU, no Python. Needs MoveNet (9.4 MB): download model.onnx from its page, drop it in the Models folder and press Rescan on the Models page.")}</small>
+                    <a href="https://huggingface.co/Xenova/movenet-singlepose-lightning/blob/ed0f314bb7356fd1dbf1e4f52c2d40791bf6534f/onnx/model.onnx" target="_blank" rel="noopener noreferrer">{lang.t("หน้าโหลด MoveNet ↗","MoveNet download page ↗")}</a>
                 }else{
                     <label>{format!("{} · {}%",lang.t("เกณฑ์ตรวจเส้น","Edge threshold"),*threshold)}
                         <input type="range" min="1" max="100" value={threshold.to_string()} oninput={
@@ -123,14 +116,13 @@ pub(super) fn map_builder(props: &MapProps) -> Html {
                         }/>
                     </label>
                 }
-                <button type="button" disabled={input.is_none()} onclick={process(false)}>
+                <button type="button" disabled={input.is_none()} onclick={process()}>
                     {lang.t("สร้างและบันทึกในคลังโปรเจ้ค","Build and save to project")}
                 </button>
             </fieldset>
             if *busy {<small role="status">{lang.t("กำลังประมวลผล…","Working…")}</small>}
             {match outcome.as_ref(){
                 Some(Outcome::Error(message))=>html!{<small class="error-text" role="alert">{message}</small>},
-                Some(Outcome::Installed)=>html!{<small role="status">{lang.t("ตรวจไฟล์ MoveNet แล้ว","MoveNet file verified")}</small>},
                 Some(Outcome::Guide(asset))=>guide(props,asset),
                 None=>Html::default()
             }}

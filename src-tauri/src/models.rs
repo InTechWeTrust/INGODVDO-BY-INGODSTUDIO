@@ -20,19 +20,33 @@ pub fn inventory(desktop: &Desktop, pending_root: Option<&str>) -> Result<ModelI
     let models = ingod_tela::isolated_root(pending_root.unwrap_or(&settings.model_root))?;
     // The chosen Models folder always gets the same kind folders.
     crate::model_layout::ensure_layout(&models, settings.diffusion_elsewhere())?;
+    // Files the person downloaded and dropped at the top of the saved Models folder go into place.
+    let saved = !settings.model_root.trim().is_empty()
+        && ingod_tela::isolated_root(&settings.model_root).is_ok_and(|saved| saved == models);
+    let intake = if saved {
+        crate::model_intake::intake(&settings, &models)?
+    } else {
+        crate::model_intake::Intake::default()
+    };
     settings.model_root = models.to_string_lossy().into_owned();
     let root = ingod_tela::isolated_root(&settings.model_dir(ModelKind::Diffusion).to_string_lossy())?;
     let mut report = ingod_tela::inventory(&root, fs2::available_space(&root).ok())?;
     report.root = settings.model_root.clone();
     report.unsorted = crate::model_layout::unsorted(&models)?
         .into_iter()
+        .filter(|(name, _)| !intake.claimed.contains(name))
         .map(|(name, kind)| format!("{name} → {}", kind.folder()))
         .collect();
+    report.log.extend(intake.moved.iter().map(|line| format!("จัดเข้าที่: {line}")));
+    report.placed = intake.moved;
+    report.problems = intake.problems;
     asr_entries(&settings, &mut report);
     for pack in crate::speech::Pack::ALL {
         let (folder, name, repo, license) = pack.info();
         let state = crate::model_layout::status(&settings, pack.model());
-        let bytes = state.ready.then(|| pack.weights(std::path::Path::new(&state.path))).flatten();
+        // The weights alone count as installed; the runtime has its own row below.
+        let bytes = pack.weights(std::path::Path::new(&state.path));
+        let server = Path::new(&state.path).join("runtime").join(crate::speech::voxcpm::SERVER);
         report.log.push(format!(
             "{folder}: {} · {:?} · {}",
             state.path,
@@ -44,18 +58,40 @@ pub fn inventory(desktop: &Desktop, pending_root: Option<&str>) -> Result<ModelI
             }
         ));
         let id = "tts";
+        let _ = repo;
         report.entries.push(ModelEntry {
-            folder: format!("extra:{id}"), file: state.path, name: name.into(),
+            folder: format!("extra:{id}"), file: state.path.clone(), name: format!("{name} · เสียงมาตรฐาน"),
             group: "TTS · สร้างและโคลนเสียง".into(),
             bytes, expected_bytes: crate::install_extras::bytes(id),
-            source: Some(format!("https://huggingface.co/{repo}")),
-            detail: Some("CPU หรือ NVIDIA GPU · ไทยและหลายภาษา · Voice Master".into()),
+            source: Some(format!(
+                "https://huggingface.co/{}/blob/{}/{}{}",
+                crate::install_extras::VOXCPM_REPO, crate::install_extras::VOXCPM_REV,
+                crate::install_extras::VOXCPM_FOLDER, crate::install_extras::VOXCPM.name
+            )),
+            detail: Some("ตัวสร้างเสียงมาตรฐาน · CPU หรือ NVIDIA GPU · ไทยและหลายภาษา · Voice Master · ไฟล์ voxcpm2-q8_0.gguf (VoxCPM2 ของ OpenBMB แปลงเป็น GGUF โดย audio.cpp)".into()),
             license: ModelLicense {
                 name: license.into(),
                 usage: "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ Apache-2.0; ข้อตกลงโมเดลห้ามแอบอ้าง สร้างข้อมูลบิดเบือน หรือฉ้อโกง".into(),
                 url: Some(format!("https://huggingface.co/{repo}")),
             },
-            manual_install: false, directory: true,
+            manual_install: true, directory: true,
+            needed: true, consent: false, bundled: false,
+        });
+        let runtime = server.is_file().then(|| folder_bytes(server.parent().unwrap_or(&server)));
+        report.entries.push(ModelEntry {
+            folder: if runtime.is_some() { "TTS\\VoxCPM2\\runtime".into() } else { "extra:tts-runtime".into() },
+            file: server.parent().unwrap_or(&server).to_string_lossy().into_owned(),
+            name: "VoxCPM2 runtime (audio.cpp)".into(),
+            group: "TTS · สร้างและโคลนเสียง".into(),
+            bytes: runtime, expected_bytes: crate::install_extras::bytes("tts-runtime"),
+            source: Some("https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.8-mr3-acemusic".into()),
+            detail: Some("ตัวรันเสียง ไม่ใช่โมเดล · แอปโหลดและแตกไฟล์ให้เอง · audio.cpp ของ ShugoAI".into()),
+            license: ModelLicense {
+                name: "Apache-2.0".into(),
+                usage: "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ Apache-2.0".into(),
+                url: Some("https://github.com/0xShug0/audio.cpp/blob/main/LICENSE".into()),
+            },
+            manual_install: false, directory: runtime.is_some(),
             needed: true, consent: false, bundled: false,
         });
     }
@@ -101,15 +137,16 @@ fn asr_entries(settings: &ingod_contracts::Settings, report: &mut ModelInventory
             },
             group: "ASR · ถอดเสียง".into(),
             bytes, expected_bytes: crate::install_extras::bytes(id),
+            // The files sit in two folders of the repository: the page lists the top ones.
             source: Some(if thai {
-                "https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205".into()
+                format!("https://huggingface.co/{}/tree/{}", crate::install_extras::OPENTHAI_REPO, crate::install_extras::OPENTHAI_REV)
             } else {
-                "https://huggingface.co/onnx-community/whisper-large-v3-ONNX".into()
+                format!("https://huggingface.co/{}/tree/{}", crate::install_extras::WHISPER_REPO, crate::install_extras::WHISPER_REV)
             }),
             detail: Some(if thai {
-                "เสียงไทย · CPU ไม่ใช้ GPU · ประมาณ 100 เท่าของเวลาจริง · ซับไทยจับเวลาเอง · Built on OpenThai2.1 ASR Edge by iApp Technology Co., Ltd. · ดาวน์โหลดหลังกดยอมรับใบอนุญาตในตั้งค่า".into()
+                "ซับไทย · CPU ไม่ใช้ GPU · ประมาณ 100 เท่าของเวลาจริง · Built on OpenThai2.1 ASR Edge by iApp Technology Co., Ltd. · โหลด 7 ไฟล์: LICENSE, NOTICE และในโฟลเดอร์ onnx: encoder.onnx, decoder_joint.onnx, frontend.npz, meta.json, tokenizer.model".into()
             } else {
-                "ภาษาอื่นทุกภาษาและการตรวจภาษา · CPU ไม่ใช้ GPU · Whisper large-v3 ของ OpenAI แปลงเป็น ONNX โดย onnx-community".into()
+                "ซับภาษาอื่นทุกภาษาและการตรวจภาษา · CPU ไม่ใช้ GPU · Whisper large-v3 ของ OpenAI แปลงเป็น int8 ONNX โดย onnx-community · โหลด 5 ไฟล์: config.json, added_tokens.json, vocab.json และในโฟลเดอร์ onnx: encoder_model_int8.onnx, decoder_model_merged_int8.onnx".into()
             }),
             license: if thai {
                 ModelLicense {
@@ -124,8 +161,8 @@ fn asr_entries(settings: &ingod_contracts::Settings, report: &mut ModelInventory
                     url: Some("https://huggingface.co/openai/whisper-large-v3".into()),
                 }
             },
-            manual_install: false, directory: true,
-            needed: true, consent: thai && !settings.speech.openthai_terms, bundled: false,
+            manual_install: true, directory: true,
+            needed: true, consent: false, bundled: false,
         });
     }
 }
@@ -149,8 +186,8 @@ fn drama_entries(settings: &ingod_contracts::Settings, report: &mut ModelInvento
         usage: "เสียงของตัวเองหรือเสียงที่เจ้าของยินยอมเท่านั้น ห้ามแอบอ้างเป็นบุคคลจริง ห้ามสร้างข้อมูลบิดเบือนหรือฉ้อโกง; ใช้เชิงพาณิชย์ตามเงื่อนไขใบอนุญาต (กดยอมรับในตั้งค่าก่อนใช้)".into(),
         url: Some(drama::LICENSE.into()),
     };
-    // Any GPU is the default edition; Max is optional. Downloading is not accepting the terms:
-    // the person ticks those in Settings before Drama-3 speaks.
+    // Both editions are extras (VoxCPM2 is the standard voice). The person downloads them from
+    // SanookAi's page, where the terms are, and ticks them in Settings before Drama-3 speaks.
     for (id, (edition, file, need), default) in
         [("drama3-anygpu", drama::EDITIONS[3], true), ("drama3-max", drama::EDITIONS[0], false)]
     {
@@ -162,15 +199,15 @@ fn drama_entries(settings: &ingod_contracts::Settings, report: &mut ModelInvento
             name: format!("Drama-3 Thai {edition} · Built with Fish Audio"),
             group: "TTS · สร้างและโคลนเสียง".into(),
             bytes, expected_bytes: crate::install_extras::bytes(id),
-            source: Some(drama::PAGE.into()),
+            source: Some(format!("{}/blob/{}/{file}", drama::PAGE, crate::install_extras::DRAMA_REV)),
             detail: Some(format!(
-                "เสียงไทย{} · NVIDIA GPU {}+ GB · ใช้ได้หลังกดยอมรับเงื่อนไขในตั้งค่า",
-                if default { "ค่าเริ่มต้น" } else { " รุ่นใหญ่ (เลือกในตั้งค่า)" },
+                "ตัวเสริม · เสียงไทย{} · NVIDIA GPU {}+ GB · อ่านเงื่อนไขบนหน้าโมเดลก่อนโหลด และกดยอมรับในตั้งค่าก่อนใช้",
+                if default { "" } else { " รุ่นใหญ่ (เลือกในตั้งค่า)" },
                 need / 1000
             )),
             license: license(),
-            manual_install: false, directory: false,
-            needed: default, consent: false, bundled: false,
+            manual_install: true, directory: false,
+            needed: false, consent: false, bundled: false,
         });
     }
     let runtime = drama::runtime(settings);
@@ -204,7 +241,7 @@ fn drama_entries(settings: &ingod_contracts::Settings, report: &mut ModelInvento
             url: Some(format!("{}/blob/main/LICENSE-AUDIOCPP-APACHE2", drama::PAGE)),
         },
         manual_install: false, directory: runtime_dir.is_some(),
-        needed: true, consent: false, bundled: false,
+        needed: false, consent: false, bundled: false,
     });
 }
 
@@ -216,15 +253,15 @@ fn other_entries(settings: &ingod_contracts::Settings, report: &mut ModelInvento
         folder: "extra:movenet".into(), file, name: "MoveNet · จับท่าทาง".into(),
         group: "Other · ตัวช่วย".into(),
         bytes: present.then_some(ingod_media::MOVE_BYTES), expected_bytes: Some(ingod_media::MOVE_BYTES),
-        source: Some("https://huggingface.co/Xenova/movenet-singlepose-lightning".into()),
-        detail: Some("ทำ control map ท่าทางจากคลิป".into()),
+        source: Some(crate::control_maps::PAGE.into()),
+        detail: Some("ตัวเสริม · ทำ control map ท่าทางจากคลิป · ไฟล์ชื่อ model.onnx (แอปเปลี่ยนชื่อให้เอง)".into()),
         license: ModelLicense {
             name: "Apache-2.0".into(),
             usage: "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ Apache-2.0".into(),
             url: Some("https://huggingface.co/Xenova/movenet-singlepose-lightning".into()),
         },
-        manual_install: false, directory: false,
-        needed: true, consent: false, bundled: false,
+        manual_install: true, directory: false,
+        needed: false, consent: false, bundled: false,
     });
     let taeh3 = settings
         .model_dir(ModelKind::Diffusion)
@@ -237,14 +274,14 @@ fn other_entries(settings: &ingod_contracts::Settings, report: &mut ModelInvento
         group: "Other · ตัวช่วย".into(),
         bytes: present.then_some(crate::install_extras::TAEH3.bytes),
         expected_bytes: Some(crate::install_extras::TAEH3.bytes),
-        source: Some("https://github.com/madebyollin/taehv".into()),
-        detail: Some("ไม่บังคับ · Tela ใช้ถอดภาพพรีวิวสดระหว่างเรนเดอร์ให้คมและขยับได้ ไม่มีไฟล์นี้ก็ยังเห็นพรีวิวแบบหยาบ".into()),
+        source: Some("https://github.com/madebyollin/taehv/blob/62f7591f59dfbb4c3c02b7a621d180a9eeaba26c/safetensors/taeh3.safetensors".into()),
+        detail: Some("ตัวเสริม · Tela ใช้ถอดภาพพรีวิวสดระหว่างเรนเดอร์ให้คมและขยับได้ ไม่มีไฟล์นี้ก็ยังเห็นพรีวิวแบบหยาบ".into()),
         license: ModelLicense {
             name: "MIT".into(),
             usage: "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศลิขสิทธิ์ MIT".into(),
             url: Some("https://github.com/madebyollin/taehv/blob/main/LICENSE".into()),
         },
-        manual_install: false, directory: false,
+        manual_install: true, directory: false,
         needed: false, consent: false, bundled: false,
     });
     let brain = crate::basalt_install::default_model_path(&settings.model_dir(ModelKind::Llm));
@@ -255,14 +292,14 @@ fn other_entries(settings: &ingod_contracts::Settings, report: &mut ModelInvento
         group: "LLM · สมอง AI".into(),
         bytes: present.then_some(crate::basalt_install::MODEL_BYTES),
         expected_bytes: Some(crate::basalt_install::MODEL_BYTES),
-        source: Some("https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt".into()),
-        detail: Some("ไม่บังคับ · ถ้าไม่ติดตั้ง LLM ในเครื่อง และไม่มีบัญชี ChatGPT / Codex จะใช้ GODO agent ไม่ได้".into()),
+        source: Some(format!("{}/tree/main", crate::basalt_install::PAGE)),
+        detail: Some("ตัวเสริม · ไฟล์ Qwen4-35B-A3B-NVFP4.basalt · ถ้าไม่ติดตั้ง LLM ในเครื่อง และไม่มีบัญชี ChatGPT / Codex จะใช้ GODO agent ไม่ได้".into()),
         license: ModelLicense {
             name: "Apache-2.0 · Qwen4-35B-A3B".into(),
             usage: "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ Apache-2.0".into(),
             url: Some("https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt".into()),
         },
-        manual_install: false, directory: false,
+        manual_install: true, directory: false,
         needed: false, consent: false, bundled: false,
     });
 }
@@ -288,28 +325,18 @@ pub fn download(
     file: &str,
     mut progress: impl FnMut(u64, u64),
 ) -> Result<()> {
-    if let Some(id) = folder.strip_prefix("extra:") {
-        let _task = desktop.task()?;
-        selected_root(desktop, expected_root)?;
-        STOP_DOWNLOAD.store(false, Ordering::SeqCst);
-        let _ = file;
-        return crate::install_extras::install(desktop, id, progress);
-    }
+    // Only the speech runtimes download here; every model comes from its own page by hand.
+    let id = folder.strip_prefix("extra:").unwrap_or(folder);
+    ensure!(
+        matches!(id, "tts-runtime" | "drama3-runtime"),
+        "{file}: แอปไม่ดาวน์โหลดโมเดล เปิดหน้าโมเดล โหลดไฟล์ แล้ววางในโฟลเดอร์ Models · download it from its page and drop it in the Models folder"
+    );
     let _task = desktop.task()?;
-    let root = selected_root(desktop, expected_root)?;
-    let _models = hold_models(&root, false)?;
+    selected_root(desktop, expected_root)?;
     STOP_DOWNLOAD.store(false, Ordering::SeqCst);
-    ingod_tela::download_model(
-        &root,
-        folder,
-        file,
-        || Ok(fs2::available_space(&root)?),
-        |received, total| {
-            progress(received, total);
-            ensure!(!STOP_DOWNLOAD.load(Ordering::SeqCst), "หยุดดาวน์โหลดแล้ว");
-            Ok(())
-        },
-    )
+    crate::install_extras::install(desktop, id, |received, total| {
+        progress(received, total);
+    })
 }
 
 /// What Remove may take away: a Tela file named by its group folder, or a model file or folder

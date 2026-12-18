@@ -23,7 +23,7 @@ Chats live in `data\godo\*.json`. ☰ lists earlier chats, ＋ starts a new one.
 | --- | --- | --- |
 | Look | `board`, `assets`, `take`, `render_log`, `runtime_status`, `dry_run`, `budget`, `skill_read`, `wait_job`, `continuity_book` | no |
 | Edit project data | `create_series`, `add_episode`, `add_scene`, `add_shot`, `save_shot`, `set_hard_cut`, `review` (passed/pending), `select_take`, `continuity_build` | no |
-| GPU, long work or delivery files | `enqueue*`, `studio_submit`, `export_episode`, `doctor`, `review` with `needs_fix` (it can start the next hunt render), `gpt_image`, `sound_voice_*`, `sound_transcribe`, `sound_separate`, `download_model` | **yes** |
+| GPU, long work or delivery files | `enqueue*`, `studio_submit`, `export_episode`, `doctor`, `review` with `needs_fix` (it can start the next hunt render), `gpt_image`, `sound_voice_*`, `sound_transcribe`, `sound_separate` | **yes** |
 | Stop work | `cancel_job` | **yes** |
 
 GODO cannot change settings, delete projects or reach anything outside these operations. The full list is in

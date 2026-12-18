@@ -63,7 +63,7 @@ if ($LASTEXITCODE -ne 0) { throw 'enqueue_episode failed' }
 | `continuity_book`, `continuity_build` | `series`; หรือ `episode` | สมุดความต่อเนื่องของเรื่อง (ตัวละคร ซีน ช็อต) หรือให้ AI เขียน/อัปเดตแถวของตอนนั้น |
 | `codex_account`, `codex_models`, `codex_connect`, `codex_logout` | ไม่มีฟิลด์ | สถานะบัญชี ChatGPT (`signed_in`, `email`, `plan`), รายชื่อโมเดลที่บัญชีใช้ได้พร้อมระดับการคิด, เชื่อมต่อด้วยรหัสใช้ครั้งเดียว (พิมพ์ลิงก์และรหัสทาง stderr และเปิดหน้า OpenAI ให้ รอจนใส่รหัสเสร็จ) และออกจากระบบ ล็อกอินนี้เป็นของแอปเอง (`data\codex`) ไม่ปนกับ Codex CLI ของคุณ |
 | `gpt_image` | `series`, `kind` (`character`, `prop`, `location`, `keyframe`), `title`; ละได้: `description`, `shape` (`portrait`, `landscape`, `square`), `references` | วาดรูปเรฟด้วย GPT Image ผ่านบัญชี ChatGPT ที่เชื่อมต่อในแอป (gpt-image-2 ใช้โควต้ารูปของแพ็กเกจ ไม่ต้องมี Codex CLI) แล้วเพิ่มเข้าคลังของเรื่อง |
-| `scan_models`, `download_model` | สแกนไม่ต้องส่งฟิลด์; ดาวน์โหลดรับ `folder` และ `file` ของโมเดลพื้นฐานจากรายการ | รายชื่อ Model พร้อมไลเซนส์และโฟลเดอร์ โมเดลเสริมติดตั้งเอง |
+| `scan_models` | ไม่ต้องส่งฟิลด์ | รายชื่อ Model พร้อมไลเซนส์ ลิงก์หน้าโหลด และโฟลเดอร์ ไฟล์ที่วางไว้บนสุดของโฟลเดอร์ Models ถูกย้ายเข้าที่ก่อน แอปไม่ดาวน์โหลดโมเดล |
 | `sound_models` | ไม่ต้องส่งฟิลด์ | โมเดลเสียงทีละตัว (ASR, TTS, Audio): `path`, เจอจากไหน (`setting`, `env`, `models`), `ready` และทุกที่ที่ค้นหา |
 | `drama3_status` | ไม่ต้องส่งฟิลด์ | Drama-3 Thai: ยอมรับเงื่อนไขแล้วหรือยัง runtime รุ่นที่มีในเครื่อง รุ่นที่ใช้พูด และ `ready` / `problem` |
 | `sound_model_adopt` | `model` (`stems`), `file` | ตรวจขนาดและ SHA-256 แล้วคัดลอกเข้า `Models\Audio` |

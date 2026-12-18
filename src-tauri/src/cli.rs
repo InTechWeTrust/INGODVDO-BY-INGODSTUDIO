@@ -353,10 +353,6 @@ enum Request {
         #[serde(default)]
         file: Option<String>,
     },
-    DownloadModel {
-        folder: String,
-        file: String,
-    },
     QuantizeModel {
         #[serde(alias = "checkpoint")]
         model: String,
@@ -815,10 +811,6 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
             text,
             device,
         } => encode(crate::speech::clone_voice(desktop, &master, &text, device)?),
-        Request::DownloadModel { folder, file } => {
-            crate::models::download(desktop, None, &folder, &file, |_, _| {})?;
-            Ok(Value::Null)
-        }
         Request::QuantizeModel { model, format } => {
             encode(crate::studio::convert_model(desktop, &model, &format)?)
         }

@@ -43,7 +43,8 @@
       "../resources/bandit/": "bundled/",
       "../LICENSE": "LICENSE",
       "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
-      "../third-party/DEPENDENCIES.txt": "third-party/DEPENDENCIES.txt"
+      "../third-party/DEPENDENCIES.txt": "third-party/DEPENDENCIES.txt",
+      "../third-party/licenses/": "third-party/licenses/"
     },
     "publisher": "INGODSTUDIO",
     "licenseFile": "../LICENSE",

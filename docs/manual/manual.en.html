@@ -61,7 +61,7 @@ ol.steps li{margin:3pt 0}
     <li class="sec"><a href="#s1">1. What is INGODVDO<span class="dots"></span><span class="pg"></span></a></li>
     <li class="sec"><a href="#s2">2. Supported computers (specs)<span class="dots"></span><span class="pg"></span></a></li>
     <li class="sec"><a href="#s3">3. Download and install<span class="dots"></span><span class="pg"></span></a></li>
-    <li class="sec"><a href="#s4">4. Choosing models: do you need all of them?<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="sec"><a href="#s4">4. Models: download them yourself, drop them in one folder<span class="dots"></span><span class="pg"></span></a></li>
     <li class="sec"><a href="#s5">5. First-time setup: brain, GPT Image, FFmpeg<span class="dots"></span><span class="pg"></span></a></li>
     <li class="sec"><a href="#s6">6. Making your first clip (workflow)<span class="dots"></span><span class="pg"></span></a></li>
     <li class="sec"><a href="#s7">7. GODO, the in-app assistant<span class="dots"></span><span class="pg"></span></a></li>
@@ -76,8 +76,8 @@ ol.steps li{margin:3pt 0}
     <li class="q"><a href="#q6">Q6. How much do results depend on RAM or VRAM?<span class="dots"></span><span class="pg"></span></a></li>
     <li class="q"><a href="#q7">Q7. How much disk space do I need? Can it run on an HDD?<span class="dots"></span><span class="pg"></span></a></li>
     <li class="q"><a href="#q8">Q8. Must I install all the models before I can use it?<span class="dots"></span><span class="pg"></span></a></li>
-    <li class="q"><a href="#q9">Q9. What is the difference between "Standard models" and "All models" (295 GB)?<span class="dots"></span><span class="pg"></span></a></li>
-    <li class="q"><a href="#q10">Q10. A model download failed, or I want to download it myself. Which folder?<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q9">Q9. What is the difference between "Required" and "Extra"?<span class="dots"></span><span class="pg"></span></a></li>
+    <li class="q"><a href="#q10">Q10. I downloaded a model. Where does it go?<span class="dots"></span><span class="pg"></span></a></li>
     <li class="q"><a href="#q11">Q11. What is the "agent" you suggest asking?<span class="dots"></span><span class="pg"></span></a></li>
     <li class="q"><a href="#q12">Q12. What do I need to set up? Where are the brain and image menus?<span class="dots"></span><span class="pg"></span></a></li>
     <li class="q"><a href="#q13">Q13. I set the brain and tried three, but the results are all the same<span class="dots"></span><span class="pg"></span></a></li>
@@ -134,9 +134,9 @@ It renders with <b>Tela</b> (MiniMax H3), which is fast and light on resources. 
 <ol class="steps">
 <li>Open the <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO">INGODVDO page on GitHub</a> and click the first link, <b>INGODVDO_x64-setup.exe</b> (about 18 MB; this link always gives the latest version).<br>
 Direct link: <a href="https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe">releases/latest/download/INGODVDO_x64-setup.exe</a></li>
-<li>Run the installer. Choose a folder (we suggest <code>D:\Programs\INGODVDO-INGODSTUDIO\app</code>) and choose a model set (see section 4).</li>
+<li>Run the installer. Choose a folder (we suggest <code>D:\Programs\INGODVDO-INGODSTUDIO\app</code>).</li>
 <li>The installer downloads the runtime for you, about 0.8 GB (Tela, the GODO brain, the audio separator). Stay connected to the internet.</li>
-<li>When you open the app for the first time, the Models page opens by itself and starts downloading the set you chose. You can stop and resume.</li>
+<li>Download the models from each one's download page, drop them in the Models folder and click Rescan on the Models page (see section 4).</li>
 <li>Set FFmpeg/FFprobe in <b>Settings</b>.</li>
 <li>The app checks GitHub for a new version every time it opens. You can update from inside the app.</li>
 </ol>
@@ -147,22 +147,39 @@ Everything (projects, media, models) is stored next to the <code>app\</code> fol
 
 <!-- ============ 4 ============ -->
 <section>
-<h2 id="s4">4. Choosing models: do you need all of them?</h2>
-<p><b>No.</b> Download only the ones your work and your computer need. The installer gives three choices:</p>
+<h2 id="s4">4. Models: download them yourself, drop them in one folder</h2>
+<p>The app downloads no models. On the <b>Models</b> page (left bar) every item has a <b>Download page ↗</b> link to the model's own page. Read its license there and download the file.
+Drop the file into the Models folder as it is, <b>no sub-folders needed</b>, then click <b>Rescan</b>: the app checks the file's size and puts it in place.</p>
+<h3>Video: the minimum, 4 files (~51 GB), marked "Required"</h3>
 <table>
-<tr><th>Choice</th><th>Size</th><th>Good for</th></tr>
-<tr><td>1. Standard models (recommended)</td><td>~139 GB · 19 items</td><td>Start using every page</td></tr>
-<tr><td>2. No models</td><td>0</td><td>You already have models, or you want to pick them one by one</td></tr>
-<tr><td>3. All models</td><td>~295 GB · 31 items</td><td>Every size (INT8 / INT4 / NVFP4), Drama-3 Max, the local GODO brain</td></tr>
+<tr><th>File</th><th>Size</th><th>What for</th></tr>
+<tr><td><a href="https://huggingface.co/TenStrip/10Eros-Max/blob/e2411fbe43e7a4629e271aba9aad68fe3a5c0137/10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors">10Eros_Max_8stepTurbo …int8</a></td><td>20.2 GB</td><td>the main video model: prompt, first/last frame and references</td></tr>
+<tr><td><a href="https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors">qwen3vl_32b_minimax_h3_int8_convrot</a></td><td>27.1 GB</td><td>prompt encoder, any GPU</td></tr>
+<tr><td><a href="https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/vae/minimax_h3_video_vae_int8_convrot.safetensors">minimax_h3_video_vae_int8_convrot</a></td><td>2.8 GB</td><td>video VAE</td></tr>
+<tr><td><a href="https://huggingface.co/Comfy-Org/MiniMax-H3/blob/4b53a35191437de05370da548e59aeabe2a5a09a/vae/minimax_h3_audio_vae_fp32.safetensors">minimax_h3_audio_vae_fp32</a></td><td>0.6 GB</td><td>audio VAE</td></tr>
 </table>
+<h3>Voice and subtitles: one standard model each</h3>
+<table>
+<tr><th>Model</th><th>Size</th><th>What for</th></tr>
+<tr><td><a href="https://huggingface.co/audio-cpp/audio.cpp-gguf/blob/d10b30545a7488e023baf7e34833c26a431734d7/VoxCPM2-GGUF/voxcpm2-q8_0.gguf">VoxCPM2 · voxcpm2-q8_0.gguf</a></td><td>3.0 GB</td><td>the standard voice model, Thai and many languages (the app fetches its runtime: press Next on the Models page)</td></tr>
+<tr><td><a href="https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205/tree/3791e157165e9f72d1c7010858de5228203be860">OpenThai2.1 ASR Edge</a></td><td>0.14 GB · 7 files</td><td>Thai subtitles: LICENSE, NOTICE and the 5 files in the onnx folder</td></tr>
+<tr><td><a href="https://huggingface.co/onnx-community/whisper-large-v3-ONNX/tree/3b6257ad5e67aa523c7c07f4fea04d445eecc4a6">Whisper large-v3 int8</a></td><td>1.8 GB · 5 files</td><td>other languages: config.json, added_tokens.json, vocab.json and the int8 encoder/decoder in the onnx folder</td></tr>
+</table>
+<h3>Extras (marked "Extra", optional)</h3>
+<ul>
+<li><b>Standard H3</b> FL2VA / Ref2VA INT8 (21 GB each), the pi-H3 speed adapter, Pika Flex LoRA</li>
+<li><b>Smaller builds</b> INT4 (any GPU) and NVFP4 (RTX 50) for cards with little VRAM</li>
+<li><b>Stills</b> H3 Image + Image VAE, Seedream LoRA · <b>Upscale</b> RelayVSR ×2 / ×4 · <b>Person swap</b> Viggle Remake</li>
+<li><b>Others</b> TAEH3 (sharp live preview), MoveNet (pose), Drama-3 Thai (SanookAi's Thai voice), Qwen4 Basalt (the local GODO brain)</li>
+</ul>
 <h3>How to choose for your computer</h3>
 <ul>
-<li>Ordinary work (story clips, drama) does not need a high spec. Download only what is needed and your computer will not be strained.</li>
+<li>Ordinary work (story clips, drama): the minimum and the standard voice are enough.</li>
 <li>Action / fight work uses more tools and needs a stronger card and more space.</li>
 <li>If your card has little VRAM, choose the small versions (INT4 / NVFP4) instead of INT8.</li>
-<li>If you are not sure, ask an AI agent on your computer (see <a href="#q11">Q11</a>): "With this spec and this kind of work, which models should I download?" Then ask it to help install them.</li>
+<li>If you are not sure, ask an AI agent on your computer (see <a href="#q11">Q11</a>): "With this spec and this kind of work, which models should I download?"</li>
 </ul>
-<figure><img src="../images/models.png" alt="Models"><figcaption>The Models page: tick only the ones you want, then click Next</figcaption></figure>
+<figure><img src="../images/models.png" alt="Models"><figcaption>The Models page: click Download page ↗, get the file, drop it in the Models folder, then click Rescan</figcaption></figure>
 <p class="back"><a href="#toc">↑ Back to contents</a></p>
 </section>
 
@@ -281,26 +298,26 @@ GODO cannot change settings or delete projects.</p>
 <p>Image quality mostly comes from your <b>reference images, your prompt and the model</b> you choose. More VRAM lets you use more options (bigger models, higher resolution, longer clips). A newer card generates faster. RAM helps models load more smoothly.</p></div>
 
 <div class="qa" id="q7"><h3>Q7. How much disk space do I need? Can it run on an HDD?</h3>
-<p>The app takes about 1.3 GB after install, plus models: Standard ~139 GB, all models ~295 GB, or less if you choose your own.
+<p>The app takes about 1.3 GB after install, plus models: the video minimum is ~51 GB, the standard voice and subtitle models ~5 GB, and each extra adds its own size.
 You can use an HDD, but it will be <b>very slow</b> (loading models into memory takes a long time). We recommend putting the Models folder on an SSD.</p></div>
 
 <div class="qa" id="q8"><h3>Q8. Must I install all the models before I can use it?</h3>
-<p>No. It depends on your work. Downloading everything strains your computer and wastes space. The team downloaded everything because they do action work and their computers can take it. If you have the space, you can download the full set. See <a href="#s4">section 4</a>.</p></div>
+<p>No. It depends on your work. Downloading everything strains your computer and wastes space. The minimum is the 4 files marked "Required"; everything else is an extra. The team downloaded everything because they do action work and their computers can take it. See <a href="#s4">section 4</a>.</p></div>
 
-<div class="qa" id="q9"><h3>Q9. What is the difference between "Standard models" and "All models" (295 GB)?</h3>
-<p><b>Standard</b> (~139 GB, 19 items) is enough to use every page. <b>All models</b> (~295 GB, 31 items) adds every size (INT8 / INT4 / NVFP4), Drama-3 Max and the local GODO brain. Most people should choose Standard, or choose "No models" and tick them one by one.</p></div>
+<div class="qa" id="q9"><h3>Q9. What is the difference between "Required" and "Extra"?</h3>
+<p><b>Required</b> is the 4-file minimum for video (~51 GB); the standard voice and subtitle models are VoxCPM2, OpenThai and Whisper, one each. <b>Extra</b> is everything else (smaller INT4 / NVFP4 builds, stills, upscaling, Drama-3, the local GODO brain and so on); add them when your work needs them.</p></div>
 
-<div class="qa" id="q10"><h3>Q10. A model download failed, or I want to download it myself. Which folder?</h3>
+<div class="qa" id="q10"><h3>Q10. I downloaded a model. Where does it go?</h3>
 <ul>
-<li>Check your disk space first (the full set is very large), then click download again on the Models page. Downloads can stop and resume.</li>
-<li>Download only what you need instead of everything at once.</li>
+<li>Into the Models folder as it is, no sub-folders needed (the default is <code>models\</code> next to the <code>app\</code> folder; see or move it at <b>Settings → Models folder</b>, or click <b>📁 Open the Models folder</b> on the Models page).</li>
+<li>Click <b>Rescan</b> on the Models page. The app checks the file's size (small files also by SHA-256) and moves it into LLM · Diffusion · ASR · TTS · Audio itself.</li>
+<li>If the app says the size does not match, the download is incomplete: delete it and download again.</li>
 <li>If the runtime did not finish downloading: <b>Settings → Install the runtimes for me</b>.</li>
-<li>To download by hand: see the location at <b>Settings → Models folder</b> (the default is <code>models\</code> next to the <code>app\</code> folder). Inside, it is split into LLM · Diffusion · ASR · TTS · Audio · Other. Put each file in its type folder, then click scan on the Models page.</li>
 </ul></div>
 
 <div class="qa" id="q11"><h3>Q11. What is the "agent" you suggest asking?</h3>
 <p>It is an AI assistant installed on your computer that can read your computer's specs by itself, for example Antigravity, Codex, OpenCode or Claude Code.
-Tell it: "This computer, this kind of work, which models should I download? Please install and set them up."
+Tell it: "This computer, this kind of work, which models should I download? Please help me set them up."
 If you do not have one, you can ask ChatGPT (tell it your specs yourself). The app also has <a href="#s7">GODO</a> to help run commands.</p></div>
 
 <div class="qa" id="q12"><h3>Q12. What do I need to set up? Where are the brain and image menus?</h3>

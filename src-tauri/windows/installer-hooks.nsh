@@ -1,7 +1,7 @@
 ﻿; INGODVDO installer pages.
 ;
-; Install: which models the app downloads on its first start (first-run.json beside the program,
-; read once by the Models page). The runtimes come every time, updates included: after copying the
+; Install: a page saying models are downloaded by hand (no model is part of the install). The
+; runtimes come every time, updates included: after copying the
 ; program the installer runs ingodvdo.exe --setup-runtime, which downloads Tela, Basalt and Bandit v2
 ; (each pinned by SHA-256) when they are missing, so this installer stays small. An update that moves
 ; to a newer Tela downloads only that, and the older Tela folder goes to the Recycle Bin.
@@ -13,16 +13,11 @@
 ; Version of the Visual C++ Redistributable carried below (tools/vcredist.ps1 writes it).
 !include "${__FILEDIR__}\vcredist\vcredist.nsh"
 
-Var IngodChoice
-Var IngodNone
-Var IngodStandard
-Var IngodEvery
+Page custom IngodModelsShow
 
-Page custom IngodModelsShow IngodModelsLeave
-
+; Models are not part of the install: the person downloads each from its own page and drops it in
+; the Models folder, where the app puts it in place. This page only says so.
 Function IngodModelsShow
-  ; A silent or update run downloads nothing new.
-  StrCpy $IngodChoice "none"
   IfSilent 0 +2
     Abort
   ClearErrors
@@ -30,31 +25,12 @@ Function IngodModelsShow
   ${IfNot} ${Errors}
     Abort
   ${EndIf}
-  StrCpy $IngodChoice "standard"
-  !insertmacro MUI_HEADER_TEXT "โมเดล · Models" "แอปดาวน์โหลดให้ตอนเปิดครั้งแรก ทีละตัว หยุดและต่อได้ · The app downloads them on first start, one by one; stop and resume any time"
+  !insertmacro MUI_HEADER_TEXT "โมเดล · Models" "โหลดโมเดลเองจากหน้าเว็บของแต่ละตัว · Download each model from its own page"
   nsDialogs::Create 1018
   Pop $0
-  ${NSD_CreateRadioButton} 0 2u 100% 24u "1. โมเดลมาตรฐาน (แนะนำ) · ประมาณ 139 GB · 19 รายการ$\r$\n    Standard models (recommended) · about 139 GB · 19 items"
-  Pop $IngodStandard
-  ${NSD_CreateRadioButton} 0 30u 100% 24u "2. ไม่โหลดโมเดล (มีโมเดลอยู่แล้ว เลือกโฟลเดอร์ Models ในแอปทีหลัง)$\r$\n    No models (you already have them; point the app at your Models folder later)"
-  Pop $IngodNone
-  ${NSD_CreateRadioButton} 0 58u 100% 24u "3. ครบทุกโมเดล (ทุกขนาด INT8 / INT4 / NVFP4, Drama-3 Max, สมอง GODO ในเครื่อง) · ประมาณ 295 GB · 31 รายการ$\r$\n    Every model (all sizes, Drama-3 Max, GODO's local brain) · about 295 GB · 31 items"
-  Pop $IngodEvery
-  ${NSD_Check} $IngodStandard
-  ${NSD_CreateLabel} 0 90u 100% 46u "ทุกตัวเลือก: ตัวติดตั้งโหลด runtime ราว 0.8 GB (Tela, Basalt, Bandit v2) ข้อ 1 และ 3 แอปโหลด Drama-3 runtime 0.8 GB ให้ตอนเปิดครั้งแรกด้วย ไลเซนส์ของแต่ละโมเดลดูได้ในหน้าโมเดล$\r$\nEvery choice: the installer fetches about 0.8 GB of runtimes, with 1 and 3 the app also gets the 0.8 GB Drama-3 runtime on first start. Model licenses are on the Models page."
+  ${NSD_CreateLabel} 0 0 100% 130u "ตัวติดตั้งนี้ไม่โหลดโมเดล มีแค่ตัวโปรแกรมและ runtime (Tela, Basalt, Bandit v2 ราว 0.8 GB)$\r$\n$\r$\nหลังติดตั้ง เปิดแอป → หน้าโมเดล (แถบซ้าย) กดลิงก์ของแต่ละโมเดลเพื่อไปหน้าโหลดจริง อ่านไลเซนส์ที่หน้านั้น แล้ววางไฟล์ที่โหลดมาไว้ในโฟลเดอร์ Models ได้เลย ไม่ต้องสร้างโฟลเดอร์ย่อย แอปจัดเข้าที่ให้เอง$\r$\nขั้นต่ำสำหรับสร้างวิดีโอ 4 ไฟล์ ราว 51 GB รายการอยู่ใน README และคู่มือ$\r$\n$\r$\nThis installer downloads no models, only the program and its runtimes (Tela, Basalt, Bandit v2, about 0.8 GB). After installing, open the app's Models page (left bar), follow each model's link to its own page, read its license there, and drop the downloaded files into the Models folder. No sub-folders needed: the app puts them in place. The minimum for video is 4 files, about 51 GB; the list is in the README and the manual."
   Pop $0
   nsDialogs::Show
-FunctionEnd
-
-Function IngodModelsLeave
-  ${NSD_GetState} $IngodNone $0
-  ${If} $0 = ${BST_CHECKED}
-    StrCpy $IngodChoice "none"
-  ${EndIf}
-  ${NSD_GetState} $IngodEvery $0
-  ${If} $0 = ${BST_CHECKED}
-    StrCpy $IngodChoice "all"
-  ${EndIf}
 FunctionEnd
 
 ; Sets $0 to 1 when the installed Visual C++ Redistributable is at least the one carried here.
@@ -98,14 +74,8 @@ Function IngodVcRedist
 FunctionEnd
 
 !macro NSIS_HOOK_POSTINSTALL
-  ${If} $UpdateMode <> 1
-    ${If} $IngodChoice == ""
-      StrCpy $IngodChoice "none"
-    ${EndIf}
-    FileOpen $0 "$INSTDIR\first-run.json" w
-    FileWrite $0 '{"models":"$IngodChoice"}'
-    FileClose $0
-  ${EndIf}
+  ; An older version's model choice is no longer read.
+  Delete "$INSTDIR\first-run.json"
   ; Visual C++ Redistributable (x64): ingodvdo.exe, tela.exe and basalt.exe need MSVCP140.dll and
   ; VCRUNTIME140.dll. Microsoft's own installer runs only when this PC has none or an older one; it
   ; asks for administrator rights once. Without it nothing below can start.

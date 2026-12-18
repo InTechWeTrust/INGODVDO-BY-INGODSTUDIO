@@ -1,13 +1,14 @@
 // Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
 
-//! Pinned downloads for the models outside Tela's folders, so the install checklist can fetch
-//! them too: speech (ASR, VoxCPM2 with its audio.cpp runtime), Drama-3 Thai and its runtime (with NVIDIA's CUDA 12 DLLs), the
-//! Qwen4 brain, MoveNet and TAEH3 (Tela's sharp live preview). Every file has a fixed revision or version, size and SHA-256; nothing
-//! else is fetched.
+//! The model files outside Tela's folders, each pinned by size and SHA-256 so a file the person
+//! downloaded and dropped in the Models folder is recognised (`model_intake`): speech (ASR,
+//! VoxCPM2), Drama-3 Thai, the Qwen4 brain, MoveNet and TAEH3. The app downloads no model; it
+//! fetches only the two speech runtimes (audio.cpp for VoxCPM2, and Drama-3's with NVIDIA's CUDA 12
+//! DLLs), each pinned the same way.
 
 use crate::{desktop::Desktop, model_fetch};
 use anyhow::{Context, Result, bail, ensure};
-use ingod_contracts::{ModelKind, Settings, SoundModel};
+use ingod_contracts::{ModelKind, Settings};
 use std::{fs, io, path::PathBuf};
 
 pub(crate) struct Pinned {
@@ -17,9 +18,9 @@ pub(crate) struct Pinned {
 }
 
 // Whisper large-v3 (OpenAI, Apache-2.0) as int8 ONNX (onnx-community): every language but Thai.
-const WHISPER_REPO: &str = "onnx-community/whisper-large-v3-ONNX";
-const WHISPER_REV: &str = "3b6257ad5e67aa523c7c07f4fea04d445eecc4a6";
-const WHISPER: [Pinned; 6] = [
+pub(crate) const WHISPER_REPO: &str = "onnx-community/whisper-large-v3-ONNX";
+pub(crate) const WHISPER_REV: &str = "3b6257ad5e67aa523c7c07f4fea04d445eecc4a6";
+pub(crate) const WHISPER: [Pinned; 6] = [
     Pinned { name: "README.md", bytes: 332, sha: "4a232f290696978af41c66c494fb6f89226729f6b3973b130672f037ede3766b" },
     Pinned { name: "config.json", bytes: 1_288, sha: "a306bdf86d5f79595082755649214d8ba2b4e2cb2a7c124c6325c3acb7abf303" },
     Pinned { name: "added_tokens.json", bytes: 34_648, sha: "3c51f66c4c21f9e126970078f11ae77a78c74aee8df606ee9daba86e467108e0" },
@@ -30,9 +31,9 @@ const WHISPER: [Pinned; 6] = [
 
 // OpenThai2.1 ASR Edge (iApp Technology, OpenThai Community License 1.1): Thai speech. Only the
 // ONNX files the app's runner reads, with the licence, notice and model card that come with them.
-const OPENTHAI_REPO: &str = "iapp/OpenThai2.1-ASR-Edge-20261205";
-const OPENTHAI_REV: &str = "3791e157165e9f72d1c7010858de5228203be860";
-const OPENTHAI: [Pinned; 8] = [
+pub(crate) const OPENTHAI_REPO: &str = "iapp/OpenThai2.1-ASR-Edge-20261205";
+pub(crate) const OPENTHAI_REV: &str = "3791e157165e9f72d1c7010858de5228203be860";
+pub(crate) const OPENTHAI: [Pinned; 8] = [
     Pinned { name: "LICENSE", bytes: 13_428, sha: "15addcf5cd86cc603d919446b9d67e0b64a460657b45cd017fd6faf61e72604a" },
     Pinned { name: "NOTICE", bytes: 1_430, sha: "fc2b7ab046a265ecdbaa20a35fa2aff358b5bba38f4c799c955745d3758c0ec4" },
     Pinned { name: "README.md", bytes: 18_691, sha: "3529e31e7aa0c37ba1a0656bd1a41bc9f04f2d2875c824f716a85627e6847483" },
@@ -44,10 +45,10 @@ const OPENTHAI: [Pinned; 8] = [
 ];
 
 // VoxCPM2 (OpenBMB, Apache-2.0) as audio.cpp's q8_0 GGUF, which holds its config and tokenizer.
-const VOXCPM_REPO: &str = "audio-cpp/audio.cpp-gguf";
-const VOXCPM_REV: &str = "d10b30545a7488e023baf7e34833c26a431734d7";
-const VOXCPM_FOLDER: &str = "VoxCPM2-GGUF/";
-const VOXCPM: Pinned =
+pub(crate) const VOXCPM_REPO: &str = "audio-cpp/audio.cpp-gguf";
+pub(crate) const VOXCPM_REV: &str = "d10b30545a7488e023baf7e34833c26a431734d7";
+pub(crate) const VOXCPM_FOLDER: &str = "VoxCPM2-GGUF/";
+pub(crate) const VOXCPM: Pinned =
     Pinned { name: "voxcpm2-q8_0.gguf", bytes: 2_955_007_488, sha: "8df1faf274e1bdeedef1fd9ddd6aba6632536f66f2e080991d2352af35ceef72" };
 /// audio.cpp 0.9.8-mr3-acemusic (ShugoAI, Apache-2.0), its portable Windows build: the CPU and Vulkan
 /// backends with the Microsoft C++ runtime DLLs beside the server.
@@ -61,13 +62,11 @@ const VOXCPM_RUNTIME: Pinned = Pinned {
 /// TAEH3 (Ollin Boer Bohan, MIT): the tiny H3 decoder Tela 0.5.22+ uses for a sharp live
 /// preview. Tela finds it in `vae_approx` under its model folder; the app passes it explicitly.
 pub(crate) const TAEH3_FOLDER: &str = "vae_approx";
-const TAEH3_URL: &str =
-    "https://raw.githubusercontent.com/madebyollin/taehv/62f7591f59dfbb4c3c02b7a621d180a9eeaba26c/safetensors/taeh3.safetensors";
 pub(crate) const TAEH3: Pinned =
     Pinned { name: "taeh3.safetensors", bytes: 22_709_752, sha: "4fd022bfcab08772fe0536b17ea1a3bbb5625be11e397868d1c5d891863d4c13" };
 
-const DRAMA_REPO: &str = "SanookAi/drama-3-thai";
-const DRAMA_REV: &str = "52952cfa63894e1fa84208f5645982bd60fab72d";
+pub(crate) const DRAMA_REPO: &str = "SanookAi/drama-3-thai";
+pub(crate) const DRAMA_REV: &str = "52952cfa63894e1fa84208f5645982bd60fab72d";
 pub(crate) const DRAMA_ANYGPU: Pinned =
     Pinned { name: "drama3-thai-anygpu-4gb.gguf", bytes: 3_277_342_656, sha: "39e1737ff88b94686d64cedb5acf3002c355a381f0c51b373c3fbd0ec9bede43" };
 pub(crate) const DRAMA_MAX: Pinned =
@@ -154,9 +153,10 @@ fn fetch_cuda(runtime: &std::path::Path, done: u64, total: u64, progress: &mut i
 
 pub(crate) fn bytes(id: &str) -> Option<u64> {
     Some(match id {
-        "asr" => WHISPER.iter().map(|f| f.bytes).sum(),
-        "asr-thai" => OPENTHAI.iter().map(|f| f.bytes).sum(),
-        "tts" => VOXCPM.bytes + VOXCPM_RUNTIME.bytes,
+        "asr" => WHISPER.iter().filter(|f| f.name != "README.md").map(|f| f.bytes).sum(),
+        "asr-thai" => OPENTHAI.iter().filter(|f| f.name != "README.md").map(|f| f.bytes).sum(),
+        "tts" => VOXCPM.bytes,
+        "tts-runtime" => VOXCPM_RUNTIME.bytes,
         "drama3-anygpu" => DRAMA_ANYGPU.bytes,
         "drama3-max" => DRAMA_MAX.bytes,
         "drama3-runtime" => DRAMA_RUNTIME.bytes + CUDA12.iter().map(|wheel| wheel.bytes).sum::<u64>(),
@@ -169,39 +169,6 @@ pub(crate) fn bytes(id: &str) -> Option<u64> {
 
 fn url(repo: &str, revision: &str, name: &str) -> String {
     format!("https://huggingface.co/{repo}/resolve/{revision}/{name}")
-}
-
-/// Download the files of a folder model that are missing, each checked against its SHA-256.
-fn fetch_all(dir: &PathBuf, repo: &str, revision: &str, files: &[Pinned], progress: &mut impl FnMut(u64, u64)) -> Result<()> {
-    fetch_from(dir, repo, revision, "", files, progress)
-}
-
-/// [`fetch_all`] for files kept in `folder` of the repository (ending in a slash, or empty).
-fn fetch_from(
-    dir: &PathBuf,
-    repo: &str,
-    revision: &str,
-    folder: &str,
-    files: &[Pinned],
-    progress: &mut impl FnMut(u64, u64),
-) -> Result<()> {
-    fs::create_dir_all(dir)?;
-    model_fetch::safe_folder(dir)?;
-    let total: u64 = files.iter().map(|f| f.bytes).sum();
-    let mut done = 0;
-    for file in files {
-        let target = dir.join(file.name);
-        if !target.try_exists()? {
-            if let Some(parent) = target.parent() {
-                fs::create_dir_all(parent)?;
-            }
-            ensure!(fs2::available_space(dir)? > file.bytes + 256 * 1024 * 1024, "พื้นที่โฟลเดอร์โมเดลไม่พอ");
-            model_fetch::download(&target, &url(repo, revision, &format!("{folder}{}", file.name)), file.bytes, file.sha, |got| progress(done + got, total))?;
-        }
-        done += file.bytes;
-        progress(done, total);
-    }
-    Ok(())
 }
 
 /// Unzip the Drama-3 runtime into Models\TTS\drama-3-thai\runtime, refusing any path that leaves it.
@@ -255,15 +222,8 @@ pub(crate) fn install(desktop: &Desktop, id: &str, mut progress: impl FnMut(u64,
     let settings: Settings = desktop.settings()?;
     let drama = crate::speech::drama::folder(&settings);
     match id {
-        "asr" => fetch_all(&settings.model_dir(ModelKind::Asr).join(SoundModel::Asr.name()), WHISPER_REPO, WHISPER_REV, &WHISPER, &mut progress),
-        "asr-thai" => {
-            ensure!(settings.speech.openthai_terms, "ยอมรับเงื่อนไข OpenThai Community License 1.1 ในตั้งค่าก่อนดาวน์โหลด");
-            let dir = settings.model_dir(ModelKind::Asr).join(SoundModel::ThaiAsr.name());
-            fetch_all(&dir, OPENTHAI_REPO, OPENTHAI_REV, &OPENTHAI, &mut progress)
-        }
-        "tts" => {
+        "tts-runtime" => {
             let dir = settings.model_dir(ModelKind::Tts).join("VoxCPM2");
-            let total = VOXCPM.bytes + VOXCPM_RUNTIME.bytes;
             let runtime = dir.join("runtime");
             if !runtime.join(crate::speech::voxcpm::SERVER).is_file() {
                 fs::create_dir_all(&dir)?;
@@ -272,16 +232,14 @@ pub(crate) fn install(desktop: &Desktop, id: &str, mut progress: impl FnMut(u64,
                 if zip.exists() {
                     fs::remove_file(&zip)?;
                 }
-                model_fetch::download(&zip, VOXCPM_RUNTIME_URL, VOXCPM_RUNTIME.bytes, VOXCPM_RUNTIME.sha, |got| progress(got, total))?;
+                let total = VOXCPM_RUNTIME.bytes;
+                model_fetch::download(&zip, VOXCPM_RUNTIME_URL, total, VOXCPM_RUNTIME.sha, |got| progress(got, total))?;
                 let result = unzip_only(&zip, &runtime, voxcpm_runtime_file);
                 let _ = fs::remove_file(&zip);
                 result?;
             }
-            let mut after = |got: u64, _: u64| progress(VOXCPM_RUNTIME.bytes + got, total);
-            fetch_from(&dir, VOXCPM_REPO, VOXCPM_REV, VOXCPM_FOLDER, &[VOXCPM], &mut after)
+            Ok(())
         }
-        "drama3-anygpu" => fetch_all(&drama, DRAMA_REPO, DRAMA_REV, &[DRAMA_ANYGPU], &mut progress),
-        "drama3-max" => fetch_all(&drama, DRAMA_REPO, DRAMA_REV, &[DRAMA_MAX], &mut progress),
         "drama3-runtime" => {
             fs::create_dir_all(&drama)?;
             let zip = drama.join("runtime.zip.download");
@@ -299,23 +257,7 @@ pub(crate) fn install(desktop: &Desktop, id: &str, mut progress: impl FnMut(u64,
             }
             fetch_cuda(&runtime, DRAMA_RUNTIME.bytes, total, &mut progress)
         }
-        "brain" => {
-            let llm = settings.model_dir(ModelKind::Llm);
-            crate::basalt_install::install(None, &llm, |got| progress(got, crate::basalt_install::MODEL_BYTES)).map(|_| ())
-        }
-        "movenet" => crate::control_maps::install_pose(&settings),
-        "taeh3" => {
-            let dir = settings.model_dir(ModelKind::Diffusion).join(TAEH3_FOLDER);
-            let target = dir.join(TAEH3.name);
-            if !target.is_file() {
-                fs::create_dir_all(&dir)?;
-                model_fetch::safe_folder(&dir)?;
-                ensure!(fs2::available_space(&dir)? > TAEH3.bytes + 256 * 1024 * 1024, "พื้นที่โฟลเดอร์โมเดลไม่พอ");
-                model_fetch::download(&target, TAEH3_URL, TAEH3.bytes, TAEH3.sha, |got| progress(got, TAEH3.bytes))?;
-            }
-            Ok(())
-        }
-        other => bail!("No pinned download for {other}"),
+        other => bail!("{other}: ดาวน์โหลดจากหน้าโมเดลแล้ววางในโฟลเดอร์ Models · download it from its page and drop it in the Models folder"),
     }
 }
 
@@ -331,16 +273,6 @@ mod tests {
             assert!(model_fetch::trusted(&reqwest::Url::parse(wheel.url).unwrap()));
             assert_eq!(wheel.sha.len(), 64);
         }
-    }
-
-    #[test]
-    #[ignore = "downloads OpenThai2.1 ASR Edge (141 MB) from Hugging Face"]
-    fn openthai_downloads_into_its_folder_and_is_ready() {
-        let dir = tempfile::tempdir().unwrap();
-        let model = dir.path().join("OpenThai2.1-ASR-Edge-20261205");
-        super::fetch_all(&model, super::OPENTHAI_REPO, super::OPENTHAI_REV, &super::OPENTHAI, &mut |_, _| {}).unwrap();
-        assert!(model.join("LICENSE").is_file() && model.join("NOTICE").is_file());
-        assert!(ingod_asr::openthai::ready(&model));
     }
 
     #[test]
@@ -370,7 +302,7 @@ mod tests {
             })
             .unwrap();
         let mut last = 0;
-        install(&desktop, "tts", |done, total| {
+        install(&desktop, "tts-runtime", |done, total| {
             assert!(done >= last && done <= total);
             last = done;
         })
@@ -384,7 +316,7 @@ mod tests {
 
     #[test]
     fn every_id_has_a_size_and_unknown_ids_have_none() {
-        for id in ["asr", "asr-thai", "tts", "drama3-anygpu", "drama3-max", "drama3-runtime", "brain", "movenet", "taeh3"] {
+        for id in ["asr", "asr-thai", "tts", "tts-runtime", "drama3-anygpu", "drama3-max", "drama3-runtime", "brain", "movenet", "taeh3"] {
             assert!(super::bytes(id).is_some_and(|bytes| bytes > 0), "{id}");
         }
         assert!(super::bytes("drama3-pro").is_none());

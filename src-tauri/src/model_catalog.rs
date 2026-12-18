@@ -120,7 +120,9 @@ pub fn reveal_model(desktop: State<Desktop>, path: String) -> Reply<()> {
     crate::commands::reply((|| -> Result<()> {
         let settings = desktop.settings()?;
         let target = PathBuf::from(&path).canonicalize()?;
-        let inside = ModelKind::ALL.into_iter().any(|kind| {
+        // The Models folder itself (where downloaded models are dropped), or anything inside a kind folder.
+        let root = PathBuf::from(&settings.model_root).canonicalize().ok();
+        let inside = root.as_deref() == Some(target.as_path()) || ModelKind::ALL.into_iter().any(|kind| {
             settings
                 .model_dir(kind)
                 .canonicalize()

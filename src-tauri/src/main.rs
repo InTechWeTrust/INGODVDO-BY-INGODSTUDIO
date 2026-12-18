@@ -26,6 +26,7 @@ mod install_extras;
 mod loaded;
 mod model_fetch;
 mod model_catalog;
+mod model_intake;
 mod model_layout;
 mod models;
 mod notebook;
@@ -161,7 +162,6 @@ fn main() {
             model_catalog::clear_memory,
             brain::subscription_status,
             brain::brain_plan,
-            basalt_install::install_qwen4,
             casting::cast_plan,
             casting::queue_cast,
             casting::import_guide_url,
@@ -181,7 +181,6 @@ fn main() {
             review::export_review,
             review::retime_take,
             control_maps::create_control_map,
-            control_maps::install_pose_model,
             character_voice::character_voices,
             character_voice::assign_character_voice,
             character_voice::speak_character,
@@ -284,7 +283,6 @@ fn main() {
             storage::reveal_folder,
             storage::project_storage,
             storage::item_size,
-            first_run::first_run,
             first_run::setup_runtimes,
             storage::clean_unused_takes,
             storage::temp_storage,

@@ -5,15 +5,13 @@ mod shards;
 use ingod_contracts::{ModelFamily, ModelLicense, Precision, Sampler};
 pub(super) use shards::{resolve_encoder, valid_encoder_name};
 use std::path::Component;
-use std::{io::Read, time::Duration};
+use std::io::Read;
 
 #[derive(serde::Deserialize)]
 struct ModelSource {
     repo: String,
     revision: String,
     license: String,
-    #[serde(default)]
-    manual_install: bool,
     files: Vec<SourceFile>,
 }
 
@@ -30,10 +28,6 @@ struct SourceFile {
 impl SourceFile {
     fn filename(&self) -> &str {
         self.path.rsplit('/').next().expect("Catalogue file name")
-    }
-
-    fn manual(&self, source: &ModelSource) -> bool {
-        source.manual_install
     }
 
     fn license(&self, source: &ModelSource) -> ModelLicense {
@@ -108,23 +102,39 @@ const IMAGE_INT8: &str = "minimax_h3_image_pruned_int8_convrot.safetensors";
 const PIKA_FL2VA: &str = "pika_h3_flex_fl2va_v1_bf16.safetensors";
 const PIKA_REF2VA: &str = "pika_h3_flex_ref2va_v1_bf16.safetensors";
 
-/// The catalogue files ticked by default in the install checklist: the set Auto picks first.
-const DEFAULT_SET: [&str; 14] = [
+/// The least a video render needs, marked "must have" in the checklist: 10Eros-Max serves both
+/// FL2VA and Ref2VA, with the INT8 text encoder and the video and audio VAEs. Everything else is
+/// an extra.
+const MINIMUM_SET: [&str; 4] = [
     ingod_contracts::DEFAULT_VIDEO_MODEL,
-    "pi_h3_1_5_4step_dwd_adapter_int8_convrot.safetensors",
-    "relayvsr_x2_lightx2v_int8_convrot.safetensors",
-    "relayvsr_flash_vae_x2_fp32.safetensors",
-    "Seedreamstyle_H3_Resume_6K.safetensors",
-    FL2VA_INT8,
-    REF2VA_INT8,
-    IMAGE_INT8,
     TEXT_INT8,
-    "minimax_h3_audio_vae_fp32.safetensors",
     "minimax_h3_video_vae_int8_convrot.safetensors",
-    "minimax_h3_image_vae_fp16.safetensors",
-    PIKA_FL2VA,
-    PIKA_REF2VA,
+    "minimax_h3_audio_vae_fp32.safetensors",
 ];
+
+/// One catalogue file: the person downloads it from its page and drops it in the Models folder,
+/// which the app then sorts into `folder` after checking its size.
+pub struct CatalogueFile {
+    pub folder: String,
+    pub name: String,
+    pub bytes: u64,
+    pub sha256: String,
+}
+
+/// Every file of the catalogue, for sorting dropped files into place.
+pub fn catalogue() -> Result<Vec<CatalogueFile>> {
+    let sources: Vec<ModelSource> = serde_json::from_str(include_str!("model_sources.json"))?;
+    Ok(sources
+        .iter()
+        .flat_map(|source| source.files.iter())
+        .map(|file| CatalogueFile {
+            folder: file.folder.clone(),
+            name: file.filename().to_owned(),
+            bytes: file.bytes,
+            sha256: file.sha256.clone(),
+        })
+        .collect())
+}
 
 /// Files of models the app no longer runs (SeedVR2 was removed in 1.0.0): listed nowhere.
 pub fn retired_model(name: &str) -> bool {
@@ -456,12 +466,16 @@ pub fn inventory(root: &Path, free_bytes: Option<u64>) -> Result<ingod_contracts
                     name: file.title.clone(),
                     bytes,
                     expected_bytes: Some(file.bytes),
-                    source: Some(format!("https://huggingface.co/{}", source.repo)),
+                    // The file's own page at the pinned revision, where the person downloads it.
+                    source: Some(format!(
+                        "https://huggingface.co/{}/blob/{}/{}",
+                        source.repo, source.revision, file.path
+                    )),
                     detail: file.note.clone(),
                     license: file.license(source),
-                    manual_install: file.manual(source),
+                    manual_install: true,
                     directory: false,
-                    needed: DEFAULT_SET.contains(&file.filename()),
+                    needed: MINIMUM_SET.contains(&file.filename()),
                     consent: false, bundled: false,
                 }
             };
@@ -512,6 +526,8 @@ pub fn inventory(root: &Path, free_bytes: Option<u64>) -> Result<ingod_contracts
         entries,
         log,
         unsorted: Vec::new(),
+        placed: Vec::new(),
+        problems: Vec::new(),
     })
 }
 
@@ -544,77 +560,6 @@ fn model_group(folder: &str, file: &str) -> &'static str {
     }
 }
 
-pub fn download_model(
-    root: &Path,
-    folder: &str,
-    name: &str,
-    available: impl FnOnce() -> Result<u64>,
-    mut progress: impl FnMut(u64, u64) -> Result<()>,
-) -> Result<()> {
-    let sources: Vec<ModelSource> = serde_json::from_str(include_str!("model_sources.json"))?;
-    let (source, file) = sources
-        .iter()
-        .flat_map(|source| source.files.iter().map(move |file| (source, file)))
-        .find(|(_, file)| file.folder == folder && file.filename() == name)
-        .context("ไม่มีแหล่งดาวน์โหลดที่ตรวจสอบแล้วสำหรับโมเดลนี้")?;
-    ensure!(
-        !file.manual(source),
-        "โมเดลเสริม: ดาวน์โหลดจากแหล่งต้นทาง วางในโฟลเดอร์ที่ระบุ แล้วสแกนโมเดล"
-    );
-    let dir = model_folder(root, folder)?;
-    ensure!(
-        fs::symlink_metadata(dir.join(name))
-            .is_err_and(|err| err.kind() == std::io::ErrorKind::NotFound),
-        "มีไฟล์ชื่อนี้อยู่แล้ว"
-    );
-    ensure!(
-        available()? >= file.bytes.saturating_add(128 * 1024 * 1024),
-        "พื้นที่โฟลเดอร์โมเดลไม่พอ"
-    );
-    fs::create_dir_all(&dir)?;
-    let dir = model_folder(root, folder)?;
-    let url = format!(
-        "https://huggingface.co/{}/resolve/{}/{}",
-        source.repo, source.revision, file.path
-    );
-    let client = reqwest::blocking::Client::builder()
-        .connect_timeout(Duration::from_secs(15))
-        .timeout(Duration::from_secs(8 * 3600))
-        .redirect(reqwest::redirect::Policy::custom(|attempt| {
-            if attempt.previous().len() < 8
-                && attempt.url().scheme() == "https"
-                && attempt.url().host_str().is_some_and(|host| {
-                    host == "huggingface.co"
-                        || host.ends_with(".huggingface.co")
-                        || host.ends_with(".hf.co")
-                })
-            {
-                attempt.follow()
-            } else {
-                attempt.error("Untrusted model redirect")
-            }
-        }))
-        .build()?;
-    let staging = dir.join(format!(".download-{}.incomplete", uuid::Uuid::new_v4()));
-    let mut out = fs::OpenOptions::new()
-        .write(true)
-        .read(true)
-        .create_new(true)
-        .open(&staging)?;
-    let result = (|| -> Result<()> {
-        crate::fetch::fetch_verified(&client, &url, file.bytes, &file.sha256, &mut out, |received| {
-            progress(received, file.bytes)
-        })?;
-        let current = model_folder(root, folder)?;
-        fs::hard_link(&staging, current.join(name)).context("บันทึกโมเดลไม่ได้ หรือมีไฟล์อยู่แล้ว")?;
-        let _ = progress(file.bytes, file.bytes);
-        Ok(())
-    })();
-    drop(out);
-    let _ = fs::remove_file(staging);
-    result
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -635,7 +580,8 @@ mod tests {
         assert!(choices.models.is_empty());
         assert_eq!(choices.vaes, ["own_vae.safetensors"]);
         let needed: Vec<_> = report.entries.iter().filter(|e| e.needed).map(|e| e.file.as_str()).collect();
-        assert_eq!(needed.len(), DEFAULT_SET.len(), "{needed:?}");
+        assert_eq!(needed.len(), MINIMUM_SET.len(), "{needed:?}");
+        assert!(report.entries.iter().all(|e| e.manual_install && e.source.as_deref().is_none_or(|s| s.contains("/blob/"))));
         assert!(report.entries.iter().filter(|e| e.needed).all(|e| e.expected_bytes.is_some()));
         Ok(())
     }

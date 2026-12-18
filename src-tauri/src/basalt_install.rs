@@ -1,8 +1,7 @@
 // Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
 
 mod runtime;
-use crate::model_fetch::{self, redirected, safe_folder, storage};
-use crate::{commands::blocking, desktop::Desktop};
+use crate::model_fetch::{redirected, safe_folder};
 use anyhow::{Context, Result, ensure};
 pub use runtime::verified_runtime;
 use sha2::{Digest, Sha256};
@@ -13,17 +12,16 @@ use std::{
     sync::Mutex,
     time::Duration,
 };
-use tauri::{AppHandle, Emitter, State};
 
-const MODEL_NAME: &str = "Qwen4-35B-A3B-NVFP4.basalt";
+pub(crate) const MODEL_NAME: &str = "Qwen4-35B-A3B-NVFP4.basalt";
 pub const MODEL_BYTES: u64 = 34_384_266_513;
 const CURRENT: &str = "fde27ca96fb02865c677d689a453ae23e826ddfb";
-const SHA: &str = "09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0";
+pub(crate) const SHA: &str = "09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0";
 // Existing installations from the publisher's 8d5b27684bcfd9c4950f443ac727a8802716aa4d.
 const PRIOR_SHA: &str = "82d6bdee6ec49ecf56ba38c55265d698d0954070ca8089c368820c14bfdd9371";
 const PACK: &str = "Qwen4-35B-A3B-NVFP4-Basalt";
-const REPO: &str = "https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt";
-static INSTALL: Mutex<()> = Mutex::new(());
+/// The pack's page: the person downloads it there and drops it in the Models folder.
+pub(crate) const PAGE: &str = "https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt";
 
 /// The Qwen4 pack in the LLM folder of the Models folder.
 pub fn default_model_path(llm: &Path) -> PathBuf {
@@ -38,12 +36,6 @@ pub fn default_model_path(llm: &Path) -> PathBuf {
     }
 }
 
-fn require_model_root(root: &Path) -> Result<()> {
-    safe_folder(root).with_context(|| {
-        format!("ไม่พบโฟลเดอร์เริ่มต้นที่ใช้งานได้ {} กรุณาเลือกโฟลเดอร์ติดตั้งบนไดรฟ์ในเครื่องที่ว่างอย่างน้อย 35 GB · Choose an existing local installation folder with at least 35 GB free.",root.display())
-    })
-}
-
 pub fn verify_model(path: &Path) -> Result<()> {
     safe_folder(path.parent().context("Missing model folder")?)?;
     let meta = fs::symlink_metadata(path).context("Qwen4 NVFP4 pack not found")?;
@@ -55,62 +47,6 @@ pub fn verify_model(path: &Path) -> Result<()> {
         "Choose the official Qwen4 35B A3B NVFP4 Basalt pack"
     );
     runtime::verified_file(path, &meta, &[SHA, PRIOR_SHA])
-}
-
-pub(crate) fn install(folder: Option<String>, llm: &Path, progress: impl FnMut(u64)) -> Result<PathBuf> {
-    let _guard = INSTALL
-        .try_lock()
-        .map_err(|_| anyhow::anyhow!("Qwen installation is already running"))?;
-    let target = if let Some(folder) = folder.filter(|s| !s.trim().is_empty()) {
-        PathBuf::from(folder).join(MODEL_NAME)
-    } else {
-        let path = default_model_path(llm);
-        require_model_root(llm)?;
-        let folder = path.parent().context("Missing model folder")?;
-        if !folder.try_exists()? {
-            fs::create_dir(folder)?;
-        }
-        path
-    };
-    let dir = target.parent().context("Missing model folder")?;
-    safe_folder(dir)?;
-    match fs::symlink_metadata(&target) {
-        Ok(_) => verify_model(&target)?,
-        Err(err) if err.kind() == io::ErrorKind::NotFound => {
-            storage::preflight(dir)?;
-            ensure!(
-                fs2::available_space(dir)? >= MODEL_BYTES + 256 * 1024 * 1024,
-                "Insufficient space for the 34.38 GB Qwen4 pack"
-            );
-            let url = format!("{REPO}/resolve/{CURRENT}/{MODEL_NAME}");
-            model_fetch::download(&target, &url, MODEL_BYTES, SHA, progress)?;
-        }
-        Err(err) => return Err(err.into()),
-    }
-    Ok(target)
-}
-
-#[tauri::command]
-pub async fn install_qwen4(
-    app: AppHandle,
-    desktop: State<'_, Desktop>,
-    folder: Option<String>,
-) -> Result<String, String> {
-    let desktop = desktop.inner().clone();
-    blocking(move || {
-        let _task = desktop.task()?;
-        let llm = desktop.settings()?.model_dir(ingod_contracts::ModelKind::Llm);
-        let path = install(folder, &llm, |received| {
-            let _ = app.emit(
-                "model-download",
-                serde_json::json!({
-                    "file":MODEL_NAME,"received":received,"total":MODEL_BYTES
-                }),
-            );
-        })?;
-        Ok(path.to_string_lossy().into_owned())
-    })
-    .await
 }
 
 #[cfg(test)]
@@ -160,17 +96,6 @@ mod tests {
     }
 
     #[test]
-    fn missing_default_is_actionable_before_network_and_volume_check_is_local() -> Result<()> {
-        let temp = tempfile::tempdir()?;
-        let missing = temp.path().join("no-drive");
-        let err = require_model_root(&missing).unwrap_err().to_string();
-        assert!(err.contains("Choose an existing local installation folder"));
-        assert!(!missing.exists());
-        storage::preflight(temp.path())?;
-        Ok(())
-    }
-
-    #[test]
     fn rejects_traversal_unsafe_redirects_and_foreign_hosts() {
         for invalid in ["../model", "./relative", "folder", ""] {
             assert!(safe_folder(Path::new(invalid)).is_err());
@@ -194,12 +119,9 @@ mod tests {
         let folder = root.path();
         let path = folder.join(MODEL_NAME);
         fs::write(&path, b"invalid")?;
-        let existing = folder.display().to_string();
-        let err = install(Some(existing), folder, |_| panic!("unexpected transfer")).unwrap_err();
+        let err = verify_model(&path).unwrap_err();
         assert!(err.to_string().contains("official Qwen4"));
         assert_eq!(fs::read(&path)?, b"invalid");
-        let invalid = folder.join("..").join("other").display().to_string();
-        assert!(install(Some(invalid), folder, |_| panic!("unexpected transfer")).is_err());
         assert_eq!(default_model_path(folder).file_name().unwrap(), MODEL_NAME);
         Ok(())
     }
