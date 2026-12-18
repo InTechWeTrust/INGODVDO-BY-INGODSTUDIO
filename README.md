@@ -13,18 +13,26 @@
 
 ### ⬇ ดาวน์โหลด
 
-#### [**INGODVDO_x64-setup.exe · รุ่นล่าสุด**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~18 MB
+#### [**INGODVDO_x64-setup.exe · รุ่นล่าสุด**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~43 MB
 
 #### [**📘 คู่มือการใช้ + คำถาม-คำตอบ (PDF)**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/raw/main/docs/INGODVDO-Manual-QA.pdf) · สารบัญกดได้
 
 | | |
 | --- | --- |
-| ตัวติดตั้ง | ราว 18 MB ตัวโปรแกรมเปล่า ไม่มีโมเดลหรือมีเดีย ลิงก์นี้ให้รุ่นล่าสุดเสมอ ขนาดจริงทุกไบต์ดูได้ในหน้า Release |
+| ตัวติดตั้ง | ราว 43 MB (รวม Visual C++ Redistributable) ไม่มีโมเดลสร้างงานและไม่มีมีเดีย ลิงก์นี้ให้รุ่นล่าสุดเสมอ ขนาดจริงทุกไบต์ดูได้ในหน้า Release |
 | ระหว่างติดตั้ง | ดาวน์โหลด runtime ให้เองราว **0.8 GB** (Tela, สมอง GODO, ตัวแยกเสียง Bandit v2) ไม่มี Python สำหรับเสียง ไม่โหลดโมเดล (ดูหัวข้อโมเดลด้านล่าง) |
 | พื้นที่หลังติดตั้ง | ราว 1.3 GB ก่อนโหลดโมเดล |
 | SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (รุ่นล่าสุด) · ทุกรุ่น: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) |
 
 ### 🧠 โมเดล: โหลดเองจากหน้าเว็บ วางในโฟลเดอร์เดียว
+
+> **INGODVDO ไม่แจกโมเดล และไม่ดาวน์โหลดโมเดลให้**
+> ตัวติดตั้งและตัวแอปไม่มีโมเดลสำหรับสร้างวิดีโอ ภาพ เสียง ซับ หรือสมอง AI ผู้ใช้โหลดเองจากหน้าของเจ้าของโมเดล
+> อ่านและยอมรับไลเซนส์กับเจ้าของโดยตรง แอปแค่ชี้ลิงก์ ตรวจไฟล์ และจัดเข้าที่
+>
+> ไฟล์เล็กสองตัวยังมากับโปรแกรม เพราะ INGODSTUDIO แปลงเป็น ONNX เองและไม่มีให้โหลดที่อื่น:
+> ตัวหาหน้าของ FaceFix (`face_yolov8n.onnx`, 12 MB, Apache-2.0 ตามการ์ดของ Bingsu) และตัวแยกเสียง Bandit v2
+> (`bandit-v2-multi.onnx`, 143 MB, CC BY-SA 4.0) เครดิตและไลเซนส์อยู่ใน [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md)
 
 แอปไม่โหลดโมเดลให้ กดลิงก์ไปหน้าจริงของแต่ละโมเดล อ่านไลเซนส์บนหน้านั้น แล้วกดดาวน์โหลดไฟล์
 วางไฟล์ไว้ในโฟลเดอร์ Models ได้เลย (ค่าเริ่มต้น `<โฟลเดอร์ INGODVDO…>\models`) **ไม่ต้องสร้างโฟลเดอร์ย่อย**
@@ -216,18 +224,27 @@ It renders images and video with the official **Tela 0.5.23** builds (MiniMax H3
 
 ### ⬇ Download
 
-#### [**INGODVDO_x64-setup.exe · latest**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~18 MB
+#### [**INGODVDO_x64-setup.exe · latest**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~43 MB
 
 #### [**📘 User guide & Q&A (PDF)**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/raw/main/docs/INGODVDO-Manual-QA.en.pdf) · clickable contents
 
 | | |
 | --- | --- |
-| Installer | about 18 MB, the bare program: no models, no media. The link always gives the latest version; exact sizes are on the release page |
+| Installer | about 43 MB with the Visual C++ Redistributable: no generation models, no media. The link always gives the latest version; exact sizes are on the release page |
 | During setup | downloads about **0.8 GB** of runtimes by itself (Tela, GODO's engine, the Bandit v2 sound splitter; no speech Python). No models: see Models below |
 | Disk after setup | about 1.3 GB before models |
 | SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (latest) · all releases: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) |
 
 ### 🧠 Models: download them yourself, drop them in one folder
+
+> **INGODVDO does not distribute models and does not download them for you.**
+> Neither the installer nor the app contains any model for video, images, voice, subtitles or the AI brain. You download each
+> from its owner's page and accept its license with the owner directly; the app only links to the page, checks the file and
+> puts it in place.
+>
+> Two small files still come with the program, because INGODSTUDIO converted them to ONNX and they are not available elsewhere:
+> FaceFix's face detector (`face_yolov8n.onnx`, 12 MB, Apache-2.0 per Bingsu's model card) and the Bandit v2 sound splitter
+> (`bandit-v2-multi.onnx`, 143 MB, CC BY-SA 4.0). Credits and licenses are in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).
 
 The app downloads no models. Follow each link to the model's own page, read its license there, and download the file.
 Drop the files into the Models folder as they are (default `<INGODVDO… folder>\models`); **no sub-folders needed**.
