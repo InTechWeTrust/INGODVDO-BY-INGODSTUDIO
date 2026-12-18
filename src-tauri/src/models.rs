@@ -258,8 +258,8 @@ fn other_entries(settings: &ingod_contracts::Settings, report: &mut ModelInvento
         source: Some("https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt".into()),
         detail: Some("ไม่บังคับ · ถ้าไม่ติดตั้ง LLM ในเครื่อง และไม่มีบัญชี ChatGPT / Codex จะใช้ GODO agent ไม่ได้".into()),
         license: ModelLicense {
-            name: "ดูหน้าโมเดล".into(),
-            usage: "ตรวจเงื่อนไขของโมเดลต้นทางก่อนใช้เชิงพาณิชย์".into(),
+            name: "Apache-2.0 · Qwen4-35B-A3B".into(),
+            usage: "ใช้เชิงพาณิชย์ แก้ไข และแจกจ่ายได้เมื่อคงประกาศ Apache-2.0".into(),
             url: Some("https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt".into()),
         },
         manual_install: false, directory: false,

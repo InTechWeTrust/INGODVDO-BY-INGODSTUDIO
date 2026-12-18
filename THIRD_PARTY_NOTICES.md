@@ -72,7 +72,7 @@ INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่าน�
   required for H3 video above USD 20M annual product/service revenue, and for H3 Image above USD 1M annualized revenue including
   affiliates or for third-party hosting. Both have commercial UI attribution, acceptable use and redistribution terms.
   Pika Flex and community merges: check each component's terms in addition to the MiniMax H3 license.
-- **[Qwen4-35B-A3B for Basalt](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt)** (GODO's default brain): downloaded on request under its publisher's license.
+- **[Qwen4-35B-A3B for Basalt](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt)** (GODO's default brain): downloaded on request; Apache-2.0, as its model card states (base model Qwen/Qwen4-35B-A3B).
 - **PixelAI Labs H3 FaceFix** ([ComfyUI-H3-FaceFix-PixelAILabs](https://github.com/Pixelailabs/ComfyUI-H3-FaceFix-PixelAILabs), MIT,
   Copyright (c) 2026 PixelAI Labs): INGODVDO's FaceFix follows the method of this free workflow (follow one face, redraw a zoomed
   768 px square, paste it back through a soft mask, fade the fix out on faces of 110 to 180 px on a 1080-high frame). The code is
@@ -87,7 +87,8 @@ INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่าน�
     and keeps iApp's `LICENSE` and `NOTICE` beside the weights. The names OpenThai and iApp are used only to say where it comes from.
     ใช้ฟรีเชิงพาณิชย์เมื่อรายได้รวมทั้งกลุ่มไม่เกิน 10 ล้านดอลลาร์สหรัฐต่อปี เกินนั้นต้องขอ Enterprise License จาก iApp ก่อน
   - **[Whisper large-v3](https://huggingface.co/openai/whisper-large-v3)** (every other language): OpenAI, Apache-2.0; the int8 ONNX
-    export by [onnx-community](https://huggingface.co/onnx-community/whisper-large-v3-ONNX), weights unchanged.
+    export by [onnx-community](https://huggingface.co/onnx-community/whisper-large-v3-ONNX), quantized to int8 by onnx-community (a modified form of
+    the original weights; INGODSTUDIO does not change it further).
   - **[VoxCPM2](https://huggingface.co/openbmb/VoxCPM2)** (OpenBMB, Apache-2.0): voices, as the q8_0 GGUF of
     [audio-cpp/audio.cpp-gguf](https://huggingface.co/audio-cpp/audio.cpp-gguf) (pinned revision and SHA-256), with the portable
     Windows build of **[audio.cpp](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.8-mr3-acemusic)** 0.9.8-mr3-acemusic
