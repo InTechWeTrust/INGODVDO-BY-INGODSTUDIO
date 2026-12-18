@@ -13,7 +13,7 @@ pub(super) const VIDEO: &[Mode] = &[
     Mode::Remake,
 ];
 pub(super) const STILL: &[Mode] = &[Mode::Still, Mode::EditStill];
-pub(super) const PROCESS: &[Mode] = &[Mode::Inpaint, Mode::FaceFix, Mode::RelayVsr];
+pub(super) const PROCESS: &[Mode] = &[Mode::Inpaint, Mode::RelayVsr];
 
 pub(in crate::web) fn mode_name(lang: Lang, mode: Mode) -> &'static str {
     match mode {
@@ -28,7 +28,7 @@ pub(in crate::web) fn mode_name(lang: Lang, mode: Mode) -> &'static str {
         Mode::Still => lang.t("สร้างภาพจากข้อความ", "Text to image"),
         Mode::EditStill => lang.t("แก้ภาพด้วยข้อความ", "Edit an image"),
         Mode::Inpaint => lang.t("แก้เฉพาะบริเวณ", "Repair a selected area"),
-        Mode::FaceFix => lang.t("ซ่อมใบหน้า", "Repair a face"),
+        Mode::FaceFix => lang.t("ซ่อมใบหน้า (เอาออกแล้ว)", "Repair a face (removed)"),
         Mode::RelayVsr => lang.t("เพิ่มความละเอียดด้วย RelayVSR ×2 / ×4", "Upscale with RelayVSR ×2 / ×4"),
     }
 }

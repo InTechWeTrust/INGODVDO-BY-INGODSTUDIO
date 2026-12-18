@@ -481,7 +481,7 @@ struct TakeTools {
     can_compare: bool,
     /// The frame-rate confirmation panel is open.
     confirm_fps: UseStateHandle<bool>,
-    /// The picture-check buttons (clip check and FaceFix), drawn in the tool grid.
+    /// The clip check button, drawn in the tool grid.
     checks: Html,
 }
 
@@ -666,7 +666,6 @@ fn render_inputs(props: &ShotRenderProps) -> Html {
         (Mode::EditStill, lang.t("แก้ภาพ", "Edit image")),
         (Mode::Remake, "Viggle Remake"),
         (Mode::Inpaint, lang.t("แก้เฉพาะจุด", "Repair with a mask")),
-        (Mode::FaceFix, lang.t("ซ่อมใบหน้า", "Repair face")),
     ];
     let audio = [
         (Audio::Silent, lang.t("เงียบ", "Silent")),

@@ -33,15 +33,15 @@ def cases(binary):
     yield "latent", request(dict(SHORT, options={"latent": LATENT})), {"scale": 2, "transport": "cli"}
     yield "voice range", request(dict(SHORT, audio="external", audio_file="a.wav",
         options={"guidance": {"audio_lock": {"start_ms": 400, "end_ms": 2400}}})), {"frames": 73}
-    face = dict(mode="face_fix", prompt="restore", width=1920, height=1080, seconds=1, steps=8,
+    face = dict(mode="inpaint", prompt="restore", width=1920, height=1080, seconds=1, steps=8,
                 audio="silent", input="take.mp4", mask="track.mp4", references=["actor.png"],
                 options={"mask": {"denoise": 0.4, "feather": 6}})
-    source_canvas = {"mode": "face_fix", "frames": None, "native_size": None}
+    source_canvas = {"mode": "inpaint", "frames": None, "native_size": None}
     yield "Middle 24 fps canvas", request(face), source_canvas
     yield "Wide still canvas", request(dict(face, input="still.png", mask="mask.png",
         output_still=True, options={"mask": {"denoise": 0.5, "feather": 4}})), source_canvas
-    yield "reject missing face mask", request(dict(face, mask=None)), None
-    yield "reject invalid face canvas", request(dict(face, width=1919)), None
+    yield "reject missing mask", request(dict(face, mask=None)), None
+    yield "reject invalid repair canvas", request(dict(face, width=1919)), None
     yield "live frames", request(dict(SHORT, options={"live_preview": True})), {"live_preview": True, "transport": "cli"}
     split = dict(LATENT, mode="custom", stage1=4, stage2=2, size=[1280, 736], split_sigma=0.15)
     yield "custom SelfLift", request(dict(SHORT, steps=6, options={"latent":split})), {"latent_target":[1280,736],"transport":"cli"}

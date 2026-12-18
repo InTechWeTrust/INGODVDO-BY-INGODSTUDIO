@@ -464,12 +464,8 @@ pub fn enqueue_derived(
     mode: Mode,
     mask: Option<String>,
     scale: Option<u8>,
-    pick: Option<ingod_contracts::FacePick>,
 ) -> Reply<Id> {
     reply((|| {
-        if mode == Mode::FaceFix && mask.is_none() {
-            return desktop.db(|store| store.enqueue_face_follow(take, pick.unwrap_or_default()));
-        }
         if scale == Some(4) && mode.is_upscale() {
             return desktop.db(|store| store.enqueue_derived_at(take, mode, None, Some(ingod_contracts::Upscaler::RelayX4)));
         }
@@ -483,12 +479,10 @@ pub(crate) fn enqueue_processing(
     mode: Mode,
     mask: Option<String>,
 ) -> Result<Id> {
+    ensure!(mode != Mode::FaceFix, "{}", ingod_contracts::FACEFIX_REMOVED);
     if let Some(file) = mask.as_deref() {
         let (series, _) = desktop.db(|store| store.shot_identity(store.take(take)?.shot_id))?;
         desktop.series_media(series, file)?;
-    } else if mode == Mode::FaceFix {
-        // No mask: the custom Tela FaceFix follows the largest face itself.
-        return desktop.db(|store| store.enqueue_face_follow(take, ingod_contracts::FacePick::Largest));
     }
     desktop.db(|store| store.enqueue_derived(take, mode, mask))
 }

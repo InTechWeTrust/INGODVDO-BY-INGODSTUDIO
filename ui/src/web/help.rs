@@ -48,8 +48,8 @@ fn items(topic: HelpTopic, lang: Lang) -> Vec<(&'static str, &'static str)> {
                 "พรอมต์ โมเดลหลัก ขนาด ความยาว เสียง (Voices + lip-sync) Frames Refs Advanced แล้วกด Save และ New take",
                 "Prompt, main model, size, length, sound (Voices + lip-sync), Frames, Refs, Advanced; then Save and New take.")),
             (t("แก้เทค (ขวา)", "Fix a take (right)"), t(
-                "A/B เทียบเทค · Upscale · Frame rate · Check clip ตรวจภาพ · FaceFix แก้หน้า · Send to GODO พิมพ์สิ่งที่ต้องแก้",
-                "A/B compare, Upscale, Frame rate, Check clip, FaceFix, and Send to GODO with what to fix.")),
+                "A/B เทียบเทค · Upscale · Frame rate · Check clip ตรวจภาพ · Send to GODO พิมพ์สิ่งที่ต้องแก้",
+                "A/B compare, Upscale, Frame rate, Check clip, and Send to GODO with what to fix.")),
             (t("เรนเดอร์", "Rendering"), t(
                 "Render missing เรนเดอร์ช็อตที่ยังไม่มีเทคใช้ได้ · Batch เลือกหลายช็อต · Hunt ล่าซีดใหม่ให้ช็อตที่ไม่ผ่าน",
                 "Render missing renders shots without a usable take; Batch picks several; Hunt tries new seeds on a failed shot.")),

@@ -155,7 +155,7 @@ wardrobe, and what the next batch must keep. When the project has a continuity n
 or cut off, wrong mouth, face drift, wrong place, wrong number of people. Rewrite only that clip with a simpler
 prompt and a shorter line, and keep its join with the clips around it. Do not touch clips that passed.
 INGODVDO helps: Smart Audit scores every take and says why; seed and take hunting tries again on its own;
-**FaceFix** redraws a face that melted; **A/B** shows two takes side by side. Upscale and higher frame rates
+**A/B** shows two takes side by side. Upscale and higher frame rates
 only when the person asks.
 
 **The cut (INGODVDO Timeline).** Clip order, the usable part of each clip (trim the dead air before and after

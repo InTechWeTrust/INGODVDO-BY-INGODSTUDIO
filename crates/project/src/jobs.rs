@@ -208,16 +208,10 @@ impl Store {
         mask: Option<String>,
         upscaler: Option<ingod_contracts::Upscaler>,
     ) -> Result<Id> {
-        ensure!(
-            mode.is_upscale() || mode == Mode::FaceFix,
-            "Not a take processing mode"
-        );
+        ensure!(mode != Mode::FaceFix, "{}", ingod_contracts::FACEFIX_REMOVED);
+        ensure!(mode.is_upscale(), "Not a take processing mode");
         let original = self.take(take)?;
         ensure!(!original.stale, "Choose a current take for processing");
-        ensure!(
-            mode != Mode::FaceFix || mask.as_ref().is_some_and(|m| !m.trim().is_empty()),
-            "Select a mask for FaceFix"
-        );
         let mut spec = derived_spec(
             original.spec,
             original.artifact,
@@ -228,17 +222,6 @@ impl Store {
         if mode.is_upscale() {
             spec.options.upscaler = upscaler;
         }
-        changed(push_derived(&self.db, take, &spec, 1)?)?;
-        Ok(self.db.last_insert_rowid())
-    }
-
-    /// FaceFix after PixelAI Labs' H3 FaceFix (custom Tela): the face `pick` is followed through the
-    /// take and redrawn from the clip's first picture reference, into a new take.
-    pub fn enqueue_face_follow(&self, take: Id, pick: ingod_contracts::FacePick) -> Result<Id> {
-        let original = self.take(take)?;
-        ensure!(!original.stale && original.duration > 0.0, "Choose a current video take");
-        let mut spec = derived_spec(original.spec, original.artifact, original.duration, Mode::FaceFix, None);
-        spec.options.face_pick = Some(pick);
         changed(push_derived(&self.db, take, &spec, 1)?)?;
         Ok(self.db.last_insert_rowid())
     }
@@ -281,47 +264,6 @@ impl Store {
                 |r| r.get(0),
             )
             .context("No project for this take")
-    }
-
-    /// Publish the generated mask and its derivative in the same transaction.
-    pub fn enqueue_face_fix(
-        &mut self,
-        original: &Take,
-        reference: Id,
-        spec: &RenderSpec,
-    ) -> Result<Id> {
-        let tx = self
-            .db
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let mask = spec
-            .mask
-            .as_deref()
-            .filter(|p| !p.is_empty())
-            .context("Missing face mask")?;
-        ensure!(
-            spec.mode == Mode::FaceFix
-                && spec.input.as_ref() == Some(&original.artifact)
-                && spec.references.len() == 1,
-            "Select the original take and one reference"
-        );
-        let project:Id=tx.query_row(
-            "SELECT ep.series_id FROM takes t JOIN shots sh ON sh.id=t.shot_id
-             JOIN scenes sc ON sc.id=sh.scene_id JOIN episodes ep ON ep.id=sc.episode_id
-             JOIN assets a ON a.series_id=ep.series_id WHERE t.id=?1 AND t.job_id=?2 AND t.artifact=?3
-             AND t.id NOT IN (SELECT id FROM stale_takes) AND a.id=?4 AND a.path=?5",
-            params![original.id,original.job_id,original.artifact,reference,spec.references[0]],|r|r.get(0)
-        ).context("Choose a current take and a reference from its project")?;
-        let name = format!("FaceFix · #{}", original.id);
-        tx.execute(
-            "INSERT INTO assets(series_id,title,kind,version,path,description)
-          SELECT ?1,?2,'media',COALESCE(MAX(version),0)+1,?3,'Tela FaceFix mask'
-          FROM assets WHERE series_id=?1 AND title=?2 AND kind='media'",
-            params![project, name, mask],
-        )?;
-        changed(push_derived(&tx, original.id, spec, 1)?)?;
-        let job = tx.last_insert_rowid();
-        tx.commit()?;
-        Ok(job)
     }
 
     pub fn enqueue_auto_repair(&self, take: Id) -> Result<bool> {
@@ -619,46 +561,20 @@ fn derived_spec(
     mode: Mode,
     mask: Option<String>,
 ) -> RenderSpec {
-    // A face fix keeps the first picture reference as identity and asks for the face only, the
-    // same way the face repair panel does.
-    let face_fix = mode == Mode::FaceFix;
-    let identity: Vec<String> = if face_fix {
-        original
-            .references
-            .iter()
-            .find(|file| {
-                let lower = file.to_ascii_lowercase();
-                [".png", ".jpg", ".jpeg", ".webp", ".bmp"].iter().any(|ext| lower.ends_with(ext))
-            })
-            .cloned()
-            .into_iter()
-            .collect()
-    } else {
-        Vec::new()
-    };
-    let mut options = RenderOptions {
+    let options = RenderOptions {
         crf: original.options.crf,
         pixel_format: original.options.pixel_format,
         ..RenderOptions::default()
     };
-    if face_fix {
-        options.mask.denoise = Some(0.45);
-        options.mask.feather = 5;
-    }
-    let prompt = match (face_fix, identity.is_empty()) {
-        (true, false) => "Restore the masked face using <Picture 1> as the identity reference. Preserve the source expression, head motion, lighting, framing, background and lip movement.".to_owned(),
-        (true, true) => "Restore the masked face. Preserve the source expression, head motion, lighting, framing, background and lip movement.".to_owned(),
-        _ => original.prompt.clone(),
-    };
     RenderSpec {
         mode,
-        prompt,
-        steps: if face_fix { Some(8) } else { original.steps },
+        prompt: original.prompt.clone(),
+        steps: original.steps,
         input: Some(path),
         mask,
         first_frame: None,
         last_frame: None,
-        references: identity,
+        references: Vec::new(),
         audio: Audio::Silent,
         audio_file: None,
         output_still: duration <= 0.0,

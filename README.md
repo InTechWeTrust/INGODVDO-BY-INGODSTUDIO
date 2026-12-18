@@ -30,10 +30,13 @@
 > ตัวติดตั้งและตัวแอปไม่มีโมเดลสำหรับสร้างวิดีโอ ภาพ เสียง ซับ หรือสมอง AI ผู้ใช้โหลดเองจากหน้าของเจ้าของโมเดล
 > อ่านและยอมรับไลเซนส์กับเจ้าของโดยตรง แอปแค่ชี้ลิงก์ ตรวจไฟล์ และจัดเข้าที่
 >
-> ที่มากับโปรแกรมมีสองไฟล์ ทั้งคู่ไลเซนส์อนุญาตให้แจกต่อเมื่อให้เครดิต และ INGODSTUDIO แปลงเป็น ONNX เอง:
-> ตัวหาหน้าของ FaceFix (`face_yolov8n.onnx`, 12 MB, Apache-2.0 ตามการ์ดของ Bingsu) และตัวแยกเสียง Bandit v2
-> (`bandit-v2-multi.onnx`, 143 MB, CC BY-SA 4.0 ของ Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife)
-> เครดิต ไลเซนส์ และบันทึกการแปลงอยู่ใน [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) และในไฟล์ LICENSE ข้างแต่ละไฟล์
+> ที่มากับโปรแกรมมีไฟล์เดียว คือตัวแยกเสียง Bandit v2 (`bandit-v2-multi.onnx`, 143 MB, CC BY-SA 4.0 ของ
+> Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife) ไลเซนส์อนุญาตให้แจกต่อเมื่อให้เครดิต และเงื่อนไขมีผลกับไฟล์นี้เท่านั้น
+> ไม่ลามถึงตัวแอป INGODSTUDIO แปลงเป็น ONNX เอง เครดิต ไลเซนส์ และบันทึกการแปลงอยู่ใน
+> [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) และใน `bundled/LICENSE-bandit-v2.txt`
+>
+> โมเดลไหนที่ไลเซนส์จะบังคับเงื่อนไขมาถึงตัวแอป จะไม่ใส่มากับแอป ต้องโหลดเองจากต้นทาง หรือตัดออก
+> (FaceFix ถูกเอาออกใน v1.9.1 ด้วยเหตุนี้)
 
 แอปไม่โหลดโมเดลให้ กดลิงก์ไปหน้าจริงของแต่ละโมเดล อ่านไลเซนส์บนหน้านั้น แล้วกดดาวน์โหลดไฟล์
 วางไฟล์ไว้ในโฟลเดอร์ Models ได้เลย (ค่าเริ่มต้น `<โฟลเดอร์ INGODVDO…>\models`) **ไม่ต้องสร้างโฟลเดอร์ย่อย**
@@ -140,7 +143,7 @@ https://github.com/user-attachments/assets/562d7781-8634-4d60-b513-8216da2b058c
 - **โปรเจ้ค ตอน ซีน คลิป** พร้อมรูปเรฟตัวละคร พร็อพ สถานที่ และคลิปต่อจากเฟรมท้ายจริงของคลิปก่อน
 - **สตูดิโองานอิสระ**: ข้อความ → วิดีโอ, เฟรมเปิด–ปิด, เรฟภาพ/คลิป/เสียง, แบ่งช็อต, ภาพนิ่ง, Long Take สูงสุด 5 นาที และพรีวิวสดระหว่างเรนเดอร์ (จอเล็ก กดขยายได้)
 - **คิวงาน** กำลังทำ → ต้องให้คุณดู → รอคิว → เสร็จแล้ว พร้อมความคืบหน้าแต่ละตอน
-- **Smart Audit** ให้ AI ตรวจทุกเทค ล่า seed เก็บเทคที่ดีที่สุด และ FaceFix ซ่อมหน้า
+- **Smart Audit** ให้ AI ตรวจทุกเทค ล่า seed เก็บเทคที่ดีที่สุด
 - **เสียง**: เสียงตัวละคร พากย์ไทยด้วย Drama-3 / VoxCPM2 ลิปซิงก์ ถอดเสียงเป็นซับ แยกเสียงพูด/เพลง/เอฟเฟกต์
 - **ไทม์ไลน์หลายแทร็ก** ตัด สปีด เลเยอร์ ซับ ส่งออก MP4
 - **งบหน่วยความจำ** เทียบคลิปกับ VRAM/RAM ของเครื่อง และ Model Standby AUTO / ON / OFF
@@ -209,8 +212,8 @@ cargo tauri build -- --locked
 ### ขอบคุณ
 
 ขอบคุณผู้สร้าง Tela (Sfumato AI), Basalt (Jesús Gulfo), MiniMax H3, Bandit v2 (Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife),
-audio.cpp (ShugoAI), Drama-3 Thai (SanookAi), Drama 3 (Fish Audio), OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, ฟอนต์ Anuphan และ Mali, face_yolov8n (Bingsu),
-PixelAI Labs และทุกโครงการโอเพนซอร์สที่ INGODVDO ใช้ รายชื่อ เวอร์ชัน และไลเซนส์ครบใน [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+audio.cpp (ShugoAI), Drama-3 Thai (SanookAi), Drama 3 (Fish Audio), OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, ฟอนต์ Anuphan และ Mali
+และทุกโครงการโอเพนซอร์สที่ INGODVDO ใช้ รายชื่อ เวอร์ชัน และไลเซนส์ครบใน [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 ---
 
@@ -243,10 +246,13 @@ It renders images and video with the official **Tela 0.5.23** builds (MiniMax H3
 > subtitles or the AI brain. You download each from its owner's page and accept its license with the owner directly; the app
 > only links to the page, checks the file and puts it in place.
 >
-> Two files come with the program; both licenses allow redistribution with credit, and INGODSTUDIO converted both to ONNX:
-> FaceFix's face detector (`face_yolov8n.onnx`, 12 MB, Apache-2.0 per Bingsu's model card) and the Bandit v2 sound splitter
-> (`bandit-v2-multi.onnx`, 143 MB, CC BY-SA 4.0, by Karn N. Watcharasupat, Chih-Wei Wu and Iroro Orife). Credits, licenses
-> and conversion notes are in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) and in the LICENSE file beside each.
+> One model file comes with the program: the Bandit v2 sound splitter (`bandit-v2-multi.onnx`, 143 MB, CC BY-SA 4.0, by
+> Karn N. Watcharasupat, Chih-Wei Wu and Iroro Orife). Its license allows redistribution with credit, and its terms cover
+> that file only, not the app. INGODSTUDIO converted it to ONNX; credits, license and conversion note are in
+> [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) and `bundled/LICENSE-bandit-v2.txt`.
+>
+> A model whose license would reach into the app is never shipped with it: it is downloaded from its source or left out
+> (FaceFix was removed in v1.9.1 for this reason).
 
 The app downloads no models. Follow each link to the model's own page, read its license there, and download the file.
 Drop the files into the Models folder as they are (default `<INGODVDO… folder>\models`); **no sub-folders needed**.
@@ -434,7 +440,7 @@ The first two are INGODVDO's own and ship with the app (sources in `skills\`, `.
 - **Versions:** pictures, takes, character voices, spoken lines, BGM and music keep numbered versions (v1, v2 …) under one name; the newest is in use, older ones open with one click. Voices and spoken lines can be renamed.
 - **Standalone studio:** text to video, first/last frame, image/clip/audio references, shot splits and stills, with a live preview while rendering (a small picture you can enlarge or show full screen; on by default).
 - **Text to H3prompt:** writes an H3 prompt from text in any language with the h3-prompt-writing skill installed in the app; dialogue and reference tags stay as written.
-- **Tela tools:** FL2VA, Ref2VA, talking images, H3 Image, Long Take up to 5 minutes, FaceFix, RelayVSR ×2/×4, SelfLift, RefMod and INT4/NVFP4 conversion.
+- **Tela tools:** FL2VA, Ref2VA, talking images, H3 Image, Long Take up to 5 minutes, RelayVSR ×2/×4, SelfLift, RefMod and INT4/NVFP4 conversion.
 - **Model Standby:** AUTO / ON / OFF from the status strip on every page, with a running line of the models in memory and their VRAM/RAM; one click opens them all.
 - **Models page:** what is loaded now (VRAM and RAM per model) and every model folder by kind, with buttons to open them.
 - **Memory budget:** each clip is counted in tokens (picture size × length × references, plus sound) against your GPU's VRAM and RAM. The clip editor shows the meter; GODO warns and says what fits; left as is, the queue shortens the clip first (3–15 s), then lowers the resolution, and keeps the model.
@@ -444,7 +450,7 @@ The first two are INGODVDO's own and ship with the app (sources in `skills\`, `.
 - **Lip-sync:** in a clip with lines, each speaker's Voice Master (a bound one, or one made from the character's notes) goes to H3 as a voice reference. H3 speaks the lines in that voice and makes the sound effects and the mouth movement together. For the exact cloned voice word for word, turn on "Lip-sync with the exact cloned voice" in Settings (lines are placed where the prompt puts them and only the spoken part is locked; H3 makes the sound effects outside it). The dub language is set when the project is created and can change.
 - **Continuity notebook:** the AI writes tables of characters, scenes and clips (people, positions, wardrobe, lines, end state) into the project database; Smart Audit and lip-sync read it.
 - **GPT Image:** sign in with your ChatGPT account in Settings and draw character, prop, place or keyframe references and four-view character sheets within your plan's allowance. References may have any background colour; a red ✕ removes one, a click enlarges it, and ☆ makes it the main reference.
-- **Clip check, FaceFix and A/B:** dark, white or frozen frames · FaceFix follows the face through the clip, has Tela redraw it zoomed in from the clip's first picture reference and pastes it back softly (the face detector ships with the app; credits in THIRD_PARTY_NOTICES), with Tela's own face fix as the fallback, into a new take · A/B two takes on the screen, either side chosen, sound from the side you pick.
+- **Clip check and A/B:** dark, white or frozen frames · A/B two takes on the screen, either side chosen, sound from the side you pick.
 - **Sound library:** shelves for character voices, BGM, music and effects fed by folders you keep (read only, never moved); play, search, pick several and add them to a project; make character voices and speak lines with VoxCPM2; Thai lines use Drama-3 Thai by SanookAi (Built with Fish Audio) once you install it from its official page and accept its terms (the app ships neither the model nor CUDA files); transcribe to SRT on the CPU with no Python: Thai with OpenThai2.1 ASR Edge (iApp Technology), timed on the sound or on your script, other languages with Whisper large-v3 ([Speech setup](docs/VOICE.md)).
 - **Multi-track timeline:** trims, speed, layers, audio fades, subtitles and MP4 export.
 - **Model library:** links to each model's own download page, sorts the files you drop in the Models folder into place (checked by size, small files by SHA-256) and shows their licenses.
@@ -492,7 +498,7 @@ The signing key always stays outside the repository. See [docs/RELEASE.md](docs/
 
 Thanks to the authors of Tela (Sfumato AI), Basalt (Jesús Gulfo), MiniMax H3, Bandit v2 (Karn N. Watcharasupat, Chih-Wei Wu, Iroro Orife),
 audio.cpp (ShugoAI), Drama-3 Thai (SanookAi), Drama 3 (Fish Audio), OpenThai2.1 ASR Edge (iApp Technology), Whisper (OpenAI), VoxCPM (OpenBMB), ONNX Runtime, the
-Anuphan and Mali typefaces, face_yolov8n (Bingsu), PixelAI Labs and every open-source project INGODVDO uses. Names, versions and licenses:
+Anuphan and Mali typefaces and every open-source project INGODVDO uses. Names, versions and licenses:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---

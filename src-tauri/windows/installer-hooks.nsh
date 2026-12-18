@@ -76,6 +76,8 @@ FunctionEnd
 !macro NSIS_HOOK_POSTINSTALL
   ; An older version's model choice is no longer read.
   Delete "$INSTDIR\first-run.json"
+  ; FaceFix and its face detector were removed in 1.9.1.
+  RMDir /r "$INSTDIR\resources\face"
   ; Visual C++ Redistributable (x64): ingodvdo.exe, tela.exe and basalt.exe need MSVCP140.dll and
   ; VCRUNTIME140.dll. Microsoft's own installer runs only when this PC has none or an older one; it
   ; asks for administrator rights once. Without it nothing below can start.

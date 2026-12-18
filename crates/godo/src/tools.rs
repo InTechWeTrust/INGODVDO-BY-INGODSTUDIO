@@ -94,7 +94,7 @@ pub const TOOLS: &[Tool] = &[
     tool("enqueue", "shot", "Render one clip with Tela.", Gate::Spend),
     tool("enqueue_episode", "episode", "Render every clip of an episode without a usable take: none chosen, out of date, or marked needs_fix. Takes waiting for review are left alone; review them first.", Gate::Spend),
     tool("enqueue_batch", "episode, shots, upscale?", "Render chosen clips.", Gate::Spend),
-    tool("enqueue_derived", "take, mode, mask?", "Make a derived take: relay_vsr (upscale) or face_fix (repairs the largest face, tracked through the clip, from the clip's first picture reference; a mask is optional).", Gate::Spend),
+    tool("enqueue_derived", "take, mode, mask?", "Make a derived take: relay_vsr (upscale).", Gate::Spend),
     tool("gpt_image", "series, kind (character|prop|location|keyframe), title, description?, shape? (portrait|landscape|square), references?", "Draw a reference picture with GPT Image through the signed-in ChatGPT subscription and add it to the project.", Gate::Spend),
     tool("studio_submit", "spec, episode?, title?", "Render a one-off Studio take.", Gate::Spend),
     tool("queue_character_sheet", "series, character, episode, notes?", "Render a four-view character sheet.", Gate::Spend),

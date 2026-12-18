@@ -1,8 +1,8 @@
 // Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
 
 //! ONNX Runtime (Microsoft, MIT) through the ort crate, linked into the app: no Python, no DLL.
-//! Every model the app runs on the CPU opens here: speech to text, the sound split, the face
-//! detector of FaceFix and MoveNet for pose maps.
+//! Every model the app runs on the CPU opens here: speech to text, the sound split and MoveNet
+//! for pose maps.
 
 pub use ort;
 use anyhow::Result;

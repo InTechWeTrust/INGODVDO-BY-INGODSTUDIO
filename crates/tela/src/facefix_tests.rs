@@ -2,19 +2,16 @@
 use super::*;
 
 #[test]
-fn a_face_follow_fix_needs_no_mask_but_a_plain_fix_does() {
-    let mut spec = RenderSpec {
+fn face_fix_is_refused() {
+    let spec = RenderSpec {
         mode: Mode::FaceFix,
+        prompt: "repair".into(),
         input: Some("take.mp4".into()),
+        mask: Some("mask.mp4".into()),
         ..RenderSpec::default()
     };
-    assert!(validate(&spec).is_err(), "a FaceFix without a mask or a face to follow");
-    spec.options.face_pick = Some(ingod_contracts::FacePick::Largest);
-    let checked = validate(&spec);
-    assert!(
-        checked.as_ref().err().is_none_or(|error| !error.to_string().contains("mask")),
-        "{checked:?}"
-    );
+    let error = validate(&spec).unwrap_err().to_string();
+    assert!(error.contains("FaceFix was removed"), "{error}");
 }
 
 #[test]

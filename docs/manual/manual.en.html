@@ -104,7 +104,7 @@ It renders with <b>Tela</b> (MiniMax H3), which is fast and light on resources. 
 <tr><td>Projects · Episodes · Scenes · Clips</td><td>Make long stories in episodes, with reference images for characters, props and places. Each clip continues from the real last frame of the clip before it</td></tr>
 <tr><td>Standalone studio</td><td>Text to video, first and last frames, image / clip / audio references, shot splitting, still images, Long Take up to 5 minutes</td></tr>
 <tr><td>Queue</td><td>Running → Needs your review → Waiting → Done</td></tr>
-<tr><td>Smart Audit / FaceFix</td><td>AI checks every take, hunts seeds to keep the best take, and repairs faces</td></tr>
+<tr><td>Smart Audit</td><td>AI checks every take and hunts seeds to keep the best take</td></tr>
 <tr><td>Sound</td><td>Character voices, Thai dubbing (Drama-3 / VoxCPM2), lip-sync, speech-to-text for subtitles, separating speech / music / effects</td></tr>
 <tr><td>Timeline</td><td>Cut, speed, layers, subtitles, export to MP4</td></tr>
 <tr><td>GODO</td><td>Give commands in Thai or English. It asks your permission every time before it uses the GPU</td></tr>
@@ -218,7 +218,7 @@ Drop the file into the Models folder as it is, <b>no sub-folders needed</b>, the
 <li>Create a project. Add a synopsis, characters, props and places. (You can draw the sheets with GPT Image.)</li>
 <li>Add episodes and scenes. Each scene is split into shots / clips.</li>
 <li>Render. Each clip continues from the real last frame of the clip before it, so characters and scenes stay consistent.</li>
-<li>Smart Audit checks the takes. If a take fails, click Hunt to hunt a new seed. Use FaceFix when a face goes wrong.</li>
+<li>Smart Audit checks the takes. If a take fails, click Hunt to hunt a new seed.</li>
 <li>Add sound and subtitles, edit in the Timeline, and export to MP4.</li>
 </ol>
 <figure><img src="../images/queue.png" alt="Queue"><figcaption>Queue: Running → Needs your review → Waiting → Done</figcaption></figure>
@@ -253,7 +253,7 @@ GODO cannot change settings or delete projects.</p>
 <li>If you want it bigger, use <b>Upscale</b> (RelayVSR ×2, for example 720P → 1440P; ×4 is slower and uses more memory). It runs only when you ask for it.</li>
 <li>For nicer skin: the <b>Eros 10max</b> model gives fairly good skin. Download it if you have the space.</li>
 <li>Fight scenes are harder than normal clips. Some takes come out strange. Use Smart Audit + Hunt to pick the good ones.</li>
-<li>For a melted or slightly wrong face, use <b>FaceFix</b>.</li>
+<li>For a melted or wrong face, render that clip again with a new seed, or frame the face closer.</li>
 </ol>
 <p class="back"><a href="#toc">↑ Back to contents</a></p>
 </section>

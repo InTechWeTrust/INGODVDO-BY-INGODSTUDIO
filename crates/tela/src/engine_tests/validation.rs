@@ -251,7 +251,8 @@ fn still_and_repair_modes_do_not_take_continuation_frames() -> Result<()> {
         input: Some("source.jpg".into()),
         ..job(Mode::EditStill)
     })?;
-    for mode in [Mode::FaceFix, Mode::Inpaint] {
+    {
+        let mode = Mode::Inpaint;
         let source = RenderSpec {
             input: Some("input.mp4".into()),
             ..job(mode)

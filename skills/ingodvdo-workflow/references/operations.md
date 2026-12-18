@@ -52,7 +52,7 @@ The same operations work as GODO actions and through `ingodvdo.exe --cli` (one J
 | `enqueue` | shot | Render one clip with Tela. | **ask first** |
 | `enqueue_episode` | episode | Render every clip of an episode without a usable take: none chosen, out of date, or marked needs_fix. Takes waiting for review are left alone; review them first. | **ask first** |
 | `enqueue_batch` | episode, shots, upscale? | Render chosen clips. | **ask first** |
-| `enqueue_derived` | take, mode, mask? | Make a derived take: relay_vsr (upscale) or face_fix (repairs the largest face, tracked through the clip, from the clip's first picture reference; a mask is optional). | **ask first** |
+| `enqueue_derived` | take, mode, mask? | Make a derived take: relay_vsr (upscale). | **ask first** |
 | `gpt_image` | series, kind (character/prop/location/keyframe), title, description?, shape? (portrait/landscape/square), references? | Draw a reference picture with GPT Image through the signed-in ChatGPT subscription and add it to the project. | **ask first** |
 | `studio_submit` | spec, episode?, title? | Render a one-off Studio take. With an `episode` and no width or height it takes the project's shape (pictures at 1080p). With `"mode":"still"` it draws one picture with H3 Image on the GPU (no account needed); `"mode":"edit_still"` edits the picture in `references`. | **ask first** |
 | `queue_character_sheet` | series, character, episode, notes? | Render a four-view character sheet. | **ask first** |
@@ -76,7 +76,7 @@ Outside GODO the CLI also has `workspace`, `get_settings`, `runtime_status`, `ru
 ## A render spec in short
 
 `{"mode":"text_video","prompt":"...","seconds":6,"audio":"generate","references":["hero.png"]}`
-- `mode`: `text_video` (default), `image_video`, `first_last`, `reference`, `talking_image`, `character_swap`, `long_video`, `still`, `edit_still`, `remake`, `inpaint`; `face_fix` and `relay_vsr` are made from a take with `enqueue_derived`.
+- `mode`: `text_video` (default), `image_video`, `first_last`, `reference`, `talking_image`, `character_swap`, `long_video`, `still`, `edit_still`, `remake`, `inpaint`; `relay_vsr` is made from a take with `enqueue_derived`.
 - `audio`: `silent`, `generate` (H3 makes the sound), `cast` (Voice Masters speak the `<d>` lines with lip-sync), `guide`, `external`.
 - Spoken lines: `Name <d>words</d>`; a voice not in the picture: `Name (phone voice) <d>words</d>` or `Name (off-screen) <d>words</d>`.
 - Width and height follow the project; leave them out. `options.model` picks a main model file; leave it out for Auto.

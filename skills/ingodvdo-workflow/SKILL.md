@@ -1,6 +1,6 @@
 ---
 name: ingodvdo-workflow
-description: How an agent works INGODVDO - the order of operations from an idea to an exported film (project, episode plan, pictures, render, wait, check, fix, Timeline, export), which steps need the person's OK, where files live, and the house rules (720p delivery, upscale and frame rate only on request, never redo a passed clip). Use whenever you drive INGODVDO through GODO or `ingodvdo.exe --cli` - making or editing a project, rendering clips, checking or fixing takes, FaceFix, A/B, exporting - or when someone asks how to use INGODVDO. Thai - ใช้ INGODVDO สั่งแอป เรนเดอร์คลิป ตรวจเทค ซ่อมเทค ส่งออกคลิป.
+description: How an agent works INGODVDO - the order of operations from an idea to an exported film (project, episode plan, pictures, render, wait, check, fix, Timeline, export), which steps need the person's OK, where files live, and the house rules (720p delivery, upscale and frame rate only on request, never redo a passed clip). Use whenever you drive INGODVDO through GODO or `ingodvdo.exe --cli` - making or editing a project, rendering clips, checking or fixing takes, A/B, exporting - or when someone asks how to use INGODVDO. Thai - ใช้ INGODVDO สั่งแอป เรนเดอร์คลิป ตรวจเทค ซ่อมเทค ส่งออกคลิป.
 version: 0.3.0
 ---
 
@@ -74,8 +74,7 @@ project data (`create_series`, `import_episode`, `save_shot`, `set_hard_cut`, `s
    (`passed`, `pending`, or `needs_fix` with notes).
 9. **Fix only what failed.** Rewrite that one clip's prompt (shorter line, one camera move, one action) and render
    it again; leave passed clips alone. Turn on seed and take hunting with `automation` to let INGODVDO retry on
-   its own. A melted or soft face: `enqueue_derived` with `mode: "face_fix"` (follows the largest face; no mask
-   needed). Two takes side by side: `export_review` with `kind: "horizontal"`. `select_take` picks the take a clip
+   its own. A melted or soft face: render that clip again (a new seed, or a closer framing). Two takes side by side: `export_review` with `kind: "horizontal"`. `select_take` picks the take a clip
    uses.
 10. **Cut and export** (ask first). `export_episode` puts the chosen takes in order and is enough for most
     episodes. To edit, `load_timeline` gives the episode's timeline (before the first save: the chosen takes end to

@@ -270,7 +270,8 @@ fn canvas_split_uses_probed_duration_and_full_denoise() -> Result<()> {
         root.join("latent_upscale_models/h3.safetensors"),
         b"test weights only",
     )?;
-    for mode in [Mode::FaceFix, Mode::Inpaint] {
+    {
+        let mode = Mode::Inpaint;
         let mut job = RenderSpec {
             prompt: "repair".into(),
             input: Some("clip.mp4".into()),

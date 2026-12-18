@@ -214,11 +214,6 @@ impl Tela {
             ..
         } = task;
         let mut stage = Some(stage);
-        // A face-follow FaceFix reaches Tela as a zoomed inpaint or with its tracked mask.
-        ensure!(
-            spec.mode != Mode::FaceFix || spec.mask.is_some(),
-            "FaceFix needs a face mask"
-        );
         validate_with_continuity(spec, source.is_some())?;
         validate_version(spec, self.version)?;
         let work = self.workdir(work)?;
@@ -460,9 +455,6 @@ impl Tela {
             }
             cmd.arg("--mask").arg(mask_path);
         }
-        if spec.mode == Mode::FaceFix {
-            cmd.arg("--facefix");
-        }
         let mut audio = match spec.audio {
             Audio::Silent => OsString::from("none"),
             Audio::Generate => OsString::from("generate"),
@@ -493,7 +485,6 @@ impl Tela {
             Mode::LongVideo,
             Mode::Still,
             Mode::EditStill,
-            Mode::FaceFix,
             Mode::RelayVsr,
             Mode::Inpaint,
             Mode::Remake,

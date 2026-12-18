@@ -9,8 +9,7 @@ The components below belong to their authors and keep their own licenses. Credit
 | --- | --- | --- | --- | --- |
 | [Anuphan](https://github.com/cadsondemak/Anuphan) (UI typeface, variable weight; Thai, Latin and Latin Extended subsets as woff2 from Fontsource 5.3.0) | 5.3.0 package | Copyright 2019 The Anuphan Project Authors | [SIL OFL 1.1](ui/fonts/OFL-Anuphan.txt) | `ui/fonts`, inside the app's web files; licence text in `third-party/licenses/OFL-Anuphan.txt` beside the app |
 | [Mali](https://github.com/cadsondemak/Mali) (GODO's name, SemiBold; Thai and Latin subsets as woff2 from Fontsource 5.3.0) | 5.3.0 package | Copyright 2018 The Mali Project Authors | [SIL OFL 1.1](ui/fonts/OFL-Mali.txt) | `ui/fonts`, inside the app's web files; licence text in `third-party/licenses/OFL-Mali.txt` beside the app |
-| [face_yolov8n](https://huggingface.co/Bingsu/adetailer) (FaceFix face detector), exported to ONNX by INGODSTUDIO, weights unchanged | `face_yolov8n.pt` SHA-256 `70b640f8…` | Bingsu | [Apache-2.0](resources/face/LICENSE-face_yolov8n.txt) | `resources/face/face_yolov8n.onnx`, run by ONNX Runtime on the CPU; license and change note in `resources/face/LICENSE-face_yolov8n.txt` |
-| [ONNX Runtime](https://github.com/microsoft/onnxruntime) through the [ort](https://github.com/pykeio/ort) crate (speech to text, sound split, FaceFix, pose maps), linked into `ingodvdo.exe` | 1.31 (ort 2.0.0-rc.15) | Microsoft Corporation; ort by pyke.io | [MIT](https://github.com/microsoft/onnxruntime/blob/main/LICENSE); ort MIT or Apache-2.0 | inside `ingodvdo.exe` |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) through the [ort](https://github.com/pykeio/ort) crate (speech to text, sound split, pose maps), linked into `ingodvdo.exe` | 1.31 (ort 2.0.0-rc.15) | Microsoft Corporation; ort by pyke.io | [MIT](https://github.com/microsoft/onnxruntime/blob/main/LICENSE); ort MIT or Apache-2.0 | inside `ingodvdo.exe` |
 | Speech-to-text runners (`crates/asr`): OpenThai2.1 ASR Edge's decoding and features ported to Rust from iApp's `onnx/edge_onnx.py`; Whisper large-v3's features and greedy decoding written for the int8 ONNX export | INGODVDO's own code | INGODSTUDIO. Based on OpenThai2.1 ASR Edge made available by iApp Technology Co., Ltd. under the OpenThai Community License 1.1. Modified by INGODSTUDIO (ported to Rust). | the port is a Derivative under the [OpenThai Community License 1.1](https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205/blob/main/LICENSE); the rest BSL 1.1 | inside `ingodvdo.exe` |
 | Rust crates | per `Cargo.lock` | their authors | MIT / Apache-2.0 and others | owner, license and source of each in [`third-party/DEPENDENCIES.txt`](third-party/DEPENDENCIES.txt), installed with the app |
 
@@ -75,11 +74,6 @@ INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่าน�
   affiliates or for third-party hosting. Both have commercial UI attribution, acceptable use and redistribution terms.
   Pika Flex and community merges: check each component's terms in addition to the MiniMax H3 license.
 - **[Qwen4-35B-A3B for Basalt](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt)** (GODO's default brain): downloaded by the user; Apache-2.0, as its model card states (base model Qwen/Qwen4-35B-A3B).
-- **PixelAI Labs H3 FaceFix** ([ComfyUI-H3-FaceFix-PixelAILabs](https://github.com/Pixelailabs/ComfyUI-H3-FaceFix-PixelAILabs), MIT,
-  Copyright (c) 2026 PixelAI Labs): INGODVDO's FaceFix follows the method of this free workflow (follow one face, redraw a zoomed
-  768 px square, paste it back through a soft mask, fade the fix out on faces of 110 to 180 px on a 1080-high frame). The code is
-  INGODVDO's own (`crates/media/src/faces/follow.rs`); no file of the workflow is included. Thanks to PixelAI Labs for sharing it.
-  FaceFix ของ INGODVDO ทำตามวิธีของ PixelAI Labs (MIT) โค้ดเขียนเองทั้งหมด
 - **Speech weights** ([docs/VOICE.md](docs/VOICE.md)), each downloaded by the user and moved by the app into `Models\ASR` or `Models\TTS` after its size and SHA-256 check:
   - **[OpenThai2.1 ASR Edge](https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205)** (Thai speech to text): iApp Technology
     Co., Ltd., under the [OpenThai Community License 1.1](https://huggingface.co/iapp/OpenThai2.1-ASR-Edge-20261205/blob/main/LICENSE).

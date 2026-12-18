@@ -95,11 +95,7 @@ impl Tela {
                 .and_then(|l| l.total_steps())
                 .is_some();
         let denoise = options.mask.denoise.or_else(|| {
-            if canvas_split {
-                Some(1.0)
-            } else {
-                (spec.mode == Mode::FaceFix).then_some(0.65)
-            }
+            canvas_split.then_some(1.0)
         });
         if let Some(denoise) = denoise {
             cmd.arg("--denoise").arg(denoise.to_string());

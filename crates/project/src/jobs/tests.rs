@@ -561,35 +561,15 @@ fn renderer_retry_does_not_reuse_a_replaced_source() {
 }
 
 #[test]
-fn face_repair_is_derived_and_atomic_and_references_are_scoped() -> Result<()> {
+fn face_fix_can_no_longer_be_made() -> Result<()> {
     let mut db = Store::open(":memory:")?;
-    let (series, _, scene) = new_scene(&db, "หนึ่ง");
-    let (other, _, _) = new_scene(&db, "สอง");
+    let (_, _, scene) = new_scene(&db, "หนึ่ง");
     let shot = db.add_shot(scene, "ต้นฉบับ", &RenderSpec::default(), false)?;
     db.enqueue_shot(shot)?;
     let job = db.claim("cpu", None)?.unwrap().job;
     let take = db.finish(&job, &result("tail.png"))?;
-    let m = db.add_asset(series, "คน", "character", "face.png")?;
-    let wrong = db.add_asset(other, "ผิด", "character", "wrong.png")?;
-    let original = db.take(take)?;
-    assert_eq!(db.project_for_take(take)?, series);
-    let spec = RenderSpec {
-        mode: Mode::FaceFix,
-        input: Some(original.artifact.clone()),
-        mask: Some("mask.mp4".into()),
-        references: vec!["face.png".into()],
-        ..Default::default()
-    };
-    assert!(db.enqueue_face_fix(&original, wrong, &spec).is_err());
-    assert_eq!(db.assets(series)?.len(), 1);
-    let id = db.enqueue_face_fix(&original, m, &spec)?;
-    assert!(db.enqueue_face_fix(&original, m, &spec).is_err());
-    assert_eq!(db.assets(series)?.len(), 2);
-    assert!(db.track_media(series, "mask.mp4")?);
-    let next = db.jobs()?.into_iter().find(|j| j.id == id).unwrap();
-    assert_eq!(next.derived_from, Some(take));
-    assert_eq!(next.spec.references, ["face.png"]);
-    assert_eq!(db.take(take)?.artifact, original.artifact);
+    let error = db.enqueue_derived(take, Mode::FaceFix, Some("mask.mp4".into())).unwrap_err();
+    assert!(error.to_string().contains("FaceFix was removed"));
     Ok(())
 }
 

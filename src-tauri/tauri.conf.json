@@ -38,7 +38,6 @@
       "icons/icon.ico"
     ],
     "resources": {
-      "../resources/face/": "resources/face/",
       "../resources/skills/": "resources/skills/",
       "../resources/bandit/": "bundled/",
       "../LICENSE": "LICENSE",

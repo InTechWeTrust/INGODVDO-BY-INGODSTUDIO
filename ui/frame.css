@@ -267,14 +267,13 @@
 .tl-left .clip-save-bar { position: sticky; bottom: -12px; padding: 6px 0; margin-top: 2px; }
 .tl-left .clip-prompt textarea { min-height: 120px; }
 
-/* ---- Right panel: clip check and FaceFix share the tool grid; their findings open under it. */
+/* ---- Right panel: the clip check sits in the tool grid; its findings open under it. */
 .tl-tool-grid .clip-check { display: contents; }
-.tl-tool-grid .clip-check .face-check { display: contents; }
-.tl-tool-grid .clip-check > button, .tl-tool-grid .face-check > button { justify-content: flex-start; }
-.tl-tool-grid .clip-check-result, .tl-tool-grid .face-check > :not(button) { grid-column: 1 / -1; font-size: 12px; }
+.tl-tool-grid .clip-check > button { justify-content: flex-start; }
+.tl-tool-grid .clip-check-result { grid-column: 1 / -1; font-size: 12px; }
 .tl-tool-grid .clip-check-result:empty { display: none; }
 .tl-tool-grid .clip-check-result p { margin: 0; }
-.tl-tool-grid .clip-check-result .toolbar button, .tl-tool-grid .face-check-list button { min-height: 26px; font-size: 11.5px; padding: 2px 6px; }
+.tl-tool-grid .clip-check-result .toolbar button { min-height: 26px; font-size: 11.5px; padding: 2px 6px; }
 .tl-right { position: relative; }
 .tl-confirm { position: absolute; left: 8px; right: 8px; top: 40px; z-index: 6; display: grid; gap: 6px; padding: 12px; border: 1px solid var(--blue); border-radius: 10px; background: var(--panel); box-shadow: 0 10px 28px rgba(0,0,0,.22); }
 .tl-confirm small { color: var(--muted, #6b7280); font-size: 12px; }
@@ -355,10 +354,9 @@ form.tl-clip .tl-right > button.small { align-self: flex-start; }
 /* Studio columns stack their panels at natural height and scroll; grid rows had squeezed them. */
 .studio .studio-grid > .studio-column { display: flex; flex-direction: column; gap: 10px; }
 .studio .studio-grid > .studio-column > * { flex: none; }
-/* Clip check and FaceFix outside the Timeline: two small buttons in a row. */
+/* The clip check outside the Timeline. */
 .clip-check { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.clip-check .face-check { display: contents; }
-.clip-check .clip-check-result, .clip-check .face-check > :not(button) { flex-basis: 100%; }
+.clip-check .clip-check-result { flex-basis: 100%; }
 .clip-check .clip-check-result:empty { display: none; }
 
 /* ---- The main (diffusion) model: its own row above the small choices, label kept visible. */

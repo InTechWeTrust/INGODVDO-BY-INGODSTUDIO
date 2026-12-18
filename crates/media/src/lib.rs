@@ -13,11 +13,9 @@ use std::{
 mod control_map;
 pub use control_map::{ControlMap, MOVE_BYTES, MOVE_SHA, pose_pictures, verify_pose};
 mod face_mask;
-mod faces;
 pub use face_mask::{FaceMaskFrame, MAX_REPAIR_FRAMES};
 mod metadata;
 mod review;
-pub use faces::{FACE_MODEL, FaceFollow, FaceTrack, ZOOM as FACE_ZOOM};
 pub use review::{ComparisonLayout, Motion};
 mod visual_qc;
 pub use metadata::read_png_spec;

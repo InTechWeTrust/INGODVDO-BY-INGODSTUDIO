@@ -1,8 +1,8 @@
 // Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
 
 use crate::desktop::{Desktop, QueueBusy, media};
-use anyhow::{Context, Result, ensure};
-use ingod_contracts::{Audio, Device, FacePick, Job, MaskOptions, Mode, PixelFormat, RenderSpec, Settings};
+use anyhow::{Result, ensure};
+use ingod_contracts::{Audio, Device, Job, Mode, PixelFormat, RenderSpec, Settings};
 use ingod_project::{Claim, Finished};
 use std::{
     fs,
@@ -326,31 +326,7 @@ fn render(
         None
     };
     engine.record_models(settings, &mut spec, device)?;
-    // FaceFix that follows a face (after PixelAI Labs' H3 FaceFix): the face is found and followed
-    // on the CPU, Tela redraws a zoomed square around it and that is pasted back softly. Tela's own
-    // face fix on the followed mask is the way back when the zoomed redraw fails.
-    let mut face_zoom = None;
-    if spec.mode == Mode::FaceFix
-        && let Some(pick) = spec.options.face_pick
-    {
-        let source = canvas.as_ref().context("Missing input clip")?;
-        let clip = desktop.file(spec.input.as_deref().context("Missing input clip")?)?;
-        let follow = ingod_media::FaceFollow::new(&face_model()?)?;
-        let frames = source.repair_frames()?;
-        let track = media.face_track(&follow, &clip, &work.join("face"), pick == FacePick::Largest, frames, cancelled)?;
-        spec.mask = Some(track.full_mask.to_string_lossy().into_owned());
-        spec.options.face_pick = None;
-        let mut zoom = spec.clone();
-        zoom.mode = Mode::Inpaint;
-        zoom.input = Some(track.crop.to_string_lossy().into_owned());
-        zoom.mask = Some(track.crop_mask.to_string_lossy().into_owned());
-        (zoom.width, zoom.height) = (ingod_media::FACE_ZOOM, ingod_media::FACE_ZOOM);
-        zoom.audio = Audio::Silent;
-        zoom.audio_file = None;
-        // Half the sampling (denoise 0.5 on H3's shift 12) starts Tela at sigma 0.92.
-        zoom.options.mask = MaskOptions { denoise: Some(0.92), ..MaskOptions::default() };
-        face_zoom = Some((zoom, track, clip, follow, frames));
-    }
+    ensure!(spec.mode != Mode::FaceFix, "{}", ingod_contracts::FACEFIX_REMOVED);
     let still = spec.still_output();
     let mut native_spec = spec.clone();
     let mut canvas_frames = None;
@@ -427,37 +403,7 @@ fn render(
                 cancelled,
             )
         };
-        let output = match &face_zoom {
-            Some((zoom, track, clip, follow, frames)) => {
-                let zoom_work = work.join("face-zoom");
-                let zoomed = fs::create_dir_all(&zoom_work).map_err(anyhow::Error::from).and_then(|()| {
-                    let redraw = engine.render(
-                        ingod_tela::RenderTask {
-                            settings,
-                            spec: zoom,
-                            work: &zoom_work,
-                            device,
-                            source: None,
-                            canvas_frames: Some(*frames),
-                        },
-                        &desktop.warm,
-                        || set_stage("render"),
-                        cancelled,
-                    )?;
-                    let out = work.join("take.mp4");
-                    media.face_paste(follow, clip, track, &redraw, &out, cancelled)?;
-                    Ok(out)
-                });
-                match zoomed {
-                    Err(error) if !cancelled().unwrap_or(true) => {
-                        let _ = fs::write(work.join("facefix-zoom-failed.txt"), format!("{error:#}"));
-                        whole()
-                    }
-                    other => other,
-                }
-            }
-            None => whole(),
-        };
+        let output = whole();
         running.store(false, Ordering::Relaxed);
         sampler.thread().unpark();
         output
@@ -680,14 +626,3 @@ pub(crate) fn take_suffix(spec: &RenderSpec) -> String {
     }
 }
 
-/// The face detector that ships with the app: `resources/face` beside the program, or in the
-/// source tree a build folder sits in.
-fn face_model() -> Result<PathBuf> {
-    let exe = std::env::current_exe()?;
-    exe.ancestors()
-        .skip(1)
-        .take(4)
-        .map(|dir| dir.join("resources").join("face").join(ingod_media::FACE_MODEL))
-        .find(|file| file.is_file())
-        .context("The face detector that ships with INGODVDO is missing (resources\\face). Reinstall the app.")
-}

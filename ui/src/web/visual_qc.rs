@@ -3,8 +3,6 @@
 use super::*;
 use web_sys::HtmlMediaElement;
 
-mod faces;
-
 #[derive(Clone, Properties, PartialEq)]
 pub(crate) struct VisualCheckProps {
     pub(crate) take: Id,
@@ -38,13 +36,12 @@ pub(crate) fn visual_check(props: &VisualCheckProps) -> Html {
         })
     };
     html! {
-        // Two small buttons side by side (check the clip, FaceFix); what they find opens under them.
+        // The clip check button; what it finds opens under it.
         <section class="clip-check" aria-label={lang.t("ตรวจคลิป", "Check clip")}>
             <button type="button" class="small" disabled={*busy} onclick={scan}
                 title={lang.t("ใช้ CPU ตรวจภาพมืด สว่างจัด สีเรียบ และภาพค้าง", "CPU scan for black, white, flat or static frames")}>
                 {if *busy {lang.t("กำลังตรวจ…", "Checking…")} else {lang.t("🔍 ตรวจคลิป", "🔍 Check clip")}}
             </button>
-            <faces::FaceCheck key={take} context={props.clone()} scanning={*busy}/>
             <div class="clip-check-result" aria-live="polite">
                 {match result.as_ref() {
                     Some(Ok(report)) => evidence(props, report),

@@ -167,6 +167,7 @@ pub enum Mode {
     LongVideo,
     Still,
     EditStill,
+    /// FaceFix was removed in 1.9.1 with its face detector. Kept so older projects still load.
     FaceFix,
     /// SeedVR2 was removed in 1.0.0. Older records that used it read as RelayVSR.
     #[serde(alias = "seed_vr2")]
@@ -174,6 +175,9 @@ pub enum Mode {
     Inpaint,
     Remake,
 }
+
+/// Why a FaceFix can no longer be made or run.
+pub const FACEFIX_REMOVED: &str = "FaceFix ถูกเอาออกจากแอปแล้วตั้งแต่ v1.9.1 · FaceFix was removed in v1.9.1";
 
 impl Mode {
     pub fn is_still(self) -> bool {

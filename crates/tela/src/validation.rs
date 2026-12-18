@@ -94,11 +94,8 @@ pub fn validate_with_continuity(spec: &RenderSpec, source: bool) -> Result<()> {
                 "Viggle Remake needs exactly one guide video and at least one image or RefMod"
             ),
             Mode::EditStill => ensure!(spec.input.is_some(), "Select an image to edit"),
-            // A FaceFix that follows a face (custom Tela driver) finds the face and makes its own mask.
-            Mode::FaceFix if spec.options.face_pick.is_some() => {
-                ensure!(spec.input.is_some(), "Select the take to repair")
-            }
-            Mode::FaceFix | Mode::Inpaint => ensure!(
+            Mode::FaceFix => anyhow::bail!("{}", ingod_contracts::FACEFIX_REMOVED),
+            Mode::Inpaint => ensure!(
                 spec.input.is_some() && spec.mask.is_some(),
                 "Select a source and mask"
             ),
@@ -111,7 +108,7 @@ pub fn validate_with_continuity(spec: &RenderSpec, source: bool) -> Result<()> {
         ensure!(
             !(spec.still_output() || spec.mode.is_canvas_repair())
                 || (!source && spec.first_frame.is_none() && spec.last_frame.is_none()),
-            "Tela cannot use continuation keyframes for a still image or FaceFix"
+            "Tela cannot use continuation keyframes for a still image or a repair"
         );
         ensure!(
             spec.audio != Audio::External || spec.audio_file.is_some(),
