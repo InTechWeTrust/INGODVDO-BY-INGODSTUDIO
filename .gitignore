@@ -30,3 +30,6 @@ __pycache__/
 /studio/
 /sound/
 /first-run.json
+
+# Microsoft Visual C++ Redistributable fetched by tools/vcredist.ps1 for the installer.
+/src-tauri/windows/vcredist/

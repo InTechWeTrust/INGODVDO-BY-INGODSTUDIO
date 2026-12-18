@@ -10,6 +10,8 @@
 ; (ingodvdo.exe --uninstall app|models|media|all, src/uninstall.rs): only what it lists as its own,
 ; and always to the Windows Recycle Bin.
 !include nsDialogs.nsh
+; Version of the Visual C++ Redistributable carried below (tools/vcredist.ps1 writes it).
+!include "${__FILEDIR__}\vcredist\vcredist.nsh"
 
 Var IngodChoice
 Var IngodNone
@@ -55,6 +57,46 @@ Function IngodModelsLeave
   ${EndIf}
 FunctionEnd
 
+; Sets $0 to 1 when the installed Visual C++ Redistributable is at least the one carried here.
+Function IngodVcRedistCurrent
+  StrCpy $0 0
+  SetRegView 64
+  ClearErrors
+  ReadRegDWORD $1 HKLM "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" "Installed"
+  ReadRegDWORD $2 HKLM "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" "Minor"
+  ReadRegDWORD $3 HKLM "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" "Bld"
+  SetRegView lastused
+  ${If} ${Errors}
+    Return
+  ${EndIf}
+  ${If} $1 = 1
+    ${If} $2 > ${VCREDIST_MINOR}
+      StrCpy $0 1
+    ${ElseIf} $2 = ${VCREDIST_MINOR}
+    ${AndIf} $3 >= ${VCREDIST_BLD}
+      StrCpy $0 1
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+
+Function IngodVcRedist
+  Call IngodVcRedistCurrent
+  ${If} $0 = 1
+    Return
+  ${EndIf}
+  DetailPrint "INGODVDO: ติดตั้ง Microsoft Visual C++ Redistributable · installing the Microsoft Visual C++ Redistributable"
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\vc_redist.x64.exe" "${__FILEDIR__}\vcredist\vc_redist.x64.exe"
+  ; ShellExecute, not CreateProcess: the redistributable asks Windows for administrator rights.
+  ExecShellWait "open" "$PLUGINSDIR\vc_redist.x64.exe" "/install /quiet /norestart" SW_HIDE
+  Delete "$PLUGINSDIR\vc_redist.x64.exe"
+  Call IngodVcRedistCurrent
+  ${If} $0 <> 1
+    DetailPrint "INGODVDO: ติดตั้ง Visual C++ ไม่สำเร็จ ติดตั้งเองได้จาก https://aka.ms/vc14/vc_redist.x64.exe แล้วติดตั้ง INGODVDO อีกครั้ง · The Visual C++ Redistributable did not install; get it from https://aka.ms/vc14/vc_redist.x64.exe and run this installer again."
+    MessageBox MB_ICONEXCLAMATION|MB_OK "ยังไม่มี Microsoft Visual C++ Redistributable ในเครื่องนี้ INGODVDO จะเปิดไม่ได้$\r$\nติดตั้งจาก https://aka.ms/vc14/vc_redist.x64.exe แล้วรันตัวติดตั้งนี้อีกครั้ง$\r$\n$\r$\nThe Microsoft Visual C++ Redistributable is missing, so INGODVDO cannot start.$\r$\nInstall it from https://aka.ms/vc14/vc_redist.x64.exe, then run this installer again." /SD IDOK
+  ${EndIf}
+FunctionEnd
+
 !macro NSIS_HOOK_POSTINSTALL
   ${If} $UpdateMode <> 1
     ${If} $IngodChoice == ""
@@ -64,6 +106,10 @@ FunctionEnd
     FileWrite $0 '{"models":"$IngodChoice"}'
     FileClose $0
   ${EndIf}
+  ; Visual C++ Redistributable (x64): ingodvdo.exe, tela.exe and basalt.exe need MSVCP140.dll and
+  ; VCRUNTIME140.dll. Microsoft's own installer runs only when this PC has none or an older one; it
+  ; asks for administrator rights once. Without it nothing below can start.
+  Call IngodVcRedist
   ; Runtimes: Tela, Basalt and Bandit v2 (no Python), on install and on update; a step already in
   ; place is skipped. Its lines show in the details box; a failed step can run again from Settings
   ; in the app, and until then the app keeps the Tela it has.

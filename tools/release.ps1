@@ -37,6 +37,8 @@ Invoke-Checked cargo @('test', '--workspace', '--locked')
 Invoke-Checked python @('-B', 'tools/test_release_boundary.py')
 Invoke-Checked python @('-B', 'tools/test_prepare_basalt.py')
 
+Invoke-Checked powershell @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'tools/vcredist.ps1')
+
 Push-Location ui
 try { Invoke-Checked trunk @('build', '--release') } finally { Pop-Location }
 
