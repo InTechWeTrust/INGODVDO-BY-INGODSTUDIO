@@ -87,3 +87,28 @@ The two examples below open no profile and invoke no model. Other project comman
 | `preview_wardrobe` / `set_scene_wardrobe` | `series`, `scene`, `outfits` · when saving, pass `expected` (the outfits now saved) and `reviewed` (what `preview_wardrobe` returned) |
 | `create_control_map` | `request` with project `series` or `episode`, managed `source`, and `map` e.g. `{"kind":"edges","threshold":18}` |
 | `export_review` | `request` with `primary` take ID, `kind` (`slow`, `smooth`, `horizontal`, `vertical`), `secondary` for comparisons, optional `audio` take ID |
+
+## Series line
+
+Give a goal, an idea or an existing novel or script, and the app writes a series with the number of episodes and the length range you set, using the app's brain (the ChatGPT sign-in of the app is recommended, e.g. `gpt-6-luna` at high). Every step is checked; an answer that fails goes back with the reasons, up to 3 times.
+
+1. **Bible**: characters (with their other looks, such as a child self), places with fixed layouts, props, every episode's beat, and prompts for pictures the project does not have yet.
+2. **Script**: scenes, clips of 3–15 s, shot size, camera, action, spoken lines, sound and where everyone ends.
+3. **Story edit**: a story editor reads the whole episode and fixes props that jump hands, clips in the wrong place, slow or repeated beats, facts left on screens and stiff lines.
+4. **Clip prompts** (English, with spoken lines in the story's language inside `<d>`), then the **episode is imported** into the project.
+5. **Memory**: the story so far, where everyone is, who holds what and what is still open, for the next episode.
+
+```json
+{"op":"series_run","series":2,"brief":{"idea":"A night rider gets a delivery to the same house every night at 3 a.m.","episodes":3,"min_minutes":2,"max_minutes":3,"film_language":""}}
+```
+
+| Operation | JSON fields |
+|---|---|
+| `series_bible` | `series`, `brief` · step 1 only |
+| `series_episode` | `series`, `number`, `import` (default `true`), `fresh` · steps 2–5 of one episode; episode n needs the memory of episode n-1. A kept `script.json` / `prompts.json` (hand edits too) is used again once it passes the checks, and the same plan is not imported twice; `fresh: true` writes everything again |
+| `series_run` | `series`, `brief`, `import` · the bible, then every episode |
+| `series_status` | `series` · how far it has got and how many pictures are still missing |
+
+`brief`: `goal`, `idea`, `source` (text) or `source_file` (a UTF-8 text file), `episodes` (1–30), `min_minutes`, `max_minutes` (e.g. 2 and 3), `language` (blank = Thai), `film_language` (an installed film-language skill, or blank). At least one of goal, idea or source is needed. The frame shape comes from the project; saved character, place and prop pictures are used by their names.
+
+Every step is kept as JSON in `projects\<project>\series\` (`brief.json`, `bible.json`, `pictures.json`, `ep01\draft.json`, `review.json`, `script.json`, `prompts.json`, `plan.json`, `memory.json`): edit them and run the next episode. Progress goes to stderr.

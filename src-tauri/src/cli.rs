@@ -163,6 +163,31 @@ enum Request {
         #[serde(default = "default_true")]
         cue_audio: bool,
     },
+    /// Series line step 1: the bible from a goal, an idea or a source text.
+    SeriesBible {
+        series: Id,
+        brief: crate::series::Order,
+    },
+    /// Series line steps 2-4 for one episode: script, prompts, import, memory.
+    SeriesEpisode {
+        series: Id,
+        number: u16,
+        #[serde(default = "default_true")]
+        import: bool,
+        /// Write everything again instead of going on from the kept script and prompts.
+        #[serde(default)]
+        fresh: bool,
+    },
+    /// The bible and then every episode.
+    SeriesRun {
+        series: Id,
+        brief: crate::series::Order,
+        #[serde(default = "default_true")]
+        import: bool,
+    },
+    SeriesStatus {
+        series: Id,
+    },
     AddScene {
         episode: Id,
         title: String,
@@ -651,6 +676,12 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
             };
             encode(api::import_plan_with_audio(desktop, series, &text, cue_audio)?)
         }
+        Request::SeriesBible { series, brief } => crate::series::bible(desktop, series, brief),
+        Request::SeriesEpisode { series, number, import, fresh } => {
+            crate::series::episode(desktop, series, number, import, fresh)
+        }
+        Request::SeriesRun { series, brief, import } => crate::series::run(desktop, series, brief, import),
+        Request::SeriesStatus { series } => crate::series::status(desktop, series),
         Request::AddScene {
             episode,
             title,

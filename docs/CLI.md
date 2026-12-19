@@ -135,3 +135,28 @@ CLI ตรวจภาพที่ตั้งในหน้าจอเป็�
 | `preview_wardrobe` / `set_scene_wardrobe` | `series`, `scene`, `outfits` · เวลาบันทึกส่ง `expected` (ชุดเดิม) และ `reviewed` (ผลที่ `preview_wardrobe` คืนมา) |
 | `create_control_map` | `request` with project `series` or `episode`, managed `source`, and `map` e.g. `{"kind":"edges","threshold":18}` |
 | `export_review` | `request` with `primary` take ID, `kind` (`slow`, `smooth`, `horizontal`, `vertical`), `secondary` for comparisons, optional `audio` take ID |
+
+## สายผลิตซีรีส์
+
+ให้แค่เป้าหมาย ไอเดีย หรือนิยาย/บทที่มีอยู่ แอปจะเขียนเป็นซีรีส์ตามจำนวนตอนและช่วงความยาวต่อตอนที่สั่ง ใช้สมองที่ตั้งไว้ในแอป (แนะนำ ChatGPT ที่ล็อกอินในแอป เช่น `gpt-6-luna` ระดับ high) ทุกขั้นมีตัวตรวจ ถ้าคำตอบไม่ผ่าน แอปจะส่งเหตุผลกลับให้แก้ ไม่เกิน 3 ครั้ง
+
+1. **ไบเบิลเรื่อง**: ตัวละคร (พร้อมร่างอื่น เช่น ตอนเด็ก) ฉากพร้อมผัง พร็อพ โครงทุกตอน และพรอมต์รูปที่ยังไม่มีในโปรเจกต์
+2. **บท**: ฉาก คลิปละ 3–15 วินาที ขนาดภาพ กล้อง การกระทำ บทพูด เสียง และท่าทางตอนจบคลิป
+3. **ตรวจเรื่อง**: บรรณาธิการเรื่องอ่านทั้งตอน แก้ของที่หลุดมือ ฉากผิดที่ จังหวะช้า จังหวะซ้ำ ข้อมูลที่ไปอยู่บนจอ และบทพูดที่ไม่เป็นธรรมชาติ
+4. **พรอมต์คลิป** (อังกฤษ บทพูดเป็นภาษาของเรื่องใน `<d>`) แล้ว **นำเข้าเป็นตอน** ในโปรเจกต์
+5. **ความจำ**: สรุปเรื่อง สภาพตัวละคร ใครถือของอะไร เรื่องที่ยังค้าง ให้ตอนถัดไปใช้
+
+```json
+{"op":"series_run","series":2,"brief":{"idea":"ไรเดอร์กะดึกได้งานส่งไปบ้านหลังเดิมทุกคืนตีสาม","episodes":3,"min_minutes":2,"max_minutes":3,"film_language":""}}
+```
+
+| Operation | JSON fields |
+|---|---|
+| `series_bible` | `series`, `brief` · ขั้น 1 อย่างเดียว |
+| `series_episode` | `series`, `number`, `import` (ค่าเริ่มต้น `true`), `fresh` · ขั้น 2–5 ของตอนเดียว ตอน n ต้องมีความจำของตอน n-1 ถ้ามี `script.json` / `prompts.json` อยู่แล้ว (รวมที่แก้มือ) จะใช้ต่อหลังผ่านตัวตรวจ และไม่นำเข้าแผนเดิมซ้ำ `fresh: true` = เขียนใหม่ทั้งหมด |
+| `series_run` | `series`, `brief`, `import` · ไบเบิลแล้วทุกตอน |
+| `series_status` | `series` · ทำถึงไหนแล้ว และยังขาดรูปกี่รูป |
+
+`brief`: `goal`, `idea`, `source` (ข้อความ) หรือ `source_file` (ไฟล์ข้อความ UTF-8), `episodes` (1–30), `min_minutes`, `max_minutes` (เช่น 2 และ 3), `language` (เว้นว่าง = ไทย), `film_language` (ชื่อสกิลภาษาภาพที่ติดตั้งในแอป หรือเว้นว่าง) ต้องมี goal, idea หรือ source อย่างน้อยหนึ่งอย่าง รูปทรงภาพมาจากโปรเจกต์ ชื่อรูปตัวละคร ฉาก และพร็อพที่บันทึกไว้แล้วจะถูกใช้ตามนั้น
+
+ทุกขั้นเก็บเป็น JSON ใน `projects\<โปรเจกต์>\series\` (`brief.json`, `bible.json`, `pictures.json`, `ep01\draft.json`, `review.json`, `script.json`, `prompts.json`, `plan.json`, `memory.json`) เปิดแก้เองได้แล้วรันตอนถัดไป ความคืบหน้าพิมพ์ทาง stderr

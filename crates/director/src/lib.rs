@@ -2,6 +2,7 @@
 
 pub mod audit;
 mod offline;
+pub mod series;
 pub mod story_edits;
 pub use offline::compose as offline_episode;
 pub mod chatgpt;

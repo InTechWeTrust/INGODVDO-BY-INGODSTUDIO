@@ -27,6 +27,7 @@ mod loaded;
 mod model_fetch;
 mod model_catalog;
 mod model_intake;
+mod series;
 mod model_layout;
 mod models;
 mod notebook;
