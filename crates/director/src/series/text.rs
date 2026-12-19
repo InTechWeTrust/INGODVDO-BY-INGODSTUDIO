@@ -66,8 +66,29 @@ fn length(brief: &Brief) -> String {
     )
 }
 
+/// The picked template, for the bible (whole) or later steps (how episodes are built and look).
+fn template(brief: &Brief, whole: bool) -> String {
+    let Some(t) = &brief.template else { return String::new() };
+    let moments = t.moments.iter().map(|m| format!("- {m}")).collect::<Vec<_>>().join("\n");
+    if whole {
+        format!(
+            "## Series template: {} ({})\nThe person started from this template. Their own goal, idea and source come first; \
+the template fills what they leave open. Make the story your own: names, places and events are yours to invent.\n\
+- Goal: {}\n- Premise to build on: {}\n- Genre: {}\n- Tone: {}\n- Look: {}\n- How each episode is built: {}\n\
+- Moments the series should have:\n{moments}\n\n",
+            t.title_en, t.category, t.goal, t.idea, t.genre, t.tone, t.look, t.engine
+        )
+    } else {
+        format!(
+            "## Series template: {}\n- How each episode is built: {}\n- Tone: {}\n- Moments the series should have (use the ones that fit this episode):\n{moments}\n\n",
+            t.title_en, t.engine, t.tone
+        )
+    }
+}
+
 pub(super) fn bible_request(brief: &Brief) -> String {
     let mut text = String::from("# Step 1 · The series bible\n\n");
+    text.push_str(&template(brief, true));
     for (title, value) in [("Goal", &brief.goal), ("Idea", &brief.idea)] {
         if !value.trim().is_empty() {
             text.push_str(&format!("## {title}\n{}\n\n", value.trim()));
@@ -143,7 +164,7 @@ pub(super) fn script_request(brief: &Brief, bible: &Bible, memory: Option<&Memor
 ## Series bible\n{}\n\n\
 ## What happened before (memory)\n{memory}\n\n\
 ## This episode\n{}\n\n## Next episode (set it up, do not play it)\n{}\n\n\
-## Names you may use, exactly as written\n{}\n\
+{}## Names you may use, exactly as written\n{}\n\
 Any other person may only appear unnamed and undescribed in passing (a crowd, a passer-by).\n\n\
 ## Length\nThe clips must add up to {} ({}–{} s). Budget the scenes first, then fill them with clips.\n\n\
 ## Rules for clips\n\
@@ -179,6 +200,7 @@ words for self and other for their age and closeness, and polite particles that 
         serde_json::to_string_pretty(bible).unwrap_or_default(),
         beat(number).map(|b| serde_json::to_string_pretty(b).unwrap_or_default()).unwrap_or_default(),
         beat(number + 1).map_or_else(|| "This is the last episode: pay the series off.".into(), |b| serde_json::to_string_pretty(b).unwrap_or_default()),
+        template(brief, false),
         menus(bible),
         length(brief),
         brief.min_seconds,
@@ -201,7 +223,7 @@ pub(super) fn revise_request(brief: &Brief, bible: &Bible, memory: Option<&Memor
         "# Step 2b · Story edit of episode {}\n\n\
 You are now the story editor. The draft below passed the format checks; read it as the audience will see it, clip \
 by clip, and fix what is wrong in story and craft. Keep what works; do not rewrite for taste.\n\n\
-## Series bible\n{}\n\n## What happened before (memory)\n{}\n\n## What this episode must deliver\n{}\n\n\
+## Series bible\n{}\n\n## What happened before (memory)\n{}\n\n## What this episode must deliver\n{}\n\n{}\
 ## Names you may use, exactly as written\n{}\n\n## Length\n{} ({}–{} s) in total.\n\n\
 ## The draft\n{}\n\n\
 ## Go through these in order\n\
@@ -228,6 +250,7 @@ Write the notes in {}. With no problems, return no notes and the draft as it is.
         serde_json::to_string_pretty(bible).unwrap_or_default(),
         memory.map_or_else(|| "This is the first episode; nothing has happened yet.".into(), |m| serde_json::to_string_pretty(m).unwrap_or_default()),
         beat.map(|b| serde_json::to_string_pretty(b).unwrap_or_default()).unwrap_or_default(),
+        template(brief, false),
         menus(bible),
         length(brief),
         brief.min_seconds,

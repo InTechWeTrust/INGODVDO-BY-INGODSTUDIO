@@ -156,7 +156,8 @@ CLI ตรวจภาพที่ตั้งในหน้าจอเป็�
 | `series_episode` | `series`, `number`, `import` (ค่าเริ่มต้น `true`), `fresh` · ขั้น 2–5 ของตอนเดียว ตอน n ต้องมีความจำของตอน n-1 ถ้ามี `script.json` / `prompts.json` อยู่แล้ว (รวมที่แก้มือ) จะใช้ต่อหลังผ่านตัวตรวจ และไม่นำเข้าแผนเดิมซ้ำ `fresh: true` = เขียนใหม่ทั้งหมด |
 | `series_run` | `series`, `brief`, `import` · ไบเบิลแล้วทุกตอน |
 | `series_status` | `series` · ทำถึงไหนแล้ว และยังขาดรูปกี่รูป |
+| `series_templates` | `category` (`drama`, `comic`, `mv`, `ad`, `game`, `pet`, `talking`, `other`), `query` (คำค้น) ทั้งสองไม่บังคับ · รายการแม่แบบซีรีส์ 217 แบบ ดูทั้งหมดที่ [SERIES-TEMPLATES.md](SERIES-TEMPLATES.md) |
 
-`brief`: `goal`, `idea`, `source` (ข้อความ) หรือ `source_file` (ไฟล์ข้อความ UTF-8), `episodes` (1–30), `min_minutes`, `max_minutes` (เช่น 2 และ 3), `language` (เว้นว่าง = ไทย), `film_language` (ชื่อสกิลภาษาภาพที่ติดตั้งในแอป หรือเว้นว่าง) ต้องมี goal, idea หรือ source อย่างน้อยหนึ่งอย่าง รูปทรงภาพมาจากโปรเจกต์ ชื่อรูปตัวละคร ฉาก และพร็อพที่บันทึกไว้แล้วจะถูกใช้ตามนั้น
+`brief`: `goal`, `idea`, `source` (ข้อความ) หรือ `source_file` (ไฟล์ข้อความ UTF-8), `episodes` (1–30), `min_minutes`, `max_minutes` (เช่น 2 และ 3), `language` (เว้นว่าง = ไทย), `film_language` (ชื่อสกิลภาษาภาพที่ติดตั้งในแอป หรือเว้นว่าง), `template` (id แม่แบบซีรีส์ ถ้าไม่ใส่จำนวนตอนหรือความยาว จะใช้ของแม่แบบ) ต้องมี goal, idea, source หรือ template อย่างน้อยหนึ่งอย่าง รูปทรงภาพมาจากโปรเจกต์ ชื่อรูปตัวละคร ฉาก และพร็อพที่บันทึกไว้แล้วจะถูกใช้ตามนั้น
 
 ทุกขั้นเก็บเป็น JSON ใน `projects\<โปรเจกต์>\series\` (`brief.json`, `bible.json`, `pictures.json`, `ep01\draft.json`, `review.json`, `script.json`, `prompts.json`, `plan.json`, `memory.json`) เปิดแก้เองได้แล้วรันตอนถัดไป ความคืบหน้าพิมพ์ทาง stderr

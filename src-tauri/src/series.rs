@@ -36,6 +36,8 @@ pub(crate) struct Order {
     pub language: String,
     /// An installed film-language skill to follow (its folder name), or blank for none.
     pub film_language: String,
+    /// A built-in series template to start from (its id from `series_templates`), or blank.
+    pub template: String,
 }
 
 fn folder(desktop: &Desktop, series: Id) -> Result<PathBuf> {
@@ -67,12 +69,17 @@ fn say(text: &str) {
 
 /// The project's facts the brain must respect: its shape, its saved pictures, the installed guides.
 fn fill(desktop: &Desktop, series: Id, brief: &mut Brief) -> Result<()> {
-    brief.aspect = match desktop.db(|s| s.series_aspect(series))?.as_str() {
+    let aspect = match desktop.db(|s| s.series_aspect(series))?.as_str() {
         "vertical" => "vertical",
         "square" => "square",
         _ => "wide",
+    };
+    if let Some(template) = &brief.template
+        && template.aspect != aspect
+    {
+        say(&format!("the template is {} but this project is {aspect}; the project's shape is used", template.aspect));
     }
-    .into();
+    brief.aspect = aspect.into();
     brief.saved = desktop
         .db(|s| s.assets(series))?
         .into_iter()
@@ -99,7 +106,11 @@ fn brief_from(order: Order) -> Result<Brief> {
         source = if source.trim().is_empty() { text } else { format!("{source}\n\n{text}") };
     }
     let seconds = |m: f32| (m * 60.0).round().max(0.0) as u32;
-    Ok(Brief {
+    let template = match order.template.trim() {
+        "" => None,
+        id => Some(series::templates::find(id)?),
+    };
+    let mut brief = Brief {
         goal: order.goal,
         idea: order.idea,
         source,
@@ -109,7 +120,26 @@ fn brief_from(order: Order) -> Result<Brief> {
         language: order.language,
         film_language_name: order.film_language,
         ..Brief::default()
-    })
+    };
+    if let Some(template) = template {
+        brief.use_template(template);
+    }
+    Ok(brief)
+}
+
+/// The built-in series templates, filtered by category and words (both optional).
+pub(crate) fn templates(category: &str, query: &str) -> Value {
+    let found: Vec<Value> = series::templates::search(category, query)
+        .into_iter()
+        .map(|t| {
+            json!({
+                "id": t.id, "category": t.category, "title_th": t.title_th, "title_en": t.title_en,
+                "summary_th": t.summary_th, "aspect": t.aspect, "episodes": t.episodes,
+                "min_minutes": t.min_minutes, "max_minutes": t.max_minutes, "genre": t.genre,
+            })
+        })
+        .collect();
+    json!({"count": found.len(), "templates": found})
 }
 
 /// One brain request through the app's chosen brain, with the time it took on stderr.

@@ -108,7 +108,8 @@ Give a goal, an idea or an existing novel or script, and the app writes a series
 | `series_episode` | `series`, `number`, `import` (default `true`), `fresh` · steps 2–5 of one episode; episode n needs the memory of episode n-1. A kept `script.json` / `prompts.json` (hand edits too) is used again once it passes the checks, and the same plan is not imported twice; `fresh: true` writes everything again |
 | `series_run` | `series`, `brief`, `import` · the bible, then every episode |
 | `series_status` | `series` · how far it has got and how many pictures are still missing |
+| `series_templates` | `category` (`drama`, `comic`, `mv`, `ad`, `game`, `pet`, `talking`, `other`), `query` (words), both optional · the 217 built-in series templates; full list in [SERIES-TEMPLATES.md](SERIES-TEMPLATES.md) |
 
-`brief`: `goal`, `idea`, `source` (text) or `source_file` (a UTF-8 text file), `episodes` (1–30), `min_minutes`, `max_minutes` (e.g. 2 and 3), `language` (blank = Thai), `film_language` (an installed film-language skill, or blank). At least one of goal, idea or source is needed. The frame shape comes from the project; saved character, place and prop pictures are used by their names.
+`brief`: `goal`, `idea`, `source` (text) or `source_file` (a UTF-8 text file), `episodes` (1–30), `min_minutes`, `max_minutes` (e.g. 2 and 3), `language` (blank = Thai), `film_language` (an installed film-language skill, or blank), `template` (a series template id; its episodes and length fill what you leave at zero). At least one of goal, idea, source or template is needed. The frame shape comes from the project; saved character, place and prop pictures are used by their names.
 
 Every step is kept as JSON in `projects\<project>\series\` (`brief.json`, `bible.json`, `pictures.json`, `ep01\draft.json`, `review.json`, `script.json`, `prompts.json`, `plan.json`, `memory.json`): edit them and run the next episode. Progress goes to stderr.

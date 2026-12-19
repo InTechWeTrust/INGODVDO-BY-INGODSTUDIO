@@ -188,6 +188,13 @@ enum Request {
     SeriesStatus {
         series: Id,
     },
+    /// The built-in series templates; `category` and `query` narrow the list.
+    SeriesTemplates {
+        #[serde(default)]
+        category: String,
+        #[serde(default)]
+        query: String,
+    },
     AddScene {
         episode: Id,
         title: String,
@@ -682,6 +689,7 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
         }
         Request::SeriesRun { series, brief, import } => crate::series::run(desktop, series, brief, import),
         Request::SeriesStatus { series } => crate::series::status(desktop, series),
+        Request::SeriesTemplates { category, query } => Ok(crate::series::templates(&category, &query)),
         Request::AddScene {
             episode,
             title,

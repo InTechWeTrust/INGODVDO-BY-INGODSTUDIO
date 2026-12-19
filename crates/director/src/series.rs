@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
 mod check;
+pub mod templates;
 mod text;
 #[cfg(test)]
 mod tests;
@@ -51,6 +52,10 @@ pub struct Brief {
     /// The installed MiniMax H3 prompt guide, given to the prompt step only.
     #[serde(skip)]
     pub h3_guide: String,
+    /// A series template the person picked; kept whole in brief.json so later episodes read the
+    /// same one even if the built-in list changes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub template: Option<templates::Template>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
@@ -63,8 +68,8 @@ pub struct Saved {
 impl Brief {
     pub fn validate(&self) -> Result<()> {
         ensure!(
-            [&self.goal, &self.idea, &self.source].iter().any(|t| !t.trim().is_empty()),
-            "Give a goal, an idea or a source text"
+            [&self.goal, &self.idea, &self.source].iter().any(|t| !t.trim().is_empty()) || self.template.is_some(),
+            "Give a goal, an idea, a source text or a template"
         );
         ensure!((1..=MAX_EPISODES).contains(&self.episodes), "Choose 1–{MAX_EPISODES} episodes");
         let (low, high) = EPISODE_SECONDS;
@@ -77,6 +82,18 @@ impl Brief {
         ensure!(self.film_language.chars().count() <= MAX_GUIDE_CHARS, "The film-language skill text is too long");
         ensure!(["vertical", "wide", "square"].contains(&self.aspect.as_str()), "Unknown shape {}", self.aspect);
         Ok(())
+    }
+
+    /// Take a template: its order (episodes, length) fills what the person left at zero.
+    pub fn use_template(&mut self, template: &templates::Template) {
+        if self.episodes == 0 {
+            self.episodes = template.episodes;
+        }
+        if self.min_seconds == 0 && self.max_seconds == 0 {
+            self.min_seconds = (template.min_minutes * 60.0).round() as u32;
+            self.max_seconds = (template.max_minutes * 60.0).round() as u32;
+        }
+        self.template = Some(template.clone());
     }
 
     pub fn language(&self) -> &str {

@@ -274,3 +274,43 @@ fn only_the_failing_clip_prompts_go_back() -> Result<()> {
     assert!(retry.contains("name \"แม่ลำดวน\" exactly"), "{retry}");
     Ok(())
 }
+
+#[test]
+fn the_built_in_templates_are_all_valid() {
+    let count = templates::check_built_in().unwrap();
+    assert_eq!(count, templates::all().len(), "the list parses whole");
+    assert_eq!(count, 217, "one template for each of OpenTV's 217");
+    let sources: std::collections::HashSet<&str> = templates::all().iter().map(|t| t.source.as_str()).collect();
+    assert_eq!(sources.len(), count, "no OpenTV template adapted twice");
+    assert!(!templates::search("drama", "").is_empty() && templates::find("night-driver-ringing-phone").is_ok());
+}
+
+#[test]
+fn a_template_fills_the_order_and_reaches_the_brain() {
+    let template = templates::Template {
+        id: "night-rider-ghost-parcel".into(),
+        source: "x".into(),
+        category: "drama".into(),
+        title_th: "พัสดุตีสาม".into(),
+        title_en: "The 3 A.M. Parcel".into(),
+        summary_th: "ไรเดอร์ส่งของให้คนตาย".into(),
+        aspect: "vertical".into(),
+        episodes: 4,
+        min_minutes: 1.5,
+        max_minutes: 2.5,
+        goal: "Reels".into(),
+        idea: "A rider delivers to the dead.".into(),
+        genre: "ghost".into(),
+        tone: "quiet".into(),
+        look: "sodium light".into(),
+        engine: "Open on the knock.".into(),
+        moments: vec!["a".into(), "b".into(), "c".into(), "d".into()],
+    };
+    assert!(templates::problems(&template).is_empty(), "{:?}", templates::problems(&template));
+    let mut brief = Brief { idea: String::new(), episodes: 0, min_seconds: 0, max_seconds: 0, ..brief() };
+    brief.use_template(&template);
+    assert_eq!((brief.episodes, brief.min_seconds, brief.max_seconds), (4, 90, 150));
+    brief.validate().unwrap();
+    assert!(text::bible_request(&brief).contains("A rider delivers to the dead."));
+    assert!(text::script_request(&brief, &bible(), None, 1).contains("Open on the knock."));
+}
