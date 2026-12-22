@@ -166,6 +166,12 @@ fn drama_lines(request: &Value) -> Option<(Vec<drama::Line>, bool)> {
         .map(|lines| (lines, each))
 }
 
+/// What is said in a file, one timed line per cue; empty when nobody speaks.
+pub(crate) fn hear_words(settings: &Settings, file: &Path) -> Result<Vec<String>> {
+    let heard = hearing::hear(settings, file, None, None)?;
+    Ok(heard.cues.iter().map(|cue| format!("{:.1}-{:.1} s: {}", cue.start, cue.end, cue.text.trim())).collect())
+}
+
 pub fn transcribe(desktop: &Desktop, file: &str, language: Option<String>) -> Result<Transcript> {
     let _task = desktop.task()?;
     let _speech = speech_lock(desktop)?;

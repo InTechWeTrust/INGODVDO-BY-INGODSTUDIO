@@ -7,7 +7,7 @@
 
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
-use std::sync::OnceLock;
+use std::{collections::HashMap, sync::OnceLock};
 
 const BUILT_IN: &str = include_str!("templates.json");
 
@@ -44,6 +44,23 @@ pub fn all() -> &'static [Template] {
     TEMPLATES.get_or_init(|| serde_json::from_str(BUILT_IN).unwrap_or_default())
 }
 
+/// A template's text in Thai, for the person who picks one. The brain works from the English text.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Thai {
+    pub idea: String,
+    pub genre: String,
+    pub tone: String,
+    pub look: String,
+    pub engine: String,
+    pub moments: Vec<String>,
+}
+
+pub fn thai(id: &str) -> Option<&'static Thai> {
+    static THAI: OnceLock<HashMap<String, Thai>> = OnceLock::new();
+    THAI.get_or_init(|| serde_json::from_str(include_str!("templates.th.json")).unwrap_or_default()).get(id)
+}
+
 pub fn find(id: &str) -> Result<&'static Template> {
     let id = id.trim();
     all()
@@ -60,7 +77,9 @@ pub fn search(category: &str, query: &str) -> Vec<&'static Template> {
         .iter()
         .filter(|t| category.trim().is_empty() || t.category == category.trim())
         .filter(|t| {
-            let text = format!("{} {} {} {} {} {}", t.id, t.title_th, t.title_en, t.summary_th, t.genre, t.tone).to_lowercase();
+            let thai = thai(&t.id).map(|th| format!("{} {} {}", th.genre, th.tone, th.idea)).unwrap_or_default();
+            let text =
+                format!("{} {} {} {} {} {} {thai}", t.id, t.title_th, t.title_en, t.summary_th, t.genre, t.tone).to_lowercase();
             words.iter().all(|w| text.contains(w.as_str()))
         })
         .collect()

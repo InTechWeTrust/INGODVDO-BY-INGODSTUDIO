@@ -1,7 +1,7 @@
 ---
 name: ingodvdo-workflow
 description: How an agent works INGODVDO - the order of operations from an idea to an exported film (project, episode plan, pictures, render, wait, check, fix, Timeline, export), which steps need the person's OK, where files live, and the house rules (720p delivery, upscale and frame rate only on request, never redo a passed clip). Use whenever you drive INGODVDO through GODO or `ingodvdo.exe --cli` - making or editing a project, rendering clips, checking or fixing takes, A/B, exporting - or when someone asks how to use INGODVDO. Thai - ใช้ INGODVDO สั่งแอป เรนเดอร์คลิป ตรวจเทค ซ่อมเทค ส่งออกคลิป.
-version: 0.4.0
+version: 0.5.0
 ---
 
 # INGODVDO workflow
@@ -24,14 +24,31 @@ The full list of operations and fields is in [references/operations.md](referenc
 These use the GPU, take long, write delivery files or stop work. Say what will happen (which clips, how
 many renders, roughly how long) and wait for a clear yes, unless the person turned on autopilot:
 `enqueue`, `enqueue_episode`, `enqueue_batch`, `enqueue_derived`, `studio_submit`, `retry_job`,
-`review` with `needs_fix` (it can start the next hunt render), `gpt_image`, `queue_character_sheet`,
+`series_pictures`, `fix_clip`, `review` with `needs_fix` (it can start the next hunt render), `gpt_image`, `queue_character_sheet`,
 `queue_cast`, `export_episode`, `export_timeline`, `export_review`, `doctor`, the
 `sound_*` makers, and `cancel_job`.
 
 Looking (`board`, `assets`, `take`, `budget`, `dry_run`, `continuity_book`, `skill_read` ...) and editing
 project data (`create_series`, `import_episode`, `save_shot`, `set_hard_cut`, `select_take` ...) need no OK.
 
-## From an idea to a film
+## A series: many episodes from an idea, a template or a sample clip
+
+The series line keeps the story, the cast, the pictures and what happened so far, checks every step and puts each
+episode in the project as clips. Use it for anything with more than one episode.
+
+- **Start:** `create_series`, then a `brief` with an `idea`, a `source` text or a `template` (`series_templates`), plus
+  `episodes`, `min_minutes`, `max_minutes`, `language`.
+- **Who writes:** GODO uses `series_bible`, then `series_episode` for each number (the app's brain writes). An agent
+  outside the app uses `series_next` and writes the answers itself; `AGENTS.md` in the program folder, part 4, has the
+  steps.
+- **Sample clip:** outside the app `look` with `file` gives its shots, pictures and words. Take the rhythm, the look and
+  the kind of turn into the `idea`; people, places, lines and logos are always new.
+- **Pictures:** `series_pictures` makes and saves what is missing, until `left` is 0. Check them before any render.
+- **Render and fix:** `enqueue_episode`, `wait_episode`, look, `fix_clip` for the bad ones, `export_episode`.
+- **Bad story:** write that episode again (`series_next` with `again` and `note`, or `series_episode` with
+  `fresh: true`) instead of patching clips.
+
+## From an idea to a film, step by step
 
 1. **Direct first.** For a story, follow the **director-skill-ingodvdoversion** skill: it reads the brief and the
    pictures, writes the scenes and every spoken line, and gives an episode plan JSON. For a single shot, write the
@@ -75,8 +92,8 @@ project data (`create_series`, `import_episode`, `save_shot`, `set_hard_cut`, `s
    text brain), turn on Smart Audit before step 6 with `automation` (`auto_qc: true`): it compares frames from
    every take with the clip's pictures and prompt and marks the take passed or needs_fix. Record it with `review`
    (`passed`, `pending`, or `needs_fix` with notes).
-9. **Fix only what failed.** Rewrite that one clip's prompt (shorter line, one camera move, one action) and render
-   it again; leave passed clips alone. Turn on seed and take hunting with `automation` to let INGODVDO retry on
+9. **Fix only what failed.** `fix_clip` with that one clip's new prompt (shorter line, one camera move, one action)
+   renders it again; leave passed clips alone. Turn on seed and take hunting with `automation` to let INGODVDO retry on
    its own. A melted or soft face: render that clip again (a new seed, or a closer framing). Two takes side by side: `export_review` with `kind: "horizontal"`. `select_take` picks the take a clip
    uses.
 10. **Cut and export** (ask first). `export_episode` puts the chosen takes in order and is enough for most

@@ -1,0 +1,137 @@
+// Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
+
+//! The pictures a series needs (people, places, props), made on this PC and saved in the project
+//! under the names the prompts use. H3 Image draws them when its model is here; without it the
+//! video model renders three still seconds and the middle frame becomes the picture, so the four
+//! video files are enough for a whole series.
+
+use super::{folder, load, save};
+use crate::desktop::Desktop;
+use anyhow::{Context, Result, ensure};
+use ingod_contracts::{Audio, Id, Mode, RenderSpec};
+use ingod_director::series::{Bible, Brief};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::{fs, path::{Path, PathBuf}, process::{Command, Stdio}, time::{Duration, Instant}};
+
+/// A picture whose render is in the queue.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+struct Making {
+    kind: String,
+    name: String,
+    job: Id,
+}
+
+const STILL_SECONDS: u16 = 3;
+
+/// Queue what is missing (and the names in `again`), then wait up to `limit` and save what is done.
+pub(crate) fn make(desktop: &Desktop, series: Id, again: &[String], limit: Duration) -> Result<Value> {
+    let started = Instant::now();
+    let dir = folder(desktop, series)?;
+    let mut brief: Brief = load(&dir.join("brief.json"))?;
+    super::fill(desktop, series, &mut brief)?;
+    let bible: Bible = load(&dir.join("bible.json"))?;
+    let list = dir.join("making.json");
+    let mut making: Vec<Making> = if list.is_file() { load(&list)? } else { Vec::new() };
+
+    let every = bible.missing_pictures(&[]);
+    let mut wanted = bible.missing_pictures(&brief.saved);
+    for name in again.iter().map(|n| n.trim()).filter(|n| !n.is_empty()) {
+        let picture = every.iter().find(|(_, n, _)| n == name).with_context(|| {
+            let names: Vec<&str> = every.iter().map(|(_, n, _)| n.as_str()).collect();
+            format!("No picture is called \"{name}\"; the names are: {}", names.join(" | "))
+        })?;
+        making.retain(|m| m.name != name);
+        if !wanted.contains(picture) {
+            wanted.push(picture.clone());
+        }
+    }
+    for (kind, name, prompt) in wanted {
+        if making.iter().any(|m| m.name == name) {
+            continue;
+        }
+        ensure!(!prompt.trim().is_empty(), "\"{name}\" has no picture_prompt in bible.json; write one there, in English");
+        let spec = spec(desktop, &kind, &prompt, &brief.aspect)?;
+        let job = crate::studio::submit(desktop, None, Some(&name), &spec)?;
+        making.push(Making { kind, name, job });
+        save(&list, &making)?;
+    }
+
+    let (mut saved, mut failed) = (Vec::new(), Vec::new());
+    for item in making.clone() {
+        let left = limit.saturating_sub(started.elapsed()).as_secs();
+        let state = crate::godo::wait_job(desktop, &json!({"job": item.job, "max_seconds": left}))?;
+        if state["blocked"].is_string() {
+            return Ok(json!({"left": making.len(), "blocked": state["blocked"], "do": "Run setup and finish its steps, then run series_pictures again."}));
+        }
+        if state["finished"] != true {
+            break;
+        }
+        match state["file"].as_str() {
+            Some(file) if state["state"] == "succeeded" => {
+                let picture = picture(desktop, &dir, Path::new(file))?;
+                crate::commands::copy_asset(desktop, series, &item.name, &item.kind, &picture.to_string_lossy())?;
+                saved.push(json!({"name": item.name, "kind": item.kind, "file": picture}));
+            }
+            _ => failed.push(json!({"name": item.name, "job": item.job, "error": state["error"]})),
+        }
+        making.retain(|m| m.job != item.job);
+        save(&list, &making)?;
+    }
+    let left = making.len();
+    Ok(json!({
+        "saved": saved, "failed": failed, "left": left,
+        "do": if left > 0 {
+            "Still rendering. Run series_pictures again with the same series until left is 0."
+        } else if !failed.is_empty() {
+            "Read render_log of the failed job, then run series_pictures again: it makes what is missing."
+        } else {
+            "Show the person the pictures. To redo one: {\"op\":\"series_pictures\",\"series\":N,\"again\":[\"name\"]} (change its picture_prompt in bible.json first if the look is wrong). When they are happy: series_next."
+        },
+    }))
+}
+
+/// What to render for one picture: H3 Image when it is ready, else a still three-second clip.
+fn spec(desktop: &Desktop, kind: &str, prompt: &str, aspect: &str) -> Result<RenderSpec> {
+    let (width, height) = match (kind, aspect) {
+        ("character", _) | ("location", "wide") => (1280, 720),
+        ("location", "vertical") => (720, 1280),
+        _ => (720, 720),
+    };
+    let still = RenderSpec { mode: Mode::Still, prompt: prompt.trim().to_owned(), width, height, ..RenderSpec::default() };
+    if !cfg!(test) && crate::setup::can_render(desktop, &still).is_ok() {
+        return Ok(still);
+    }
+    let clip = RenderSpec {
+        mode: Mode::TextVideo,
+        prompt: format!("{} The picture holds perfectly still like a photograph: locked-off camera, nobody moves, nothing changes.", prompt.trim()),
+        seconds: STILL_SECONDS,
+        audio: Audio::Silent,
+        ..still
+    };
+    crate::setup::can_render(desktop, &clip)
+        .context("Not sent: this PC is not ready to render yet. Run setup, finish its steps, then try again")?;
+    Ok(clip)
+}
+
+/// The rendered picture, or the middle frame of a rendered clip.
+fn picture(desktop: &Desktop, dir: &Path, file: &Path) -> Result<PathBuf> {
+    if !file.extension().is_some_and(|e| e.eq_ignore_ascii_case("mp4")) {
+        return Ok(file.to_owned());
+    }
+    let out = dir.join("pictures");
+    fs::create_dir_all(&out)?;
+    let png = out.join(format!("{}.png", file.file_stem().and_then(|s| s.to_str()).unwrap_or("picture")));
+    let ffmpeg = ingod_tela::selected_file(&desktop.settings()?.ffmpeg_binary, "FFmpeg")?;
+    let mut command = Command::new(ffmpeg);
+    command
+        .args(["-nostdin", "-v", "error", "-y", "-ss", "1.5", "-i"])
+        .arg(file)
+        .args(["-frames:v", "1", "-update", "1"])
+        .arg(&png)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null());
+    let exit = ingod_process::run(&mut command, Duration::from_secs(60), || Ok(false))?;
+    ensure!(exit.success() && png.is_file(), "Could not take a picture from {}", file.display());
+    Ok(png)
+}

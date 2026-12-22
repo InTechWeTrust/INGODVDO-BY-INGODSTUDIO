@@ -140,8 +140,9 @@ pub(super) fn script(brief: &Brief, names: &Names, number: u16, script: &Script)
         }
     }
     for (id, _, clip) in script.clips() {
-        if !(3..=15).contains(&clip.seconds) {
-            out.push(format!("Clip {id}: {} s; a clip runs 3–15 s", clip.seconds));
+        let (shortest, longest) = (super::CLIP_SECONDS.0, brief.longest_clip());
+        if !(shortest..=longest).contains(&clip.seconds) {
+            out.push(format!("Clip {id}: {} s; a clip runs {shortest}–{longest} s on this PC", clip.seconds));
         }
         for (field, value) in [("shot", &clip.shot), ("camera", &clip.camera), ("action", &clip.action), ("end_state", &clip.end_state)] {
             if value.trim().is_empty() {

@@ -276,6 +276,17 @@ fn only_the_failing_clip_prompts_go_back() -> Result<()> {
 }
 
 #[test]
+fn every_template_reads_in_thai() {
+    for template in templates::all() {
+        let thai = templates::thai(&template.id).unwrap_or_else(|| panic!("{} has no Thai text", template.id));
+        assert_eq!(thai.moments.len(), template.moments.len(), "{}", template.id);
+        for text in [&thai.idea, &thai.genre, &thai.tone, &thai.look, &thai.engine].into_iter().chain(&thai.moments) {
+            assert!(text.chars().any(|c| ('ก'..='๙').contains(&c)), "{}: {text}", template.id);
+        }
+    }
+}
+
+#[test]
 fn the_built_in_templates_are_all_valid() {
     let count = templates::check_built_in().unwrap();
     assert_eq!(count, templates::all().len(), "the list parses whole");

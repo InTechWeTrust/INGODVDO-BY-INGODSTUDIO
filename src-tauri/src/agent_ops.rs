@@ -1,0 +1,260 @@
+// Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
+
+//! Short operations for an agent that runs the CLI: see a clip as one picture, make a bad clip
+//! again, and follow an episode's renders. Each does in one call what the app does in a few clicks.
+
+use crate::{cli, desktop::Desktop};
+use anyhow::{Context, Result, ensure};
+use ingod_contracts::{Board, Id, Review, Shot, Take};
+use serde_json::{Value, json};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::{Command, Stdio},
+    time::{Duration, Instant},
+};
+
+/// Frames in one sheet: big enough to read a face, small enough for a model to take in at once.
+const COLUMNS: usize = 4;
+const ROWS: usize = 3;
+const PER_SHEET: usize = COLUMNS * ROWS;
+/// A sample clip longer than this is looked at in parts.
+const MAX_SHEETS: usize = 6;
+const SHORTEST_SHOT: f64 = 0.3;
+
+/// A clip as contact sheets, with the time of every frame. A take shows even steps through the
+/// clip; a file the person brought shows the middle of each of its shots, and the words if a
+/// speech-to-text model is installed.
+pub(crate) fn look(desktop: &Desktop, take: Option<Id>, file: Option<String>, from: f64) -> Result<Value> {
+    let (input, own) = match (take, file) {
+        (Some(id), None) => (desktop.file(&desktop.db(|s| s.take(id))?.artifact)?, true),
+        (None, Some(file)) => (ingod_tela::selected_file(&file, "Video file")?, false),
+        _ => anyhow::bail!("Give either take or file"),
+    };
+    let settings = desktop.settings()?;
+    let probe = crate::desktop::media(&settings)?.probe(&input, &desktop.work("cache")?)?;
+    ensure!(probe.video, "That file has no picture");
+    let seconds = if probe.video_end > probe.video_start { probe.video_end - probe.video_start } else { probe.seconds };
+    let ffmpeg = ingod_tela::selected_file(&settings.ffmpeg_binary, "FFmpeg")?;
+    let shots = if own { Vec::new() } else { shots(&ffmpeg, &input, seconds)? };
+    let times: Vec<f64> = if shots.is_empty() {
+        steps(seconds)
+    } else {
+        shots.iter().map(|(start, end)| (start + end) / 2.0).filter(|t| *t >= from).collect()
+    };
+    ensure!(!times.is_empty(), "Nothing after {from:.0} s; the clip is {seconds:.1} s long");
+
+    let dir = desktop.work("cache")?.join(format!("look-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(&dir)?;
+    let mut sheets = Vec::new();
+    for (index, part) in times.chunks(PER_SHEET).take(MAX_SHEETS).enumerate() {
+        let picture = sheet(&ffmpeg, &input, part, &dir, index)?;
+        sheets.push(json!({"picture": picture, "frames_at_seconds": part.iter().map(|t| round(*t)).collect::<Vec<_>>()}));
+    }
+    let shown = times.len().min(PER_SHEET * MAX_SHEETS);
+    let mut answer = json!({
+        "seconds": round(seconds), "sound": probe.audio, "sheets": sheets,
+        "read_sheets": format!("Open each picture. Frames run left to right, top to bottom, {COLUMNS} in a row, at the times listed."),
+    });
+    if !own {
+        answer["shots"] = json!(shots.iter().map(|(a, b)| json!([round(*a), round(*b)])).collect::<Vec<_>>());
+        answer["words"] = match crate::speech::hear_words(&settings, &input) {
+            _ if !probe.audio => json!(null),
+            Ok(words) => json!(words),
+            Err(error) => {
+                answer["words_missing"] = json!(format!("{error:#}. Ask the person what is said, or go by the pictures."));
+                json!(null)
+            }
+        };
+    }
+    if shown < times.len() {
+        answer["more"] = json!(format!("Only the first {shown} shots are shown; run look again with \"from\": {:.1}", times[shown] - 0.01));
+    }
+    Ok(answer)
+}
+
+fn round(seconds: f64) -> f64 {
+    (seconds * 10.0).round() / 10.0
+}
+
+/// Even steps through a clip, never the very first or last frame.
+fn steps(seconds: f64) -> Vec<f64> {
+    let count = ((seconds * 1.5).ceil() as usize).clamp(4, PER_SHEET);
+    (0..count).map(|i| seconds * (i as f64 + 0.5) / count as f64).collect()
+}
+
+/// Where the picture cuts, as (start, end) of every shot.
+fn shots(ffmpeg: &Path, input: &Path, seconds: f64) -> Result<Vec<(f64, f64)>> {
+    let mut command = Command::new(ffmpeg);
+    command
+        .args(["-nostdin", "-hide_banner", "-v", "error", "-i"])
+        .arg(input)
+        .args(["-an", "-vf", "scale=320:-2,select='gt(scene,0.3)',metadata=print:file=-", "-f", "null", "-"])
+        .stdin(Stdio::null());
+    let text = ingod_process::capture(&mut command, Duration::from_secs(600), 8 << 20)?;
+    Ok(split(&String::from_utf8_lossy(&text), seconds))
+}
+
+fn split(printed: &str, seconds: f64) -> Vec<(f64, f64)> {
+    let mut edges = vec![0.0];
+    for time in printed.split("pts_time:").skip(1).filter_map(|rest| rest.split_whitespace().next()?.parse::<f64>().ok()) {
+        if time - edges.last().copied().unwrap_or_default() >= SHORTEST_SHOT && seconds - time >= SHORTEST_SHOT {
+            edges.push(time);
+        }
+    }
+    edges.push(seconds);
+    edges.windows(2).map(|pair| (pair[0], pair[1])).collect()
+}
+
+fn sheet(ffmpeg: &Path, input: &Path, times: &[f64], dir: &Path, index: usize) -> Result<PathBuf> {
+    let out = dir.join(format!("sheet-{}.jpg", index + 1));
+    let mut command = Command::new(ffmpeg);
+    command.args(["-nostdin", "-v", "error", "-y"]);
+    for time in times {
+        command.args(["-ss", &format!("{time:.3}"), "-i"]).arg(input);
+    }
+    let cells: String = (0..times.len())
+        .map(|i| format!("[{i}:v]trim=end_frame=1,setpts=PTS-STARTPTS,scale=480:480:force_original_aspect_ratio=decrease,pad=488:ih+8:4:4:black,setsar=1[f{i}];"))
+        .collect();
+    let names: String = (0..times.len()).map(|i| format!("[f{i}]")).collect();
+    let rows = times.len().div_ceil(COLUMNS);
+    let join = if times.len() == 1 { "[f0]null[out]".into() } else { format!("{names}concat=n={}:v=1,tile={COLUMNS}x{rows}[out]", times.len()) };
+    command
+        .args(["-filter_complex", &format!("{cells}{join}"), "-map", "[out]", "-frames:v", "1", "-update", "1", "-q:v", "3"])
+        .arg(&out)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null());
+    let exit = ingod_process::run(&mut command, Duration::from_secs(120), || Ok(false))?;
+    ensure!(exit.success() && out.is_file(), "Could not read the pictures of {}", input.display());
+    Ok(out)
+}
+
+/// Make one clip again: the bad take is marked, the prompt or length changes when given (the same
+/// prompt gets another try with a new seed), and the render goes into the queue.
+pub(crate) fn fix_clip(desktop: &Desktop, shot: Id, prompt: Option<String>, seconds: Option<u16>, why: &str) -> Result<Value> {
+    let episode = desktop.db(|s| s.shot_episode(shot))?;
+    let series = desktop.db(|s| s.episode_series(episode))?;
+    let mut spec = desktop.db(|s| s.shot_spec(shot))?;
+    let prompt = prompt.map(|p| p.trim().to_owned()).filter(|p| !p.is_empty());
+    if let Some(prompt) = prompt {
+        let (before, after) = (spec.prompt.contains("<d>"), prompt.contains("<d>"));
+        spec.prompt = prompt;
+        // A clip that gains or loses its lines changes how its sound is made.
+        spec.audio = match (before, after) {
+            (false, true) => ingod_contracts::Audio::Cast,
+            (true, false) => ingod_contracts::Audio::Generate,
+            _ => spec.audio,
+        };
+    }
+    if let Some(seconds) = seconds {
+        spec.seconds = seconds;
+    }
+    let spec = cli::project_sized(desktop, series, serde_json::to_value(&spec)?)?;
+    crate::setup::can_render(desktop, &spec)
+        .context("Not sent: this PC is not ready to render yet. Run setup, finish its steps, then send this again")?;
+    let board = desktop.db(|s| s.board(Some(episode)))?;
+    let clips: Vec<&Shot> = board.scenes.iter().flat_map(|s| &s.shots).collect();
+    let clip = clips.iter().find(|s| s.id == shot).context("No such clip")?;
+    let job = desktop.db(|s| {
+        if let Some(take) = clip.selected_take {
+            s.review_take(take, Review::NeedsFix, why)?;
+        }
+        s.save_shot(shot, &spec)?;
+        s.enqueue_shot(shot)
+    })?;
+    let follows: Vec<Value> =
+        clips.iter().filter(|s| s.continues_from == Some(shot)).map(|s| json!({"clip": s.id, "title": s.title})).collect();
+    let mut answer = json!({"job": job, "clip": shot, "title": clip.title, "do": format!("Run wait_job job={job}, then look at the new take.")});
+    if !follows.is_empty() {
+        answer["next_clip"] = json!(follows);
+        answer["note"] = json!("The next clip opens on the last frame of this one, so it is out of date after this render: enqueue_episode makes it again.");
+    }
+    Ok(answer)
+}
+
+/// Follow an episode's renders until none is left or `limit` is over.
+pub(crate) fn wait_episode(desktop: &Desktop, episode: Id, limit: Duration) -> Result<Value> {
+    let started = Instant::now();
+    let mut checked = false;
+    loop {
+        let board = desktop.db(|s| s.board(Some(episode)))?;
+        let open: Vec<_> = board
+            .jobs
+            .iter()
+            .filter(|j| j.episode_id == episode && matches!(j.state.as_str(), "queued" | "running" | "cancel_requested"))
+            .collect();
+        if !checked && let Some(job) = open.iter().find(|j| j.state == "queued") {
+            checked = true;
+            if !cfg!(test) {
+                if let Err(error) = crate::setup::can_render(desktop, &job.spec) {
+                    return Ok(json!({"finished": false, "blocked": format!("{error:#}"), "do": "Run setup, finish its steps, then run this again."}));
+                }
+                cli::start_worker(desktop)?;
+            }
+        }
+        if open.is_empty() || started.elapsed() >= limit {
+            return Ok(progress(desktop, &board, episode, open.len()));
+        }
+        std::thread::sleep(Duration::from_secs(2));
+    }
+}
+
+fn progress(desktop: &Desktop, board: &Board, episode: Id, open: usize) -> Value {
+    let mut clips = Vec::new();
+    let mut unmade = 0;
+    for shot in board.scenes.iter().filter(|s| !s.skipped).flat_map(|s| &s.shots) {
+        let job = board.jobs.iter().filter(|j| j.shot_id == shot.id).max_by_key(|j| j.id);
+        let take: Option<&Take> = shot.selected_take.and_then(|id| shot.takes.iter().find(|t| t.id == id));
+        let usable = take.is_some_and(|t| !t.stale && t.review != Review::NeedsFix);
+        unmade += usize::from(!usable);
+        let mut line = json!({
+            "clip": shot.id, "title": shot.title, "seconds": shot.spec.seconds,
+            "state": match (usable, job.map(|j| j.state.as_str())) {
+                (_, Some(state @ ("queued" | "running" | "cancel_requested"))) => state,
+                (true, _) => "made",
+                (false, Some("failed")) => "failed",
+                (false, _) if take.is_some() => "needs another render",
+                _ => "not rendered",
+            },
+        });
+        if let Some(take) = take {
+            line["take"] = json!(take.id);
+            line["file"] = json!(desktop.file(&take.artifact).ok());
+        }
+        if let Some(job) = job.filter(|j| j.state == "failed") {
+            line["job"] = json!(job.id);
+            line["error"] = json!(job.error);
+        }
+        clips.push(line);
+    }
+    json!({
+        "finished": open == 0, "renders_left": open, "clips": clips,
+        "do": if open > 0 {
+            format!("Still rendering. Run wait_episode episode={episode} again.")
+        } else if unmade > 0 {
+            "Read the error of every failed clip (render_log job=N). enqueue_episode renders what is not made yet.".to_owned()
+        } else {
+            format!("Every clip is made. Look at each new take (look take=N), make the bad ones again with fix_clip, then export_episode episode={episode} (asks first).")
+        },
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cuts_become_shots_and_flashes_do_not() {
+        let printed = "frame:0 pts:1 pts_time:2.5\nlavfi.scene_score=0.5\nframe:1 pts:2 pts_time:2.6\nframe:2 pts:3 pts_time:6\nframe:3 pts:9 pts_time:9.9\n";
+        assert_eq!(split(printed, 10.0), [(0.0, 2.5), (2.5, 6.0), (6.0, 10.0)]);
+        assert_eq!(split("", 4.0), [(0.0, 4.0)]);
+    }
+
+    #[test]
+    fn a_take_is_seen_in_even_steps() {
+        assert_eq!(steps(2.0).len(), 4);
+        assert_eq!(steps(5.0).len(), 8);
+        assert_eq!(steps(60.0).len(), PER_SHEET);
+        assert!(steps(5.0).iter().all(|t| *t > 0.0 && *t < 5.0));
+    }
+}

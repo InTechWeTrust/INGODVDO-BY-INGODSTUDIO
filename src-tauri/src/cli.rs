@@ -190,12 +190,58 @@ enum Request {
     SeriesStatus {
         series: Id,
     },
+    /// The series line with the agent that runs the CLI as the writer: one step per call.
+    SeriesNext {
+        series: Id,
+        #[serde(default)]
+        brief: Option<crate::series::Order>,
+        #[serde(default)]
+        again: Option<u16>,
+        #[serde(default)]
+        note: String,
+    },
+    /// A clip as contact sheets: a take, or a sample clip the person brought (cuts and words too).
+    Look {
+        #[serde(default)]
+        take: Option<Id>,
+        #[serde(default)]
+        file: Option<String>,
+        #[serde(default)]
+        from: f64,
+    },
+    /// Make a bad clip again: new prompt or length when given, else another try.
+    FixClip {
+        clip: Id,
+        #[serde(default)]
+        prompt: Option<String>,
+        #[serde(default)]
+        seconds: Option<u16>,
+        #[serde(default)]
+        why: String,
+    },
+    /// Follow an episode's renders (up to 900 s per call).
+    WaitEpisode {
+        episode: Id,
+        #[serde(default)]
+        max_seconds: Option<u64>,
+    },
+    /// Make the pictures the series still needs on this PC and save them in the project.
+    SeriesPictures {
+        series: Id,
+        #[serde(default)]
+        again: Vec<String>,
+        #[serde(default)]
+        max_seconds: Option<u64>,
+    },
     /// The built-in series templates; `category` and `query` narrow the list.
     SeriesTemplates {
         #[serde(default)]
         category: String,
         #[serde(default)]
         query: String,
+        /// One template, with everything it holds.
+        #[serde(default)]
+        id: Option<String>,
     },
     AddScene {
         episode: Id,
@@ -757,7 +803,19 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
         }
         Request::SeriesRun { series, brief, import } => crate::series::run(desktop, series, brief, import),
         Request::SeriesStatus { series } => crate::series::status(desktop, series),
-        Request::SeriesTemplates { category, query } => Ok(crate::series::templates(&category, &query)),
+        Request::SeriesNext { series, brief, again, note } => crate::series::next(desktop, series, brief, again, &note),
+        Request::Look { take, file, from } => crate::agent_ops::look(desktop, take, file, from),
+        Request::FixClip { clip, prompt, seconds, why } => crate::agent_ops::fix_clip(desktop, clip, prompt, seconds, &why),
+        Request::WaitEpisode { episode, max_seconds } => {
+            crate::agent_ops::wait_episode(desktop, episode, std::time::Duration::from_secs(max_seconds.unwrap_or(90).clamp(5, 900)))
+        }
+        Request::SeriesPictures { series, again, max_seconds } => {
+            crate::series::pictures::make(desktop, series, &again, std::time::Duration::from_secs(max_seconds.unwrap_or(90).clamp(5, 900)))
+        }
+        Request::SeriesTemplates { category, query, id } => match id {
+            Some(id) => encode(ingod_director::series::templates::find(&id)?),
+            None => Ok(crate::series::templates(&category, &query)),
+        },
         Request::AddScene {
             episode,
             title,
@@ -987,7 +1045,7 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
 
 /// A clip spec from a script or GODO. Every clip of a project renders at the project's size,
 /// whatever width and height the request carries (an agent may guess a size of its own).
-fn project_sized(desktop: &Desktop, series: Id, mut spec: Value) -> Result<RenderSpec> {
+pub(crate) fn project_sized(desktop: &Desktop, series: Id, mut spec: Value) -> Result<RenderSpec> {
     let film = desktop.db(|s| s.film(series))?;
     let (width, height) = film.resolution.render_size(film.aspect);
     if let Some(fields) = spec.as_object_mut() {

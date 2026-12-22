@@ -240,6 +240,14 @@ impl Store {
         )?)
     }
 
+    pub fn shot_episode(&self, shot: Id) -> Result<Id> {
+        Ok(self.db.query_row(
+            "SELECT sc.episode_id FROM shots sh JOIN scenes sc ON sc.id=sh.scene_id WHERE sh.id=?1",
+            [shot],
+            |row| row.get(0),
+        )?)
+    }
+
     pub fn scene_series(&self, scene: Id) -> Result<Id> {
         Ok(self.db.query_row(
             "SELECT ep.series_id FROM scenes sc JOIN episodes ep ON ep.id=sc.episode_id

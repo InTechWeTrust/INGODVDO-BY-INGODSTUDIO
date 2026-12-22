@@ -9,6 +9,9 @@ pub(super) struct FilmFormProps {
     pub lang: Lang,
     pub fire: Fire,
     pub back: Callback<MouseEvent>,
+    /// Opens the story templates; only offered for a new project.
+    #[prop_or_default]
+    pub templates: Option<Callback<MouseEvent>>,
 }
 
 const ASPECTS: [(Aspect, &str); 4] = [
@@ -136,6 +139,10 @@ pub(super) fn film_form(props: &FilmFormProps) -> Html {
                 } else {
                     lang.t("สร้างโปรเจ้ค", "Create project")
                 }}</h1>
+                if let Some(templates) = &props.templates {
+                    <button type="button" class="from-template" onclick={templates.clone()}>
+                        {lang.t("ยังไม่มีเรื่อง? เลือกจากแม่แบบ", "No story yet? Pick a template")}</button>
+                }
             </header>
             <form id="film-form" onsubmit={save}>
                 <div class="film-form-grid">

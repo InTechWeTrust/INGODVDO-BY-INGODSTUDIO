@@ -1,6 +1,7 @@
 // Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agent_ops;
 mod basalt;
 mod basalt_install;
 mod brain;
@@ -197,6 +198,7 @@ fn main() {
             commands::doctor,
             commands::create_series,
             commands::create_film,
+            series::story_templates,
             commands::update_film,
             commands::create_workspace,
             commands::add_episode,

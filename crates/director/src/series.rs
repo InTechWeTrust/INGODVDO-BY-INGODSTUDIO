@@ -24,6 +24,12 @@ pub const EPISODE_SECONDS: (u32, u32) = (30, 1200);
 const MAX_SOURCE_CHARS: usize = 150_000;
 const MAX_GUIDE_CHARS: usize = 40_000;
 const ATTEMPTS: usize = 3;
+/// What a retry adds to the request: the last answer, then why it failed. A caller that keeps
+/// answers cuts a message here to get the request itself back.
+pub const PREVIOUS_ANSWER: &str = "\n\n## Your previous answer\n";
+pub const FAILED_CHECKS: &str = "\n\n## It failed these checks\n";
+/// The renderer's own limit for one clip, in seconds.
+pub const CLIP_SECONDS: (u16, u16) = (3, 15);
 /// Clips per prompt request: small enough for a slow, careful model to answer in one go.
 const PROMPT_BATCH: usize = 8;
 
@@ -40,6 +46,8 @@ pub struct Brief {
     pub episodes: u16,
     pub min_seconds: u32,
     pub max_seconds: u32,
+    /// The longest clip this PC renders at the project's size; 0 is the renderer's own limit.
+    pub clip_limit: u16,
     /// The language people speak in the film (and the language of the script notes).
     pub language: String,
     /// vertical, wide or square.
@@ -94,6 +102,14 @@ impl Brief {
             self.max_seconds = (template.max_minutes * 60.0).round() as u32;
         }
         self.template = Some(template.clone());
+    }
+
+    /// The longest clip a script may ask for.
+    pub fn longest_clip(&self) -> u16 {
+        match self.clip_limit {
+            0 => CLIP_SECONDS.1,
+            seconds => seconds.clamp(CLIP_SECONDS.0, CLIP_SECONDS.1),
+        }
     }
 
     pub fn language(&self) -> &str {
@@ -373,7 +389,7 @@ fn ask<T: DeserializeOwned>(
         };
         // The ChatGPT path takes one user message, so the retry carries the last answer itself.
         message = format!(
-            "{user}\n\n## Your previous answer\n{reply}\n\n## It failed these checks\n- {}\n\nSend the whole JSON again with every problem fixed. JSON only.",
+            "{user}{PREVIOUS_ANSWER}{reply}{FAILED_CHECKS}- {}\n\nSend the whole JSON again with every problem fixed. JSON only.",
             problems.join("\n- ")
         );
     }

@@ -64,6 +64,9 @@ pub const TOOLS: &[Tool] = &[
     tool("dry_run", "spec, total_mib, budget?", "Plan a render on paper: memory and settings, no GPU. Uses only the values you pass, not saved Settings.", Gate::Look),
     tool("studio_prompt", "idea, seconds?, still?, offline?", "Text to H3prompt: write an H3 video prompt from an idea. Returns prompt and skill: the skill it really followed (h3-prompt-writing when installed and the prompt is for video), or null for basic rules. offline:true lays it out by rules only.", Gate::Look),
     tool("wait_job", "job, max_seconds?", "Wait until a queued render finishes (up to 900 s per call) and report its state and take.", Gate::Look),
+    tool("wait_episode", "episode, max_seconds?", "Follow an episode's renders until none is left (up to 900 s per call): each clip's state, take and file, and what to do next.", Gate::Look),
+    tool("series_templates", "category? (drama/comic/mv/ad/game/pet/talking/other), query?, id?", "The 217 built-in series templates: ready starting points for a brief. With id: everything one template holds.", Gate::Look),
+    tool("series_status", "series", "How far a project's series is: its story, episodes and pictures still to make.", Gate::Look),
     tool("skills_list", "", "Installed skills with their descriptions.", Gate::Look),
     tool("skill_read", "name, file?", "Read an installed skill (SKILL.md, or a file under it such as references/base-en.txt).", Gate::Look),
     // Building a project
@@ -78,6 +81,8 @@ pub const TOOLS: &[Tool] = &[
     tool("save_shot", "shot, spec, revision", "Replace a clip's render spec. revision is the clip's spec_revision from board; editing a clip whose render is queued stops that render.", Gate::Edit),
     tool("continuity_build", "episode", "Have the brain write or refresh the continuity notebook rows of one episode.", Gate::Edit),
     tool("import_episode", "series, plan {title, synopsis?, scenes: [{title, shots: [{title, prompt, seconds, hard_cut?}]}]}, cue_audio?", "Add a whole planned episode (scenes and clips) at once, sized to the project; it makes the episode itself, so do not call add_episode first (an empty episode of the same title is filled instead of doubled). Clips with lines or sound cues get sound (cue_audio, default true); lines lip-sync. A voice not in the picture is written Name (phone voice) <d>...</d> or Name (off-screen) <d>...</d>.", Gate::Edit),
+    tool("series_bible", "series, brief {goal?, idea?, source?, template?, episodes, min_minutes, max_minutes, language?, film_language?}", "Write the story of a whole series from an idea, a text or a template: people, places, props, look and every episode. Saved in the project's series folder. Takes minutes.", Gate::Edit),
+    tool("series_episode", "series, number, fresh?", "Write one episode of the series: script, story edit, clip prompts, then into the project as clips. fresh: true writes it again.", Gate::Edit),
     tool("offline_episode", "title, text, cast, pace, link", "Turn a written script into an episode plan without a model.", Gate::Look),
     tool("move_scene", "scene, toward_start", "Reorder a scene.", Gate::Edit),
     tool("move_shot", "shot, scene, index", "Move a clip to place index (0 = first) of a scene in the same episode; continuing clips then follow the clip before them.", Gate::Edit),
@@ -94,6 +99,8 @@ pub const TOOLS: &[Tool] = &[
     // Work that uses the GPU, long CPU time or writes delivery files
     tool("enqueue", "shot", "Render one clip with Tela.", Gate::Spend),
     tool("enqueue_episode", "episode", "Render every clip of an episode without a usable take: none chosen, out of date, or marked needs_fix. Takes waiting for review are left alone; review them first.", Gate::Spend),
+    tool("series_pictures", "series, again? [names], max_seconds?", "Make the pictures of the people, places and props the series still needs on this PC and save them under their names. Run again until left is 0. again redoes the named ones.", Gate::Spend),
+    tool("fix_clip", "clip, prompt?, seconds?, why?", "Make a bad clip again: marks its take, changes the prompt or length when given (else the same prompt with a new seed) and queues the render. Returns the job.", Gate::Spend),
     tool("enqueue_batch", "episode, shots, upscale?", "Render chosen clips.", Gate::Spend),
     tool("enqueue_derived", "take, mode, mask?", "Make a derived take: relay_vsr (upscale).", Gate::Spend),
     tool("gpt_image", "series, kind (character|prop|location|keyframe), title, description?, shape? (portrait|landscape|square), references?", "Draw a reference picture with GPT Image through the signed-in ChatGPT subscription and add it to the project.", Gate::Spend),

@@ -70,13 +70,77 @@ Change something: write a new prompt and do steps 4 to 6 again. Same prompt, ano
   `{"op": "save_settings", "settings": {...}}`. Ask first.
 - Still stuck: tell the person exactly what the error said. Never invent a result.
 
-## 4. More than one clip: a story, characters, voices
+## 4. A story in episodes: from an idea, a template or a sample clip
 
-Read these before you start; they are written for you:
+INGODVDO holds the whole series: the story, the people, the pictures, every episode. You write, it checks your writing
+and renders. Put every JSON below in `{ROOT}\temp\request.json` and run that file. The numbers are examples: use the
+ids you get back.
 
-- `{SKILLS}\ingodvdo-workflow\SKILL.md`: projects, episodes, characters, voices, checking and export.
-- `{SKILLS}\director-skill-ingodvdoversion\SKILL.md`: from an idea to scenes, lines and prompts.
-- `{SKILLS}\h3-prompt-writing\SKILL.md`: how to write a strong prompt for this video model.
+**Ask first:** what the story is, how many episodes, how long each one is, vertical or wide. If the person does not know,
+suggest a small first try: 2 episodes of 30 to 45 seconds, vertical.
+
+- **No idea yet:** `series_templates category=drama` lists ready story shapes (also `comic`, `mv`, `ad`, `game`, `pet`,
+  `talking`, `other`; 217 in all). Show the person three that fit, in their language. `series_templates id=THE_ID` shows
+  one in full. The app shows them all on its Templates page.
+- **A sample clip:** `{"op": "look", "file": "C:\\full\\path\\sample.mp4"}`. Open every picture in `sheets` and read `shots`
+  and `words`. Tell the person in a few lines what makes the clip work: the first 3 seconds, how fast it cuts, the look,
+  the turn, the ending. Put exactly that in `idea`, with new people, new places and a new story. Never copy the people,
+  the lines or the logo of the sample.
+
+**1. Make the project and give the order**
+
+```json
+{"op": "create_series", "title": "ชื่อเรื่อง", "aspect": "vertical", "resolution": "p720", "dub_language": "th", "realistic": true}
+```
+```json
+{"op": "series_next", "series": 2, "brief": {"idea": "THE IDEA IN DETAIL", "episodes": 2, "min_minutes": 0.5, "max_minutes": 0.75, "language": "Thai", "template": ""}}
+```
+
+`realistic` true is for a film with real-looking people; leave it out for cartoons.
+
+**2. Write what it asks for.** The answer has `waiting` true, a `task_file` and an `answer_file`. Read the whole task
+file, write your answer as JSON into the answer file, then run the command `series_next series=2`. It checks your answer. `problems`
+lists what is wrong: fix those lines and run it again. Keep going until `waiting` is false. The first round gives the
+story: tell it to the person in a few lines and ask what to change before you go on.
+
+**3. Make the pictures** of the people, places and things (uses the graphics card, so ask first):
+`series_pictures series=2 max_seconds=90`, again and again until `left` is 0. Look at each picture. The same picture is
+what keeps a face the same in every clip, so redo a bad one now: `{"op": "series_pictures", "series": 2, "again": ["NAME"]}`.
+
+**4. Write an episode:** `series_next series=2` until it says the episode is written and in the project. It gives the
+`episode` id.
+
+**5. Render** (ask first): `enqueue_episode episode=3`, then `wait_episode episode=3 max_seconds=90` until `finished` is
+true. A clip takes minutes, an episode can take hours on a small card: say so. The person can leave it running.
+
+**6. Look at every clip yourself:** `look take=N`, open the picture. Then tell the person honestly which clips are good
+and which are not, and give them the files.
+
+**7. Fix, then export:** `export_episode episode=3`. It gives the finished video. Then step 4 for the next episode.
+
+### When it comes out bad
+
+Fix only the bad clips. `clip` is the clip's id from `wait_episode`:
+
+```json
+{"op": "fix_clip", "clip": 12, "why": "her hand melts", "prompt": "THE WHOLE NEW PROMPT"}
+```
+
+Then `wait_job job=N` and `look` at the new take. Without `prompt` it tries the same prompt once more. The old prompt is
+in the clip's `spec` in `{"op": "board", "episode": 3}`.
+
+| What the person sees | What to do |
+| --- | --- |
+| Hands, faces or bodies melt | One action per clip, slower, closer framing. Cut the prompt down to what must be seen. |
+| It does not do what I said | Say the action first, in simple words, start to end. Remove everything that competes with it. |
+| The face or clothes change | Redo that person's picture (step 3), then `fix_clip`. Use the exact saved name in the prompt. |
+| Speech is cut off or rushed | Shorter line (about 10 Thai letters a second) or more `seconds`. |
+| The clip looks fine but dull | Start in the middle of the action, one clear camera move, a sound that matters. |
+| The story is boring or makes no sense | `{"op": "series_next", "series": 2, "again": 1, "note": "WHAT TO CHANGE"}` writes that episode again. Then steps 4 to 7. |
+| Too slow or out of memory | See part 3. |
+
+More detail, voices and hand editing: `{SKILLS}\ingodvdo-workflow\SKILL.md`,
+`{SKILLS}\director-skill-ingodvdoversion\SKILL.md`, `{SKILLS}\h3-prompt-writing\SKILL.md`.
 
 ## 5. When the free model runs out for today
 

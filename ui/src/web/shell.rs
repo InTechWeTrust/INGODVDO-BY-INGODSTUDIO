@@ -14,6 +14,9 @@ pub(super) fn glyph(name: &str) -> Html {
             <rect x="3.5" y="4.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="4.5" width="7" height="7" rx="1.6"/>
             <rect x="3.5" y="14" width="7" height="5.5" rx="1.6"/><rect x="13.5" y="14" width="7" height="5.5" rx="1.6"/>
         </>},
+        "templates" => html! {<>
+            <path d="M5 4.5h9l5 5v10H5z"/><path d="M14 4.5v5h5M8.5 13h7M8.5 16.3h4.5"/>
+        </>},
         "queue" => html! {<>
             <path d="M9 6.5h11M9 12h11M9 17.5h7"/><circle cx="5" cy="6.5" r="1.1"/><circle cx="5" cy="12" r="1.1"/><circle cx="5" cy="17.5" r="1.1"/>
         </>},
@@ -88,6 +91,7 @@ pub(super) fn sidebar(
                     <p class="nav-label">{lang.t("พื้นที่สร้างงาน","Workspace")}</p>
                     {nav_items(&[
                         (Page::Library,"library",lang.t("คลังโปรเจ้ค", "Project library")),
+                        (Page::Templates,"templates",lang.t("แม่แบบเรื่อง", "Story templates")),
                         (Page::Queue,"queue",lang.t("คิวงาน", "Job queue")),
                     ])}
                 </div>

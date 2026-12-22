@@ -21,6 +21,7 @@ mod skills_panel;
 mod speech_panel;
 mod standby;
 mod studio;
+mod templates_page;
 mod theme;
 use theme::Theme;
 mod update_panel;
@@ -126,6 +127,7 @@ fn help(props: &HelpProps) -> Html {
 #[derive(Clone, Copy, PartialEq)]
 enum Page {
     Library,
+    Templates,
     NewFilm,
     Film(Id, FilmTab),
     Episode {
@@ -166,6 +168,7 @@ impl Page {
     fn route(self) -> &'static str {
         match self {
             Self::Library => "library",
+            Self::Templates => "templates",
             Self::NewFilm => "film-create",
             Self::Film(_, FilmTab::Episodes) => "film",
             Self::Film(_, FilmTab::Edit) => "film-edit",
@@ -793,8 +796,13 @@ pub fn app() -> Html {
                     {match workspace_page {
                         Page::Library if board_scope.is_some() => library::films(&board, lang, &fire, open_film, edit_film, shell::go(&page, Page::NewFilm)),
                         Page::Library => shell::loading(lang),
+                        Page::Templates => html! {
+                            <templates_page::TemplatesPage {lang} fire={fire.clone()}
+                                guide={status.as_ref().and_then(|s| s.agent_guide.clone())}/>
+                        },
                         Page::NewFilm => html! {
-                            <film_form::FilmForm {lang} fire={fire.clone()} back={shell::go(&page, Page::Library)}/>
+                            <film_form::FilmForm {lang} fire={fire.clone()} back={shell::go(&page, Page::Library)}
+                                templates={shell::go(&page, Page::Templates)}/>
                         },
                         Page::Film(film, FilmTab::Episodes) => {
                             if board.projects.iter().any(|project| project.id == film) {

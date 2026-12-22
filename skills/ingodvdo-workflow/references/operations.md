@@ -24,6 +24,9 @@ The same operations work as GODO actions and through `ingodvdo.exe --cli` (one J
 | `dry_run` | spec, total_mib, budget? | Plan a render on paper: memory and settings, no GPU. Uses only the values you pass, not saved Settings. | look |
 | `studio_prompt` | idea, seconds?, still?, offline? | Text to H3prompt: write an H3 video prompt from an idea. Returns prompt and skill: the skill it really followed (h3-prompt-writing when installed and the prompt is for video), or null for basic rules. offline:true lays it out by rules only. | look |
 | `wait_job` | job, max_seconds? | Wait until a queued render finishes (up to 900 s per call) and report its state and take. | look |
+| `wait_episode` | episode, max_seconds? | Follow an episode's renders until none is left (up to 900 s per call): each clip's state, take and file, and what to do next. | look |
+| `series_templates` | category? (drama/comic/mv/ad/game/pet/talking/other), query?, id? | The 217 built-in series templates: ready starting points for a brief. With id: everything one template holds. | look |
+| `series_status` | series | How far a project's series is: its story, episodes and pictures still to make. | look |
 | `skills_list` | - | Installed skills with their descriptions. | look |
 | `skill_read` | name, file? | Read an installed skill (SKILL.md, or a file under it such as references/base-en.txt). | look |
 | `create_series` | title, description?, theme?, aspect? (wide/vertical/square), resolution? (p480/p720/p1080), dub_language?, main_model?, realistic? | Create a project. Returns its id. `main_model` is a main model file for every clip (empty = Auto); `realistic: true` gives every clip the realism LoRA and H3 Image pictures the photoreal still LoRA. | edit |
@@ -37,6 +40,8 @@ The same operations work as GODO actions and through `ingodvdo.exe --cli` (one J
 | `save_shot` | shot, spec, revision | Replace a clip's render spec. revision is the clip's spec_revision from board; editing a clip whose render is queued stops that render. | edit |
 | `continuity_build` | episode | Have the brain write or refresh the continuity notebook rows of one episode. | edit |
 | `import_episode` | series, plan {title, synopsis?, scenes: [{title, shots: [{title, prompt, seconds, hard_cut?}]}]}, cue_audio? | Add a whole planned episode (scenes and clips) at once, sized to the project. It makes the episode itself: do not call `add_episode` first. Clips with lines or sound cues get sound (cue_audio, default true); lines lip-sync. | edit |
+| `series_bible` | series, brief {goal?, idea?, source?, template?, episodes, min_minutes, max_minutes, language?, film_language?} | Write the story of a whole series from an idea, a text or a template: people, places, props, look and every episode. Saved in the project's series folder. Takes minutes. | edit |
+| `series_episode` | series, number, fresh? | Write one episode of the series: script, story edit, clip prompts, then into the project as clips. fresh: true writes it again. | edit |
 | `offline_episode` | title, text, cast, pace, link | Turn a written script into an episode plan without a model. | look |
 | `move_scene` | scene, toward_start | Reorder a scene. | edit |
 | `move_shot` | shot, scene, index | Move a clip to place index (0 = first) of a scene in the same episode; continuing clips then follow the clip before them. | edit |
@@ -52,6 +57,8 @@ The same operations work as GODO actions and through `ingodvdo.exe --cli` (one J
 | `set_scene_wardrobe` | series, scene, expected, outfits, reviewed | Save scene outfits. reviewed is exactly what preview_wardrobe returned for these outfits. | edit |
 | `enqueue` | shot | Render one clip with Tela. | **ask first** |
 | `enqueue_episode` | episode | Render every clip of an episode without a usable take: none chosen, out of date, or marked needs_fix. Takes waiting for review are left alone; review them first. | **ask first** |
+| `series_pictures` | series, again? [names], max_seconds? | Make the pictures of the people, places and props the series still needs on this PC and save them under their names. Run again until left is 0. again redoes the named ones. | **ask first** |
+| `fix_clip` | clip, prompt?, seconds?, why? | Make a bad clip again: marks its take, changes the prompt or length when given (else the same prompt with a new seed) and queues the render. Returns the job. | **ask first** |
 | `enqueue_batch` | episode, shots, upscale? | Render chosen clips. | **ask first** |
 | `enqueue_derived` | take, mode, mask? | Make a derived take: relay_vsr (upscale). | **ask first** |
 | `gpt_image` | series, kind (character/prop/location/keyframe), title, description?, shape? (portrait/landscape/square), references? | Draw a reference picture with GPT Image through the signed-in ChatGPT subscription and add it to the project. | **ask first** |
@@ -69,6 +76,13 @@ The same operations work as GODO actions and through `ingodvdo.exe --cli` (one J
 | `sound_separate` | series, take? or file? | Split a take or file into speech, music and SFX tracks (Audio model). | **ask first** |
 | `sound_model_adopt` | model (stems), file | Check a picked model file by SHA-256 and copy it into Models\\Audio. | edit |
 | `cancel_job` | job | Cancel a queued or running render. | **ask first** |
+
+Only outside GODO, for an agent that can write files and see pictures:
+
+| op | fields | what it does | gate |
+| --- | --- | --- | --- |
+| `series_next` | series, brief?, again?, note? | The series line with you as the writer, one step per call. It names a task_file; write your JSON to answer_file and call it again. brief starts a new story, again rewrites one episode, note is what the person wants changed. | edit |
+| `look` | take? or file?, from? | A clip as contact sheets (JPG) with the time of every frame. For a sample clip the person brought: also its cuts and its spoken words. | look |
 
 Outside GODO the CLI also has `workspace`, `get_settings`, `runtime_status`, `run` (same as `--headless`),
 `studio_recent`, `studio_import_take` and the sound operations; see the app's docs/CLI.en.md.

@@ -10,7 +10,7 @@ pub(super) fn system(brief: &Brief) -> String {
     let language = brief.language();
     let mut text = format!(
         "You are the showrunner, head writer and director of a series made in INGODVDO, a desktop app that renders \
-each clip with MiniMax H3 (3-15 seconds per clip) and joins the clips into episodes.\n\
+each clip with MiniMax H3 (3-{} seconds per clip) and joins the clips into episodes.\n\
 \n\
 Answer with one JSON object only: no comments, no text around it, no code fence needed.\n\
 Write every note for the people making the film (titles, actions, purposes, states) in {language}. Write spoken \
@@ -24,7 +24,8 @@ nothing is cut.\n\
 - Show, do not tell. Mix silent clips that show with clips that talk.\n\
 - Real, restrained film acting: small eye and face movements, real pauses.\n\
 - Cause and effect hold: nothing happens because the plot needs it; people act from what they want and know.\n\
-- Respect what was settled earlier (injuries, clothes, who knows what, where things are).\n"
+- Respect what was settled earlier (injuries, clothes, who knows what, where things are).\n",
+        brief.longest_clip()
     );
     if !brief.film_language.trim().is_empty() {
         text.push_str(&format!(
@@ -142,6 +143,14 @@ instead.\n\n\
     text
 }
 
+/// How long clips run: shorter than the renderer allows when the PC's memory says so.
+fn clip_length(brief: &Brief) -> String {
+    match brief.longest_clip() {
+        limit @ 13.. => format!("3-{limit} s (most clips 5-10 s, an insert or reaction 3 s)"),
+        limit => format!("3-{limit} s: {limit} s is the most this PC renders in one clip (an insert or reaction 3 s; a longer moment becomes two clips that continue)"),
+    }
+}
+
 fn menus(bible: &Bible) -> String {
     let names = bible.names();
     format!(
@@ -168,8 +177,7 @@ pub(super) fn script_request(brief: &Brief, bible: &Bible, memory: Option<&Memor
 Any other person may only appear unnamed and undescribed in passing (a crowd, a passer-by).\n\n\
 ## Length\nThe clips must add up to {} ({}–{} s). Budget the scenes first, then fill them with clips.\n\n\
 ## Rules for clips\n\
-- One clip is one moment on screen: one main action and one camera move, 3-15 s (most clips 5-10 s, an insert or \
-reaction 3 s). More than that in one clip makes faces and bodies melt.\n\
+- One clip is one moment on screen: one main action and one camera move, {}. More than that in one clip makes faces and bodies melt.\n\
 - The first clip is the hook: a picture and sound that stop a thumb within the first seconds. A new turn or \
 reveal at least every 20-30 s. The last clip lands the episode's hook and holds on a face or a detail.\n\
 - `hard_cut: true` for a new place, a jump in time or a deliberately new angle; otherwise the clip opens on the \
@@ -205,6 +213,7 @@ words for self and other for their age and closeness, and polite particles that 
         length(brief),
         brief.min_seconds,
         brief.max_seconds,
+        clip_length(brief),
         serde_json::to_string_pretty(&json!({
             "number": number, "title": "", "synopsis": "", "cliffhanger": "",
             "scenes": [{"title": "", "place": "", "time": "", "purpose": "",

@@ -20,6 +20,9 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::{fs, path::{Path, PathBuf}, time::Instant};
 
+mod outside;
+pub(crate) mod pictures;
+
 /// What the person gives. Minutes may have a decimal point (2.5).
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -96,7 +99,25 @@ fn fill(desktop: &Desktop, series: Id, brief: &mut Brief) -> Result<()> {
         name => crate::skills::read(desktop, name, None).with_context(|| format!("Film-language skill \"{name}\""))?,
     };
     brief.h3_guide = crate::skills::h3_prompt_guide(desktop, false).unwrap_or_default();
+    brief.clip_limit = clip_limit(desktop, series).unwrap_or(0);
     Ok(())
+}
+
+/// The longest clip, with a few pictures attached, that this PC renders at the project's size.
+fn clip_limit(desktop: &Desktop, series: Id) -> Option<u16> {
+    let film = desktop.db(|s| s.film(series)).ok()?;
+    let (width, height) = film.resolution.render_size(film.aspect);
+    let spec = ingod_contracts::RenderSpec {
+        width,
+        height,
+        seconds: series::CLIP_SECONDS.1,
+        audio: ingod_contracts::Audio::Generate,
+        references: vec!["picture.png".into(); 3],
+        ..Default::default()
+    };
+    let estimate = crate::clip_cost::estimate(desktop, &desktop.settings().ok()?, &spec, None).ok()?;
+    // Nothing fits at this size: the queue goes down a size, so plan short clips.
+    Some(estimate.max_seconds.unwrap_or(5))
 }
 
 fn brief_from(order: Order) -> Result<Brief> {
@@ -142,10 +163,38 @@ pub(crate) fn templates(category: &str, query: &str) -> Value {
     json!({"count": found.len(), "templates": found})
 }
 
-/// One brain request through the app's chosen brain, with the time it took on stderr.
-fn brain_for<'a>(desktop: &'a Desktop, step: &'a str) -> impl FnMut(Value) -> Result<String> + 'a {
+/// Everything the Templates page shows: each template with its text in Thai and in English.
+#[tauri::command]
+pub fn story_templates() -> Vec<Value> {
+    series::templates::all()
+        .iter()
+        .map(|t| {
+            json!({
+                "id": t.id, "category": t.category, "title_th": t.title_th, "title_en": t.title_en,
+                "summary_th": t.summary_th, "aspect": t.aspect, "episodes": t.episodes,
+                "min_minutes": t.min_minutes, "max_minutes": t.max_minutes,
+                "th": series::templates::thai(&t.id),
+                "en": {"idea": t.idea, "genre": t.genre, "tone": t.tone, "look": t.look, "engine": t.engine, "moments": t.moments},
+            })
+        })
+        .collect()
+}
+
+/// Who writes the answers.
+enum Writer {
+    /// The brain chosen in the app.
+    App,
+    /// The agent that runs the CLI: its files, and what the person asked to change.
+    Agent { dir: PathBuf, note: String },
+}
+
+/// One brain request through the writer, with the time it took on stderr.
+fn brain_for<'a>(desktop: &'a Desktop, writer: &'a Writer, step: &'a str) -> impl FnMut(Value) -> Result<String> + 'a {
     let mut tries = 0;
     move |messages| {
+        if let Writer::Agent { dir, note } = writer {
+            return outside::answer(dir, step, note, &messages);
+        }
         tries += 1;
         // A retry carries the reasons the last answer failed: show them, so a person can see why.
         let asked = messages[1]["content"].as_str().unwrap_or_default();
@@ -164,11 +213,14 @@ fn brain_for<'a>(desktop: &'a Desktop, step: &'a str) -> impl FnMut(Value) -> Re
 
 /// Step 1: the bible. Replaces an earlier bible of this project (its episodes stay as they are).
 pub(crate) fn bible(desktop: &Desktop, series: Id, order: Order) -> Result<Value> {
-    let mut brief = brief_from(order)?;
+    bible_from(desktop, series, brief_from(order)?, &Writer::App)
+}
+
+fn bible_from(desktop: &Desktop, series: Id, mut brief: Brief, writer: &Writer) -> Result<Value> {
     fill(desktop, series, &mut brief)?;
     brief.validate()?;
     let dir = folder(desktop, series)?;
-    let bible = series::write_bible(&brief, &mut brain_for(desktop, "bible"))?;
+    let bible = series::write_bible(&brief, &mut brain_for(desktop, writer, "The story: people, places, episodes"))?;
     save(&dir.join("brief.json"), &brief)?;
     save(&dir.join("bible.json"), &bible)?;
     let pictures: Vec<Value> = bible
@@ -196,6 +248,10 @@ fn kept<T: DeserializeOwned>(path: &Path, fresh: bool, problems: impl Fn(&T) -> 
 }
 
 pub(crate) fn episode(desktop: &Desktop, series: Id, number: u16, import: bool, fresh: bool) -> Result<Value> {
+    episode_by(desktop, series, number, import, fresh, &Writer::App)
+}
+
+fn episode_by(desktop: &Desktop, series: Id, number: u16, import: bool, fresh: bool, writer: &Writer) -> Result<Value> {
     let dir = folder(desktop, series)?;
     let mut brief: Brief = load(&dir.join("brief.json"))?;
     // Saved pictures, the skill text and the guide are read fresh: they may have changed.
@@ -215,9 +271,9 @@ pub(crate) fn episode(desktop: &Desktop, series: Id, number: u16, import: bool, 
     let script = match kept_script {
         Some(script) => script,
         None => {
-            let draft = series::write_script(&brief, &bible, memory.as_ref(), number, &mut brain_for(desktop, "script"))?;
+            let draft = series::write_script(&brief, &bible, memory.as_ref(), number, &mut brain_for(desktop, writer, &format!("Episode {number}: the script")))?;
             save(&here.join("draft.json"), &draft)?;
-            let revision = series::revise_script(&brief, &bible, memory.as_ref(), &draft, &mut brain_for(desktop, "story edit"))?;
+            let revision = series::revise_script(&brief, &bible, memory.as_ref(), &draft, &mut brain_for(desktop, writer, &format!("Episode {number}: story edit of the script")))?;
             save(&here.join("review.json"), &revision.notes)?;
             save(&script_file, &revision.script)?;
             revision.script
@@ -229,7 +285,7 @@ pub(crate) fn episode(desktop: &Desktop, series: Id, number: u16, import: bool, 
     })? {
         Some(prompts) => prompts,
         None => {
-            let prompts = series::write_prompts(&brief, &bible, &script, &mut brain_for(desktop, "prompts"))?;
+            let prompts = series::write_prompts(&brief, &bible, &script, &mut brain_for(desktop, writer, &format!("Episode {number}: the clip prompts")))?;
             save(&prompt_file, &prompts)?;
             prompts
         }
@@ -253,7 +309,7 @@ pub(crate) fn episode(desktop: &Desktop, series: Id, number: u16, import: bool, 
             Some(id)
         }
     };
-    let next = series::write_memory(&brief, &bible, memory.as_ref(), &script, &mut brain_for(desktop, "memory"))?;
+    let next = series::write_memory(&brief, &bible, memory.as_ref(), &script, &mut brain_for(desktop, writer, &format!("Episode {number}: what the next episode must remember")))?;
     save(&here.join("memory.json"), &next)?;
     Ok(json!({
         "number": number,
@@ -277,6 +333,119 @@ pub(crate) fn run(desktop: &Desktop, series: Id, order: Order, import: bool) -> 
         episodes.push(episode(desktop, series, number, import, true)?);
     }
     Ok(json!({"bible": made, "episodes": episodes}))
+}
+
+/// The line with the agent as the writer, one step per call. A `brief` starts a new story (an older
+/// one is put aside); `again` writes one episode anew, with the person's `note` on what to change.
+pub(crate) fn next(desktop: &Desktop, series: Id, order: Option<Order>, again: Option<u16>, note: &str) -> Result<Value> {
+    let dir = folder(desktop, series)?;
+    let agent = dir.join("agent");
+    let asked = agent.join("brief.json");
+    if let Some(order) = order {
+        let mut brief = brief_from(order)?;
+        fill(desktop, series, &mut brief)?;
+        brief.validate()?;
+        // An agent often runs the same request file again: that goes on, it does not start over.
+        let kept = if asked.is_file() { asked.clone() } else { dir.join("brief.json") };
+        if !load::<Brief>(&kept).is_ok_and(|kept| same_order(&kept, &brief)) {
+            outside::clear(&agent)?;
+            put_aside(&dir)?;
+            fs::create_dir_all(&agent)?;
+            save(&asked, &brief)?;
+        }
+    }
+    if asked.is_file() {
+        let writer = Writer::Agent { dir: agent.clone(), note: note.to_owned() };
+        return match bible_from(desktop, series, load(&asked)?, &writer) {
+            Ok(made) => {
+                outside::clear(&agent)?;
+                Ok(json!({
+                    "waiting": false, "finished": "The story", "story_file": dir.join("bible.json"),
+                    "title": made["bible"]["title"], "logline": made["bible"]["logline"], "episodes": made["bible"]["episodes"],
+                    "pictures_to_make": made["pictures_to_make"].as_array().map_or(0, Vec::len),
+                    "do": "Tell the person the story and each episode in a line or two and ask if they want changes. To change it, edit story_file, or send series_next with a new brief. Then make the pictures with series_pictures (asks first), and run series_next for episode 1.",
+                }))
+            }
+            Err(error) => waiting(error, series),
+        };
+    }
+    ensure!(dir.join("bible.json").is_file(), "This project has no story yet: send series_next with a brief first");
+    if let Some(number) = again {
+        let old = dir.join(format!("ep{number:02}"));
+        ensure!(old.is_dir(), "Episode {number} is not written yet");
+        // The same request sent twice goes on with the rewrite it started.
+        let rewriting = !old.join("memory.json").is_file()
+            && fs::read_to_string(old.join("note.txt")).unwrap_or_default() == note.trim();
+        if !rewriting {
+            outside::clear(&agent)?;
+            shelve(&dir, &old)?;
+        }
+    }
+    let brief: Brief = load(&dir.join("brief.json"))?;
+    let Some(number) = (1..=brief.episodes).find(|n| !dir.join(format!("ep{n:02}")).join("memory.json").is_file()) else {
+        return Ok(json!({"waiting": false, "finished": "Every episode is written", "do": "Render what is not rendered yet: enqueue_episode, wait_job, look, fix, export_episode."}));
+    };
+    let note_file = episode_folder(&dir, number)?.join("note.txt");
+    if !note.trim().is_empty() {
+        fs::write(&note_file, note.trim())?;
+    }
+    let writer = Writer::Agent { dir: agent.clone(), note: fs::read_to_string(&note_file).unwrap_or_default() };
+    match episode_by(desktop, series, number, true, false, &writer) {
+        Ok(made) => {
+            outside::clear(&agent)?;
+            Ok(json!({
+                "waiting": false, "finished": format!("Episode {number} of {} is written and in the project", brief.episodes),
+                "episode": made["episode"], "title": made["title"], "clips": made["clips"], "seconds": made["seconds"],
+                "do": "Tell the person what happens in it, how many clips it has, and ask before rendering: enqueue one clip first, look at it, then enqueue_episode. series_next writes the next episode.",
+            }))
+        }
+        Err(error) => waiting(error, series),
+    }
+}
+
+/// Whether two orders ask for the same series; saved pictures and guides may have changed since.
+fn same_order(a: &Brief, b: &Brief) -> bool {
+    let key = |x: &Brief| {
+        json!([x.goal, x.idea, x.source, x.episodes, x.min_seconds, x.max_seconds, x.language, x.film_language_name,
+            x.template.as_ref().map(|t| &t.id)])
+    };
+    key(a) == key(b)
+}
+
+/// A step that waits for the agent is an answer, not a failure.
+fn waiting(error: anyhow::Error, series: Id) -> Result<Value> {
+    let open = error.downcast::<outside::Waiting>()?;
+    let again = format!("series_next series={series}");
+    Ok(json!({
+        "waiting": true, "step": open.step, "task_file": open.task, "answer_file": open.answer, "problems": open.problems,
+        "do": if open.problems.is_empty() {
+            format!("Read all of task_file (it is long: read on until its end), write your answer as JSON to answer_file, then run this command: {again}")
+        } else {
+            format!("Your last answer was not taken: fix every line in problems, write the whole JSON to answer_file again, then run this command: {again}")
+        },
+    }))
+}
+
+/// Move an older story out of the way; nothing is deleted.
+fn put_aside(dir: &Path) -> Result<()> {
+    if !dir.join("bible.json").is_file() {
+        return Ok(());
+    }
+    let older = (1..).map(|n| dir.join(format!("older-{n}"))).find(|p| !p.exists()).context("No free folder name")?;
+    fs::create_dir(&older)?;
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        if !entry.file_name().to_string_lossy().starts_with("older-") {
+            fs::rename(entry.path(), older.join(entry.file_name()))?;
+        }
+    }
+    Ok(())
+}
+
+fn shelve(dir: &Path, episode: &Path) -> Result<()> {
+    let name = episode.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let to = (1..).map(|n| dir.join(format!("{name}-older-{n}"))).find(|p| !p.exists()).context("No free folder name")?;
+    Ok(fs::rename(episode, to)?)
 }
 
 /// What the series folder holds so far.
@@ -303,4 +472,32 @@ pub(crate) fn status(desktop: &Desktop, series: Id) -> Result<Value> {
         "episodes": episodes,
         "pictures_to_make": bible.missing_pictures(&brief.saved).len(),
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_same_request_sent_twice_goes_on_and_a_new_one_starts_over() -> Result<()> {
+        let root = tempfile::tempdir()?;
+        let desktop = Desktop::open(root.path().to_owned())?;
+        let project = desktop.db(|s| s.create_series("ตลาด", ""))?;
+        let order = |idea: &str| Order { idea: idea.into(), episodes: 2, min_minutes: 0.5, max_minutes: 0.75, ..Order::default() };
+        let first = next(&desktop, project, Some(order("แมวหาย")), None, "")?;
+        assert_eq!(first["waiting"], true);
+        assert_eq!(first["problems"], json!([]));
+        assert!(first["do"].as_str().unwrap().contains(&format!("series_next series={project}")));
+        let answer = PathBuf::from(first["answer_file"].as_str().unwrap());
+
+        fs::write(&answer, "{}")?;
+        let second = next(&desktop, project, Some(order("แมวหาย")), None, "")?;
+        assert!(!second["problems"].as_array().unwrap().is_empty(), "the answer was read, not thrown away");
+
+        fs::write(&answer, "{}")?;
+        let other = next(&desktop, project, Some(order("หมาหาย")), None, "")?;
+        assert_eq!(other["problems"], json!([]), "a new story starts from its own task");
+        assert!(folder(&desktop, project)?.join("answer-not-used.json").is_file(), "the unread answer is kept");
+        Ok(())
+    }
 }
