@@ -271,6 +271,15 @@ Write the notes in {}. With no problems, return no notes and the draft as it is.
     )
 }
 
+/// The camera part of the installed prompt guide. The rest is left out: it teaches the renderer's
+/// long form (field labels, shot tags, keyframes), which the checks here refuse, and it filled more
+/// than half of the request, too much for a small local model.
+fn camera_moves(guide: &str) -> &str {
+    let Some((_, part)) = guide.split_once("Camera Motion") else { return "" };
+    let part = part.split_once('\n').map_or("", |(_, rest)| rest);
+    part.split("\n#").next().unwrap_or_default().trim()
+}
+
 pub(super) fn prompt_request(
     brief: &Brief,
     bible: &Bible,
@@ -288,10 +297,9 @@ pub(super) fn prompt_request(
         .iter()
         .map(|c| json!({"name": c.name, "age": c.age, "voice": c.voice, "looks": c.variants.iter().map(|v| &v.name).collect::<Vec<_>>()}))
         .collect();
-    let guide = if brief.h3_guide.trim().is_empty() {
-        String::new()
-    } else {
-        format!("\n## MiniMax H3 prompt guide (installed skill: take its advice on wording, acting, camera and sound, but keep the plain one-paragraph form and every rule above)\n{}\n", brief.h3_guide.trim())
+    let guide = match camera_moves(&brief.h3_guide) {
+        "" => String::new(),
+        moves => format!("\n## Camera moves the renderer knows (from the installed MiniMax H3 prompt guide)\n{moves}\n"),
     };
     format!(
         "# Step 3 · Renderer prompts for clips {}\n\n\
@@ -350,4 +358,17 @@ what they know and do not know, what they want now and how they feel about the o
         }))
         .unwrap_or_default()
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::camera_moves;
+
+    #[test]
+    fn only_the_camera_part_of_the_guide_is_sent() {
+        let guide = "# Guide\n### 4.2 Shots\nUse [Shot 1].\n### 4.3 Camera Motion: type\n\nPush In\n\n### 4.4 Speakers\n<d>[English]</d>";
+        assert_eq!(camera_moves(guide), "Push In");
+        assert_eq!(camera_moves("a guide without that part"), "");
+        assert_eq!(camera_moves(""), "");
+    }
 }
