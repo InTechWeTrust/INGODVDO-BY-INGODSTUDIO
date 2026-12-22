@@ -13,13 +13,13 @@
 
 ### ⬇ ดาวน์โหลด
 
-#### [**INGODVDO_x64-setup.exe · รุ่นล่าสุด**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~43 MB
+#### [**INGODVDO_x64-setup.exe · รุ่นล่าสุด**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~33 MB
 
 #### [**📘 คู่มือการใช้ + คำถาม-คำตอบ (PDF)**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/raw/main/docs/INGODVDO-Manual-QA.pdf) · สารบัญกดได้
 
 | | |
 | --- | --- |
-| ตัวติดตั้ง | ราว 43 MB (รวม Visual C++ Redistributable) ไม่มีโมเดลสร้างงานและไม่มีมีเดีย ลิงก์นี้ให้รุ่นล่าสุดเสมอ ขนาดจริงทุกไบต์ดูได้ในหน้า Release |
+| ตัวติดตั้ง | ราว 33 MB (รวม Visual C++ Redistributable) ไม่มีโมเดลสร้างงานและไม่มีมีเดีย ลิงก์นี้ให้รุ่นล่าสุดเสมอ ขนาดจริงทุกไบต์ดูได้ในหน้า Release |
 | ระหว่างติดตั้ง | ดาวน์โหลด runtime ให้เองราว **0.8 GB** (Tela, สมอง GODO, ตัวแยกเสียง Bandit v2) ไม่มี Python สำหรับเสียง ไม่โหลดโมเดล (ดูหัวข้อโมเดลด้านล่าง) |
 | พื้นที่หลังติดตั้ง | ราว 1.3 GB ก่อนโหลดโมเดล |
 | SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (รุ่นล่าสุด) · ทุกรุ่น: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) |
@@ -175,7 +175,7 @@ https://github.com/user-attachments/assets/562d7781-8634-4d60-b513-8216da2b058c
 
 ### ติดตั้ง
 
-1. รันตัวติดตั้ง เลือกโฟลเดอร์ (แนะนำ `D:\Programs\INGODVDO-INGODSTUDIO\app`) ตัวติดตั้งดาวน์โหลด runtime ให้เอง
+1. รันตัวติดตั้ง ใช้โฟลเดอร์ที่ให้มาได้เลย (ไดรฟ์นั้นควรเป็น SSD ที่ว่างอย่างน้อย 70 GB ถ้าไม่พอค่อยเลือกไดรฟ์อื่น) ตัวติดตั้งดาวน์โหลด runtime ให้เอง
 2. โหลดโมเดลจากลิงก์ในหัวข้อ **โมเดล** ด้านบน (ขั้นต่ำ 4 ไฟล์สำหรับวิดีโอ) วางในโฟลเดอร์ Models แล้วกด **สแกนใหม่** ในหน้าโมเดล ถ้าใช้เสียงด้วย กด **ถัดไป** ให้แอปโหลด runtime ของ VoxCPM2
 3. ติดตั้ง FFmpeg ด้วย `winget install --id Gyan.FFmpeg -e` แอปหาเจอเอง (ถ้าวางไว้ที่อื่น เลือกไฟล์ใน **ตั้งค่า**)
 4. แอปตรวจรุ่นใหม่จาก GitHub ทุกครั้งที่เปิด ไฟล์อัปเดตมีลายเซ็น
@@ -239,13 +239,13 @@ It renders images and video with the official **Tela 0.5.26** builds (MiniMax H3
 
 ### ⬇ Download
 
-#### [**INGODVDO_x64-setup.exe · latest**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~43 MB
+#### [**INGODVDO_x64-setup.exe · latest**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe) · Windows 10/11 64-bit · ~33 MB
 
 #### [**📘 User guide & Q&A (PDF)**](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/raw/main/docs/INGODVDO-Manual-QA.en.pdf) · clickable contents
 
 | | |
 | --- | --- |
-| Installer | about 43 MB with the Visual C++ Redistributable: no generation models, no media. The link always gives the latest version; exact sizes are on the release page |
+| Installer | about 33 MB with the Visual C++ Redistributable: no generation models, no media. The link always gives the latest version; exact sizes are on the release page |
 | During setup | downloads about **0.8 GB** of runtimes by itself (Tela, GODO's engine, the Bandit v2 sound splitter; no speech Python). No models: see Models below |
 | Disk after setup | about 1.3 GB before models |
 | SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (latest) · all releases: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) |
@@ -256,9 +256,10 @@ People: open [OpenCode](https://opencode.ai), or another agent that can run comm
 *"Install INGODVDO from https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO, follow 'For AI agents' in the README, then help me make my first clip."*
 With the app already installed: **Settings → Copy message**.
 
-Agents: tell the person what you will install (about 43 MB, then about 0.8 GB of runtimes) and that the app's license is
+Agents: tell the person what you will install (about 33 MB, then about 0.8 GB of runtimes) and that the app's license is
 [BUSL-1.1](LICENSE), wait for their yes, then run these three commands in PowerShell. Setup is silent and takes a few minutes;
-Windows may ask the person once to allow the Microsoft Visual C++ Redistributable.
+Windows may ask the person once to allow the Microsoft Visual C++ Redistributable. Install into the default folder below; do not offer other folders.
+Only when C: has less than 70 GB free, use another SSD: add `/D=E:\INGODVDO` after `/S` (last, no quotes) and read the guide from there.
 
 ```powershell
 curl.exe -L --fail -o "$env:TEMP\INGODVDO_x64-setup.exe" https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe
@@ -374,7 +375,7 @@ A 60-second sample made with INGODVDO by the Ingodstudio team (plays on this pag
 ### Install and update
 
 1. Download the [latest installer](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe)
-   and run it. Recommended location: `D:\Programs\INGODVDO-INGODSTUDIO\app` (any folder whose name starts with `INGODVDO` and holds an `app` folder works).
+   and run it. Keep the folder it suggests; pick another drive only when that one is not an SSD or has less than 70 GB free.
 2. Download the models from the links under **Models** above (4 files is the minimum for video), drop them in the Models folder and
    press **Rescan** on the Models page. For voices, press **Next** there so the app fetches VoxCPM2's runtime.
 3. The installer downloads about 0.8 GB of runtimes by itself, each file pinned by SHA-256: the official Tela 0.5.26 build
