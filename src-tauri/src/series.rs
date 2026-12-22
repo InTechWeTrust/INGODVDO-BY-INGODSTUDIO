@@ -509,11 +509,18 @@ pub(crate) fn status(desktop: &Desktop, series: Id) -> Result<Value> {
             })
         })
         .collect();
+    let pictures = bible.missing_pictures(&brief.saved).len();
+    let next = episodes.iter().position(|e| e["in_project"] == false).map(|n| n + 1);
     Ok(json!({
         "folder": dir,
         "title": bible.title,
         "episodes": episodes,
-        "pictures_to_make": bible.missing_pictures(&brief.saved).len(),
+        "pictures_to_make": pictures,
+        "do": match next {
+            _ if pictures > 0 => format!("Make the {pictures} missing pictures: series_pictures series={series} (asks first)."),
+            Some(n) => format!("Written episodes: board lists them; wait_episode shows an episode's clips, export_episode gives its video. To write episode {n}: series_next series={series}."),
+            None => "Every episode is written. board lists them; wait_episode shows an episode's clips, export_episode gives its video.".to_owned(),
+        },
     }))
 }
 

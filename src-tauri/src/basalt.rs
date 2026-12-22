@@ -52,7 +52,7 @@ pub(crate) fn dry_plan(brain: &BrainSettings, requested_model: &str) -> Result<V
 }
 
 /// What to do on a PC whose local brain is not installed: it is big, and most people have an easier way.
-const NO_BRAIN: &str = "เครื่องนี้ยังไม่ได้ติดตั้งสมอง AI ทางที่ง่ายกว่าคือเชื่อมบัญชี ChatGPT ที่ ตั้งค่า → สมอง AI หรือสั่งผ่าน OpenCode โดยก๊อปข้อความจากหน้าโมเดลไปวาง · This PC has no AI brain installed. The easier ways: connect ChatGPT in Settings → AI brain, or order through OpenCode with the message on the Models page.";
+pub(crate) const NO_BRAIN: &str = "เครื่องนี้ยังไม่ได้ติดตั้งสมอง AI ทางที่ง่ายกว่าคือเชื่อมบัญชี ChatGPT ที่ ตั้งค่า → สมอง AI หรือสั่งผ่าน OpenCode โดยก๊อปข้อความจากหน้าโมเดลไปวาง · This PC has no AI brain installed. The easier ways: connect ChatGPT in Settings → AI brain, or order through OpenCode with the message on the Models page.";
 
 /// The existing service owns its own lifetime. An optional bundled server owns exactly one request.
 pub(crate) fn with_model<T>(

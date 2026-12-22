@@ -797,11 +797,13 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
             };
             encode(api::import_plan_with_audio(desktop, series, &text, cue_audio)?)
         }
-        Request::SeriesBible { series, brief } => crate::series::bible(desktop, series, brief),
+        Request::SeriesBible { series, brief } => crate::series::bible(desktop, series, brief).map_err(|e| write_it_yourself(e, series)),
         Request::SeriesEpisode { series, number, import, fresh } => {
-            crate::series::episode(desktop, series, number, import, fresh)
+            crate::series::episode(desktop, series, number, import, fresh).map_err(|e| write_it_yourself(e, series))
         }
-        Request::SeriesRun { series, brief, import } => crate::series::run(desktop, series, brief, import),
+        Request::SeriesRun { series, brief, import } => {
+            crate::series::run(desktop, series, brief, import).map_err(|e| write_it_yourself(e, series))
+        }
         Request::SeriesStatus { series } => crate::series::status(desktop, series),
         Request::SeriesNext { series, brief, again, note } => crate::series::next(desktop, series, brief, again, &note),
         Request::Look { take, file, from } => crate::agent_ops::look(desktop, take, file, from),
@@ -1040,6 +1042,15 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
         | Request::Workspace => {
             anyhow::bail!("Read workspace status before opening the database")
         }
+    }
+}
+
+/// Three series steps use the app's own AI brain. Without one, an outside agent can still go on.
+fn write_it_yourself(error: anyhow::Error, series: Id) -> anyhow::Error {
+    if format!("{error:#}").contains(crate::basalt::NO_BRAIN) {
+        anyhow::anyhow!("This step uses the app's own AI brain, and this PC has none. You do not need it: run series_next series={series} and write the text yourself. Rendering, look and export_episode need no brain either.")
+    } else {
+        error
     }
 }
 
