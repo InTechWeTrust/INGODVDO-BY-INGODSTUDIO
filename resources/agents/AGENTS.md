@@ -28,6 +28,10 @@ These paths are complete, so do not set a working folder for the command. Copy t
 
 Every command prints one JSON answer. An error prints `Error: ...`: read it, it says what to do.
 
+**Sandbox?** Some agents (Codex) run commands in a sandbox that hides parts of this PC. There `setup` calls things missing
+that are installed, such as FFmpeg, and a render may not start. Ask the person to let INGODVDO's commands run outside the
+sandbox, and run `setup` again before you install anything.
+
 ## 1. Always start with `setup`
 
 `setup` looks at this PC and answers with `ready`, `steps` and `next`. **Do what `next` says, then run `setup` again,
