@@ -106,6 +106,11 @@ enum Request {
     RuntimeStatus,
     /// What this PC still needs before the first render, and the command for each step.
     Setup,
+    /// "The PC freezes": a lighter memory budget worked out for this PC (`lighter`), or back to `auto`.
+    Tune {
+        #[serde(default)]
+        to: String,
+    },
     /// The memory budget of a clip, in tokens: a saved clip, or a spec (sized to `series`).
     Budget {
         shot: Option<Id>,
@@ -718,6 +723,7 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
         Request::Board { episode } => encode(desktop.db(|s| s.board(episode))?),
         Request::RuntimeStatus => encode(api::read_runtime(desktop)?),
         Request::Setup => crate::setup::check(desktop),
+        Request::Tune { to } => crate::setup::tune(desktop, &to),
         Request::Budget { shot, spec, series } => {
             let spec = match (shot, spec) {
                 (Some(shot), None) => desktop.db(|s| s.shot_spec(shot))?,

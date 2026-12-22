@@ -262,6 +262,51 @@ pub(crate) fn check(desktop: &Desktop) -> Result<Value> {
     Ok(answer)
 }
 
+/// "My PC freezes when it renders": the next lighter memory budget for this PC, worked out here so an
+/// agent never has to guess numbers, or `auto` to go back.
+pub(crate) fn tune(desktop: &Desktop, to: &str) -> Result<Value> {
+    let mut settings = desktop.settings()?;
+    let devices = ingod_tela::configured_devices(&settings);
+    let device = devices.iter().find(|device| device.enabled).or(devices.first()).context("No NVIDIA graphics card answered")?;
+    let (vram_mib, ram_mib) = (device.total_mib, crate::hardware::usage().1.map_or(0, |(_, total)| total));
+    let weights = needed(desktop)?.1.iter().map(|file| file.bytes).sum::<u64>() / 1_048_576;
+    let was = settings.budget;
+    let now = match to {
+        "auto" => MemoryBudget::Auto,
+        "" | "lighter" => lighter(&was, vram_mib, ram_mib, weights)
+            .context("This is already the lightest setting that can still make a clip. Close other programs, keep the Models folder on an SSD, and make 480p clips of 3 seconds")?,
+        other => anyhow::bail!("\"{other}\" is not a setting: use to=lighter or to=auto"),
+    };
+    settings.budget = now;
+    crate::commands::update_settings(desktop, &settings)?;
+    let limits = |budget: &MemoryBudget| {
+        let (vram, ram) = cost::limits(budget, &RenderSpec::default(), vram_mib, ram_mib);
+        json!({"budget": budget, "vram_gb": (vram as f64 / 102.4).round() / 10.0, "ram_gb": (ram as f64 / 102.4).round() / 10.0})
+    };
+    let fits = |width, height| longest(vram_mib, ram_mib, &now, weights, width, height);
+    Ok(json!({
+        "saved": true,
+        "was": limits(&was),
+        "now": limits(&now),
+        "can_make": {"p720_seconds": fits(1280, 720), "p480_seconds": fits(864, 480)},
+        "do": "Saved; the next render uses it. Tell the person the old and new memory limits and how long a clip can be now, and to close browsers and games while it renders. Still freezing: tune once more. To go back: tune to=auto.",
+    }))
+}
+
+/// Whole gigabytes, at least an eighth less than now; a card with 6 GB has room for one such step.
+fn lighter(now: &MemoryBudget, vram_mib: u64, ram_mib: u64, weights_mib: u64) -> Option<MemoryBudget> {
+    let (vram, ram) = cost::limits(now, &RenderSpec::default(), vram_mib, ram_mib);
+    let less = |mib: u64, least: u16| {
+        ((mib * 22 / 25 / 1024) as u16).max(least)
+    };
+    let next = MemoryBudget::Fixed {
+        vram_gib: less(vram, MemoryBudget::MIN_VRAM).min(MemoryBudget::MAX_VRAM),
+        ram_gib: less(ram, MemoryBudget::MIN_RAM).min(MemoryBudget::MAX_RAM),
+    };
+    let changed = cost::limits(&next, &RenderSpec::default(), vram_mib, ram_mib).0 + 256 <= vram;
+    (changed && longest(vram_mib, ram_mib, &next, weights_mib, 864, 480).is_some()).then_some(next)
+}
+
 /// `AGENTS.md`, `CLAUDE.md` and the command wrapper in the program folder. A file the person wrote
 /// under one of these names stays theirs; a source checkout is left alone.
 pub(crate) fn write_agent_files(workspace: &Path, skills: &Path) -> Result<()> {
@@ -426,6 +471,23 @@ mod tests {
         let run = download(Path::new("D:\\INGODVDO test\\models"), &file);
         assert!(run.contains("'-C','-'") && run.contains("/resolve/abc/a.safetensors"));
         assert!(run.contains("'\"D:\\INGODVDO test\\models\\a.safetensors\"'"));
+    }
+
+    #[test]
+    fn a_pc_that_freezes_gets_less_than_automatic_takes() {
+        let auto = MemoryBudget::Auto;
+        for (vram, ram) in [(6_144, 16_200), (8_188, 16_200), (12_282, 32_400), (32_607, 130_000)] {
+            let mut now = auto;
+            let mut steps = 0;
+            while let Some(next) = lighter(&now, vram, ram, 48_400) {
+                let (a, b) = (cost::limits(&now, &RenderSpec::default(), vram, ram), cost::limits(&next, &RenderSpec::default(), vram, ram));
+                assert!(b.0 < a.0 && b.1 <= a.1.max(8_192), "{now:?} -> {next:?}");
+                now = next;
+                steps += 1;
+            }
+            assert!(steps >= 1, "{vram}");
+            assert_eq!(steps == 1, vram == 6_144);
+        }
     }
 
     #[test]

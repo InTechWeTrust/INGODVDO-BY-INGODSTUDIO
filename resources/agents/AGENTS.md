@@ -69,9 +69,11 @@ Change something: write a new prompt and do steps 4 to 6 again. Same prompt, ano
 ## 3. When something fails
 
 - Render failed: run `render_log job=N` and read the last lines.
-- Out of memory, or the PC crawls: make the clip shorter or use 480 x 864. For a permanent limit run `get_settings`, set
-  `budget` to `{"mode": "fixed", "vram_gib": 6, "ram_gib": 8}` with this PC's own numbers, and send the whole object back:
-  `{"op": "save_settings", "settings": {...}}`. Ask first.
+- The PC freezes or crawls while it renders, memory runs out, or the person says "fit the app to this PC"
+  (ปรับแอปให้เข้ากับเครื่องนี้): run `tune`. It works out lighter memory limits for this PC, saves them and answers with the
+  old and new numbers. Being asked is the yes: run it, then say in two or three lines what changed and how long a clip can
+  be now. `tune to=auto` goes back. Do not write memory numbers yourself: a guess is often heavier than automatic.
+- One heavy clip only: make it shorter, or use 480 x 864.
 - Still stuck: tell the person exactly what the error said. Never invent a result.
 
 ## 4. A story in episodes: from an idea, a template or a sample clip
