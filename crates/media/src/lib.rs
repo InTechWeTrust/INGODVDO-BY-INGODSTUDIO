@@ -376,6 +376,8 @@ impl Media {
             .iter()
             .map(|clip| clip.start + clip.duration)
             .fold(0.0, f64::max);
+        // Whole frames: a length a hair over the last one would add a black frame at the end.
+        let total = ((total * EXPORT_FPS - LEAD * EXPORT_FPS).ceil() / EXPORT_FPS).max(1.0 / EXPORT_FPS);
         let mut clip_streams = Vec::new();
         let mut graph = format!(
             "color=c=black:s={}x{}:r=24:d={total:.6}[base];anullsrc=r=48000:cl=stereo,atrim=duration={total:.6}[silence]",
@@ -431,8 +433,10 @@ impl Media {
                 // A video or picture with a fade fades in over what lies under it: over the clip
                 // before it, that is a dissolve.
                 let fade = clip.fade.min(clip.duration / 2.0);
+                let start = (clip.start - LEAD).max(0.0);
+                let end = clip.start + clip.duration - LEAD;
                 let fade_in = if fade > 0.0 {
-                    format!(",format=yuva420p,fade=t=in:st={:.6}:d={fade:.6}:alpha=1", clip.start)
+                    format!(",format=yuva420p,fade=t=in:st={start:.6}:d={fade:.6}:alpha=1")
                 } else {
                     String::new()
                 };
@@ -447,10 +451,10 @@ impl Media {
                     clip.height
                 };
                 graph.push_str(&format!(
-                    ";[{i}:v]trim=start={:.6}:duration={source_duration:.6},setpts=(PTS-{:.6}/TB)/{:.6}+{:.6}/TB,\
+                    ";[{i}:v]trim=start={:.6}:duration={source_duration:.6},setpts=(PTS-{:.6}/TB)/{:.6}+{start:.6}/TB,\
                      scale={w}:{h}:force_original_aspect_ratio=decrease:{TO_BT709},pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1{fade_in}[v{i}];\
-                     [{video}][v{i}]overlay={}:{}:eof_action=pass:repeatlast=0:enable='between(t,{:.6},{:.6})'[o{i}]",
-                    clip.trim,clip.trim,clip.speed,clip.start,clip.x,clip.y,clip.start,clip.start+clip.duration,
+                     [{video}][v{i}]overlay={}:{}:eof_action=pass:repeatlast=0:enable='gte(t,{start:.6})*lt(t,{end:.6})'[o{i}]",
+                    clip.trim,clip.trim,clip.speed,clip.x,clip.y,
                 ));
                 video = format!("o{i}");
             }
@@ -606,6 +610,11 @@ impl Media {
 /// Every clip of an episode is brought to BT.709 TV range (the matrix comes from the clip's own tag;
 /// an untagged clip counts as BT.601, as older Tela releases wrote them), and the episode says so.
 const TO_BT709: &str = "out_color_matrix=bt709:out_range=tv";
+/// Pictures per second of every export.
+const EXPORT_FPS: f64 = 24.0;
+/// Clip lengths come rounded, so a start can lie a hair after the frame it belongs on, and that
+/// frame stayed black. Pictures are laid a quarter of a frame early: each lands on its own frame.
+const LEAD: f64 = 0.25 / EXPORT_FPS;
 const BT709_TAGS: [&str; 8] = [
     "-colorspace",
     "bt709",

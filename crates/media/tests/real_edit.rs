@@ -232,3 +232,42 @@ fn crop_and_episode_keep_bt709_and_convert_untagged_takes() {
     }
     let _ = fs::remove_dir_all(&work);
 }
+
+/// Clip lengths come rounded to a microsecond, so a clip's start can lie a hair past the frame it
+/// belongs on. The frame there was black: one flash at some cuts of an episode.
+#[test]
+#[ignore = "requires explicit FFmpeg, FFprobe and test workspace paths"]
+fn every_frame_of_an_episode_is_the_next_frame_of_its_clips() {
+    let ffmpeg = configured("INGOD_TEST_FFMPEG");
+    let work = configured("INGOD_TEST_WORK").join(format!("cuts-{}", std::process::id()));
+    fs::create_dir_all(&work).unwrap();
+    let take = |frames: usize| {
+        let path = work.join(format!("take-{frames}.mp4"));
+        // Frame n is grey 40 + 2n.
+        let picture = format!("color=c=black:s=320x256:r=24,format=yuv420p,geq=lum='40+2*N':cb=128:cr=128,trim=end_frame={frames}");
+        let mut cmd = Command::new(&ffmpeg);
+        cmd.args(["-v", "error", "-nostdin", "-y", "-f", "lavfi", "-i"]).arg(picture);
+        assert!(cmd.args(["-c:v", "libx264", "-crf", "4"]).arg(&path).status().unwrap().success());
+        (path, frames, (frames as f64 / 24.0 * 1e6).round() / 1e6)
+    };
+    let (short, long) = (take(73), take(90));
+    let (mut start, mut clips, mut expected) = (0.0, Vec::new(), Vec::new());
+    for i in 0..24 {
+        let (file, frames, duration) = if i % 3 == 0 { &long } else { &short };
+        clips.push(Clip { trim: 0.0, duration: *duration, speed: 1.0, fade: 0.0, ..clip(file, start, 0) });
+        start += duration;
+        expected.extend((0..*frames).map(|n| 40 + 2 * n as i32));
+    }
+    let timeline = Timeline { revision: 0, grade: "none".into(), width: 320, height: 256, clips, subtitles: None };
+    let episode = Media::new(ffmpeg.clone(), configured("INGOD_TEST_FFPROBE")).unwrap().export(&timeline, &work).unwrap();
+    let pictures = Command::new(&ffmpeg)
+        .args(["-v", "error", "-i"]).arg(&episode)
+        .args(["-vf", "crop=2:2:100:100,extractplanes=y,crop=1:1:0:0", "-fps_mode", "passthrough", "-f", "rawvideo", "-"])
+        .output().unwrap().stdout;
+    let wrong: Vec<_> = expected.iter().zip(&pictures).enumerate()
+        .filter(|(_, (want, got))| (**want - i32::from(**got)).abs() > 1)
+        .map(|(n, (want, got))| (n, *want, *got)).collect();
+    assert!(wrong.is_empty(), "(frame, wanted, got) {wrong:?}");
+    assert_eq!(pictures.len(), expected.len());
+    let _ = fs::remove_dir_all(&work);
+}
