@@ -81,7 +81,7 @@ suggest a small first try: 2 episodes of 30 to 45 seconds, vertical.
 
 - **No idea yet:** `series_templates category=drama` lists ready story shapes (also `comic`, `mv`, `ad`, `game`, `pet`,
   `talking`, `other`; 217 in all). Show the person three that fit, in their language. `series_templates id=THE_ID` shows
-  one in full. The app shows them all on its Templates page.
+  one in full. The app shows them all on its Story templates page (แม่แบบเรื่อง).
 - **A sample clip:** `{"op": "look", "file": "C:\\full\\path\\sample.mp4"}`. Open every picture in `sheets` and read `shots`
   and `words`. Tell the person in a few lines what makes the clip work: the first 3 seconds, how fast it cuts, the look,
   the turn, the ending. Put exactly that in `idea`, with new people, new places and a new story. Never copy the people,
