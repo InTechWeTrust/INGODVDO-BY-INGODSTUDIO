@@ -89,7 +89,10 @@ pub(super) fn answer(dir: &Path, step: &str, note: &str, messages: &Value) -> Re
     fs::write(
         &task,
         format!(
-            "Write the answer to this task yourself, as one JSON object, to this file (UTF-8):\n{}\nThen run `series_next` again.\n{note}\n---\n\n{system}\n\n{request}\n",
+            "Write the answer to this task yourself, as one JSON object, to this file (UTF-8):\n{}\nThen run `series_next` again.\n\n\
+Everything you need is in this file. Do not search other folders or read skills first: read to the end, then write.\n\
+Before you save, read your answer once as the audience will see it, clip by clip, and fix what is wrong: a prop or \
+person that jumps, a beat shown twice, a dull start, a line nobody would say aloud.\n{note}\n---\n\n{system}\n\n{request}\n",
             answer.display()
         ),
     )?;

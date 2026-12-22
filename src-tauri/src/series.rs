@@ -271,10 +271,7 @@ fn episode_by(desktop: &Desktop, series: Id, number: u16, import: bool, fresh: b
     // Saved pictures, the skill text and the guide are read fresh: they may have changed.
     fill(desktop, series, &mut brief)?;
     let bible: Bible = load(&dir.join("bible.json"))?;
-    let memory: Option<Memory> = match number {
-        1 => None,
-        n => Some(load(&dir.join(format!("ep{:02}", n - 1)).join("memory.json"))?),
-    };
+    let memory = memory_before(desktop, &dir, &brief, &bible, number, writer)?;
     let here = episode_folder(&dir, number)?;
     // Run again after a failure or a hand edit, the episode goes on from the files it already has.
     let script_file = here.join("script.json");
@@ -287,10 +284,18 @@ fn episode_by(desktop: &Desktop, series: Id, number: u16, import: bool, fresh: b
         None => {
             let draft = series::write_script(&brief, &bible, memory.as_ref(), number, &mut brain_for(desktop, writer, &format!("Episode {number}: the script")))?;
             save(&here.join("draft.json"), &draft)?;
-            let revision = series::revise_script(&brief, &bible, memory.as_ref(), &draft, &mut brain_for(desktop, writer, &format!("Episode {number}: story edit of the script")))?;
-            save(&here.join("review.json"), &revision.notes)?;
-            save(&script_file, &revision.script)?;
-            revision.script
+            // An outside agent reads its own script over before it answers: a second long answer
+            // would double the wait on a free model.
+            let script = if matches!(writer, Writer::Agent { .. }) {
+                draft
+            } else {
+                let step = format!("Episode {number}: story edit of the script");
+                let revision = series::revise_script(&brief, &bible, memory.as_ref(), &draft, &mut brain_for(desktop, writer, &step))?;
+                save(&here.join("review.json"), &revision.notes)?;
+                revision.script
+            };
+            save(&script_file, &script)?;
+            script
         }
     };
     let prompt_file = here.join("prompts.json");
@@ -323,8 +328,11 @@ fn episode_by(desktop: &Desktop, series: Id, number: u16, import: bool, fresh: b
             Some(id)
         }
     };
-    let next = series::write_memory(&brief, &bible, memory.as_ref(), &script, &mut brain_for(desktop, writer, &format!("Episode {number}: what the next episode must remember")))?;
-    save(&here.join("memory.json"), &next)?;
+    // The agent writes the memory when the next episode begins, so this one can be rendered now.
+    if matches!(writer, Writer::App) {
+        let next = write_memory(desktop, &brief, &bible, memory.as_ref(), &script, writer)?;
+        save(&here.join("memory.json"), &next)?;
+    }
     Ok(json!({
         "number": number,
         "episode": episode,
@@ -335,6 +343,26 @@ fn episode_by(desktop: &Desktop, series: Id, number: u16, import: bool, fresh: b
         "story_notes": load::<Vec<Value>>(&here.join("review.json")).map(|n| n.len()).unwrap_or(0),
         "folder": here,
     }))
+}
+
+fn write_memory(desktop: &Desktop, brief: &Brief, bible: &Bible, before: Option<&Memory>, script: &Script, writer: &Writer) -> Result<Memory> {
+    let step = format!("Episode {}: what the next episode must remember", script.number);
+    series::write_memory(brief, bible, before, script, &mut brain_for(desktop, writer, &step))
+}
+
+/// What the episodes before `number` left behind, written now for one that has no memory yet.
+fn memory_before(desktop: &Desktop, dir: &Path, brief: &Brief, bible: &Bible, number: u16, writer: &Writer) -> Result<Option<Memory>> {
+    if number <= 1 {
+        return Ok(None);
+    }
+    let here = dir.join(format!("ep{:02}", number - 1));
+    let file = here.join("memory.json");
+    if !file.is_file() && matches!(writer, Writer::Agent { .. }) {
+        let before = memory_before(desktop, dir, brief, bible, number - 1, writer)?;
+        let script: Script = load(&here.join("script.json"))?;
+        save(&file, &write_memory(desktop, brief, bible, before.as_ref(), &script, writer)?)?;
+    }
+    load(&file).map(Some)
 }
 
 /// The whole line: the bible, then every episode in order.
@@ -388,7 +416,7 @@ pub(crate) fn next(desktop: &Desktop, series: Id, order: Option<Order>, again: O
         let old = dir.join(format!("ep{number:02}"));
         ensure!(old.is_dir(), "Episode {number} is not written yet");
         // The same request sent twice goes on with the rewrite it started.
-        let rewriting = !old.join("memory.json").is_file()
+        let rewriting = !old.join("imported.json").is_file()
             && fs::read_to_string(old.join("note.txt")).unwrap_or_default() == note.trim();
         if !rewriting {
             outside::clear(&agent)?;
@@ -396,8 +424,8 @@ pub(crate) fn next(desktop: &Desktop, series: Id, order: Option<Order>, again: O
         }
     }
     let brief: Brief = load(&dir.join("brief.json"))?;
-    let Some(number) = (1..=brief.episodes).find(|n| !dir.join(format!("ep{n:02}")).join("memory.json").is_file()) else {
-        return Ok(json!({"waiting": false, "finished": "Every episode is written", "do": "Render what is not rendered yet: enqueue_episode, wait_job, look, fix, export_episode."}));
+    let Some(number) = (1..=brief.episodes).find(|n| !dir.join(format!("ep{n:02}")).join("imported.json").is_file()) else {
+        return Ok(json!({"waiting": false, "finished": "Every episode is written", "do": "Render what is not rendered yet: enqueue_episode, wait_episode, look, fix_clip, export_episode."}));
     };
     let note_file = episode_folder(&dir, number)?.join("note.txt");
     if !note.trim().is_empty() {
@@ -410,7 +438,7 @@ pub(crate) fn next(desktop: &Desktop, series: Id, order: Option<Order>, again: O
             Ok(json!({
                 "waiting": false, "finished": format!("Episode {number} of {} is written and in the project", brief.episodes),
                 "episode": made["episode"], "title": made["title"], "clips": made["clips"], "seconds": made["seconds"],
-                "do": "Tell the person what happens in it, how many clips it has, and ask before rendering: enqueue one clip first, look at it, then enqueue_episode. series_next writes the next episode.",
+                "do": "Tell the person what happens in it, how many clips it has, and ask before rendering: enqueue_episode, then wait_episode, then look at every clip. series_next writes the next episode.",
             }))
         }
         Err(error) => waiting(error, series),
@@ -476,7 +504,7 @@ pub(crate) fn status(desktop: &Desktop, series: Id) -> Result<Value> {
                 "script": here.join("script.json").is_file(),
                 "prompts": here.join("prompts.json").is_file(),
                 "plan": here.join("plan.json").is_file(),
-                "memory": here.join("memory.json").is_file(),
+                "in_project": here.join("imported.json").is_file(),
             })
         })
         .collect();

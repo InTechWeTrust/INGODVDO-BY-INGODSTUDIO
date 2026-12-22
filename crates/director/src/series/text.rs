@@ -217,7 +217,7 @@ words for self and other for their age and closeness, and polite particles that 
         serde_json::to_string_pretty(&json!({
             "number": number, "title": "", "synopsis": "", "cliffhanger": "",
             "scenes": [{"title": "", "place": "", "time": "", "purpose": "",
-                "clips": [{"title": "", "beat": "hook|dialogue|action|insert|reveal|payoff", "seconds": 6, "hard_cut": true,
+                "clips": [{"title": "", "beat": "hook|dialogue|action|insert|reveal|payoff", "seconds": brief.longest_clip().min(6), "hard_cut": true,
                     "characters": [""], "props": [], "shot": "", "camera": "", "action": "",
                     "lines": [{"speaker": "", "delivery": "", "text": "", "off_screen": false}],
                     "sound": "", "end_state": ""}]}]
