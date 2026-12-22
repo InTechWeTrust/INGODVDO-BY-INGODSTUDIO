@@ -283,6 +283,19 @@ pub(crate) fn write_agent_files(workspace: &Path, skills: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Takes the three files `write_agent_files` wrote away again (uninstall); the person's own stay.
+pub(crate) fn remove_agent_files(workspace: &Path) {
+    let ours = |name: &str, is_ours: fn(&str) -> bool| {
+        let path = workspace.join(name);
+        if fs::read_to_string(&path).is_ok_and(|text| is_ours(&text)) {
+            let _ = fs::remove_file(path);
+        }
+    };
+    ours("AGENTS.md", |text| text.starts_with(GUIDE_MARK));
+    ours("CLAUDE.md", |text| text.starts_with(GUIDE_MARK));
+    ours(CLI_NAME, |text| text.starts_with("@echo off") && text.contains("--cli %*"));
+}
+
 /// The program relative to the batch file, so letters outside English in the folder name survive cmd.
 fn batch_path(exe: &Path, workspace: &Path) -> String {
     let exe = dunce::canonicalize(exe).unwrap_or_else(|_| exe.to_owned());
@@ -323,6 +336,9 @@ mod tests {
         fs::write(root.join("AGENTS.md"), format!("{GUIDE_MARK} older"))?;
         write_agent_files(root, &root.join("skills"))?;
         assert_eq!(fs::read_to_string(root.join("AGENTS.md"))?.lines().count(), GUIDE.lines().count());
+        remove_agent_files(root);
+        assert!(!root.join("AGENTS.md").exists() && !root.join(CLI_NAME).exists());
+        assert_eq!(fs::read_to_string(root.join("CLAUDE.md"))?, "my own notes");
 
         let source = tempfile::tempdir()?;
         fs::write(source.path().join("Cargo.toml"), "")?;

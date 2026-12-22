@@ -490,8 +490,9 @@ impl Media {
         ));
         let video = "bt709";
         let audio_count = audio.bytes().filter(|&ch| ch == b'[').count();
+        // The peak stays at -1.5 dB: at full scale (the filter's own setting) AAC clips on phones.
         graph.push_str(&format!(
-            ";{audio}amix=inputs={audio_count}:duration=first:normalize=0,alimiter[aout]"
+            ";{audio}amix=inputs={audio_count}:duration=first:normalize=0,alimiter=limit=0.84:level=false[aout]"
         ));
         // Subtitles are SRT text; anything without a single cue ("none", "") means none.
         let subtitles = timeline.subtitles.as_ref().filter(|content| content.contains("-->"));

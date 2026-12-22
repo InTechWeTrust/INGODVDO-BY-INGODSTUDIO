@@ -54,6 +54,7 @@ pub fn run(scope: Scope) -> Result<()> {
         take(&dir.join(folder), &mut failed);
     }
     let _ = std::fs::remove_file(dir.join("first-run.json"));
+    crate::setup::remove_agent_files(desktop.workspace());
     if matches!(scope, Scope::Models | Scope::All) {
         let models = crate::models::inventory(&desktop, None)?;
         // A bundled model sits in the program folder and goes with it.
