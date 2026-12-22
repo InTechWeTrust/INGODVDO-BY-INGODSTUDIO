@@ -58,3 +58,4 @@
 
 @media (max-width: 820px) { .templates-filter { position: static; } }
 @media (prefers-reduced-motion: reduce) { .app .template-card, .app .template-card:hover { transition: none; transform: none; } }
+.film-form-page .media-library-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 18px; }

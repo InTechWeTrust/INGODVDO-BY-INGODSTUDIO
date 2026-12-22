@@ -2,7 +2,9 @@
 
 แม่แบบตั้งต้น 217 แบบสำหรับสายผลิตซีรีส์ (`series_run` / `series_bible` ใส่ `"template": "<id>"` ใน `brief`) แต่ละแบบให้โครงเรื่อง แนว อารมณ์ ภาพรวม และวิธีสร้างแต่ละตอน ส่วนเป้าหมาย ไอเดีย หรือเรื่องต้นทางของคุณสำคัญกว่าเสมอ แม่แบบแค่เติมส่วนที่เว้นไว้ จำนวนตอนและความยาวใส่เองทับได้
 
-217 starting points for the series line: put `"template": "<id>"` in the `brief`. A template gives a premise, genre, tone, look and how each episode is built; your own goal, idea or source always comes first. List or search them with `{"op":"series_templates","category":"drama","query":"ghost"}`.
+ในแอปกดเมนู **แม่แบบเรื่อง** จะเลือกตามหมวด ค้นหา และอ่านรายละเอียดเป็นไทยได้ทุกแบบ แล้วกด **คัดลอกคำสั่งไปวางใน OpenCode** ให้เอเจนต์ทำต่อ
+
+217 starting points for the series line: put `"template": "<id>"` in the `brief`. A template gives a premise, genre, tone, look and how each episode is built; your own goal, idea or source always comes first. List or search them with `{"op":"series_templates","category":"drama","query":"ghost"}`. In the app, **Story templates** shows them by category with search and full details in Thai and English; **Copy the order for OpenCode** hands one to your agent.
 
 เขียนใหม่ทั้งหมดในแบบของ INGODVDO โดยเอาแค่แนวคิดจากแคตตาล็อกเทมเพลตของ OpenTV (Apache-2.0) มาตั้งต้น ไม่มีถ้อยคำ ชื่อเรื่อง ตัวละคร หรือแบรนด์จากงานเดิม · Written for INGODVDO from the ideas of OpenTV's template catalogue (Apache-2.0); no wording, titles, characters or brands were taken.
 
