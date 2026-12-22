@@ -78,6 +78,42 @@ Read these before you start; they are written for you:
 - `{SKILLS}\director-skill-ingodvdoversion\SKILL.md`: from an idea to scenes, lines and prompts.
 - `{SKILLS}\h3-prompt-writing\SKILL.md`: how to write a strong prompt for this video model.
 
+## 5. When the free model runs out for today
+
+A free model in an agent app has a daily limit. Tell the person the three ways and let them pick:
+
+1. Wait: the limit comes back the next day.
+2. ChatGPT Plus or Pro: in OpenCode choose **Connect provider → OpenAI → Sign in with ChatGPT**, then pick a GPT model.
+   The person signs in; never ask for their password.
+3. A free model on this PC: Qwen 4 (Apache-2.0). No limit and no internet, but slower and less clever. It needs about
+   25 GB of free disk and an NVIDIA card. It uses about 3 GB of VRAM and gives the memory back 15 seconds after its last
+   answer, so a render gets the whole card. Say the size, wait for their yes, then:
+
+```powershell
+$q = "$env:USERPROFILE\qwen4"; New-Item -ItemType Directory -Force $q | Out-Null
+$r = "https://github.com/ggml-org/llama.cpp/releases/download/b13597"; $cuda = "12.4"   # RTX 50 series: "13.5"
+curl.exe -L --fail -o "$q\1.zip" "$r/llama-b13597-bin-win-cuda-$cuda-x64.zip"
+curl.exe -L --fail -o "$q\2.zip" "$r/cudart-llama-bin-win-cuda-$cuda-x64.zip"
+Expand-Archive "$q\1.zip","$q\2.zip" -DestinationPath "$q\engine" -Force
+$m = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-IQ2_XXS"
+1..2 | ForEach-Object { $f = "Qwen4-35B-A3B-UD-IQ2_XXS-0000$_-of-00002.gguf"; Start-Process curl.exe -ArgumentList '-L','--fail','--retry','20','-C','-','-o',"`"$q\$f`"","$m/$f" }
+```
+
+   The two model files (11.9 and 11.5 GB) download in their own windows. When both windows have closed by themselves,
+   write `Start Qwen 4.cmd` to the person's Desktop with this one line and open it. They open it again after a restart:
+
+```bat
+"%USERPROFILE%\qwen4\engine\llama-server.exe" -m "%USERPROFILE%\qwen4\Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf" -a qwen4 --host 127.0.0.1 --port 18466 --jinja -np 1 -ngl 99 --n-cpu-moe 48 -c 32768 --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU --reasoning off --temp 0.7 --top-p 0.8 --top-k 20 --min-p 0.01 --presence-penalty 1.5 --sleep-idle-seconds 15
+```
+
+   It is ready when `http://127.0.0.1:18466/health` answers `ok`. For OpenCode, add this to
+   `%USERPROFILE%\.config\opencode\opencode.jsonc` (keep what is already there), then ask the person to close and open
+   OpenCode and pick **Qwen 4 (this PC)**:
+
+```json
+{"providers": {"local": {"name": "This PC", "package": "@opencode/ai/providers/openai-compatible", "settings": {"baseURL": "http://127.0.0.1:18466/v1", "timeout": false, "chunkTimeout": 300000}, "models": {"qwen4": {"name": "Qwen 4 (this PC)", "capabilities": {"tools": true, "input": ["text"], "output": ["text"]}, "limit": {"context": 32768, "input": 26000, "output": 4096}}}}}}
+```
+
 ## Never
 
 - Never delete projects, models or takes unless the person asks for exactly that.
