@@ -12,7 +12,7 @@
 //! ```
 
 use anyhow::{Context, Result, bail};
-use ingod_director::series::{FAILED_CHECKS, FAILED_CLIPS, PREVIOUS_ANSWER};
+use ingod_director::series::{FAILED_CHECKS, FAILED_CLIPS, FIRST_PROMPTS, PREVIOUS_ANSWER};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{fmt, fs, path::{Path, PathBuf}};
@@ -77,13 +77,19 @@ pub(super) fn answer(dir: &Path, step: &str, note: &str, messages: &Value) -> Re
     if answer.is_file() {
         fs::rename(&answer, dir.join("answer-not-used.json"))?;
     }
-    let problems: Vec<String> = retry
-        .and_then(|rest| rest.rsplit_once(FAILED_CHECKS))
-        // Good clip prompts are kept and only the failed ones go back, as a request of their own.
-        .or_else(|| request.rsplit_once(FAILED_CLIPS))
-        .map(|(_, list)| list.split("\n\n").next().unwrap_or_default())
-        .map(|list| list.split("\n- ").map(|line| line.trim_start_matches("- ").trim().to_owned()).collect())
-        .unwrap_or_default();
+    // Good clip prompts are kept and only the failed ones go back, as a request of their own.
+    let clips = || request.split_once(FIRST_PROMPTS).and_then(|(_, rest)| rest.rsplit_once(FAILED_CLIPS));
+    let failed = match retry {
+        Some(rest) => rest.rsplit_once(FAILED_CHECKS).map(|(text, list)| (text.to_owned(), list)),
+        None => clips().map(|(prompts, list)| (format!("{{\"prompts\": {prompts}}}"), list)),
+    };
+    let mut problems: Vec<String> = Vec::new();
+    if let Some((text, list)) = failed {
+        let list = list.split("\n\n").next().unwrap_or_default();
+        problems = list.split("\n- ").map(|line| line.trim_start_matches("- ").trim().to_owned()).collect();
+        // What failed stays in the file: an agent then edits one line instead of writing everything again.
+        fs::write(&answer, text)?;
+    }
     let note = match note.trim() {
         "" => String::new(),
         note => format!("\n**What the person asked to change:** {note}\n"),
@@ -151,17 +157,19 @@ mod tests {
         let retry = format!("one{PREVIOUS_ANSWER}{{}}{FAILED_CHECKS}- too short\n- no place\n\nSend the whole JSON again");
         let error = answer(dir.path(), "Script", "", &ask(&retry)).unwrap_err();
         assert_eq!(error.downcast_ref::<Waiting>().unwrap().problems, ["too short", "no place"]);
-        // The same request waits again: the bad answer is not used twice.
-        assert!(answer(dir.path(), "Script", "", &ask("one")).is_err());
+        assert_eq!(fs::read_to_string(dir.path().join("answer.json"))?, "{}", "there to be edited");
+        fs::write(dir.path().join("answer.json"), "{\"fixed\":1}")?;
+        assert_eq!(answer(dir.path(), "Script", "", &ask("one"))?, "{\"fixed\":1}");
         Ok(())
     }
 
     #[test]
     fn clips_that_go_back_say_what_is_wrong_with_them() {
         let dir = tempfile::tempdir().unwrap();
-        let again = format!("clips 1.1{FAILED_CLIPS}- Clip 1.1: no line\n- Clip 1.1: no name\n\nWrite these clips again");
+        let again = format!("clips 1.1{FIRST_PROMPTS}[1]{FAILED_CLIPS}- Clip 1.1: no line\n- Clip 1.1: no name\n\nWrite these clips again");
         let error = answer(dir.path(), "Clip prompts", "", &ask(&again)).unwrap_err();
         assert_eq!(error.downcast_ref::<Waiting>().unwrap().problems, ["Clip 1.1: no line", "Clip 1.1: no name"]);
+        assert_eq!(fs::read_to_string(dir.path().join("answer.json")).unwrap(), "{\"prompts\": [1]}");
     }
 
     #[test]

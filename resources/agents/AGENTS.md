@@ -105,11 +105,12 @@ suggest a small first try: 2 episodes of 30 to 45 seconds, vertical.
 {"op": "series_next", "series": 2, "brief": {"idea": "THE IDEA IN DETAIL", "episodes": 2, "min_minutes": 0.5, "max_minutes": 0.75, "language": "Thai", "template": ""}}
 ```
 
-`realistic` true is for a film with real-looking people; leave it out for cartoons.
+`realistic` true is for a film with real-looking people; leave it out for cartoons. `idea` starts with the person's own
+words, copied exactly (who is who, who does what), then what you add, all in their language.
 
 **2. Write what it asks for.** The answer has `waiting` true, a `task_file` and an `answer_file`. Read the whole task
 file, write your answer as JSON into the answer file, then run the command `series_next series=2`. It checks your answer. `problems`
-lists what is wrong: fix those lines and run it again. Keep going until `waiting` is false. The first round gives the
+lists what is wrong. Your answer stays in the file: fix those lines there and run it again. Keep going until `waiting` is false. The first round gives the
 story: tell it to the person in a few lines and ask what to change before you go on.
 
 **3. Make the pictures** of the people, places and things (uses the graphics card, so ask first):
