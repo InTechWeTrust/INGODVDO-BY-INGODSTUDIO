@@ -132,3 +132,15 @@ fn failed_preview_rename_is_nonfatal_and_stderr_keeps_draining() -> Result<()> {
     assert_eq!(text.matches("Preview unavailable").count(), 1);
     Ok(())
 }
+
+#[test]
+fn a_refused_turn_in_the_gpu_queue_is_a_passing_error() -> Result<()> {
+    let log = std::env::temp_dir().join(format!("{}.log", uuid::Uuid::new_v4()));
+    fs::write(&log, "lsplug.client.HoldError: gpu-hold refused: HTTP 500 b'group: model unloaded'")?;
+    let refused = queue_refused(&log);
+    fs::write(&log, "Error: out of memory")?;
+    let other = queue_refused(&log);
+    fs::remove_file(&log)?;
+    assert_eq!((refused, other), (true, false));
+    Ok(())
+}

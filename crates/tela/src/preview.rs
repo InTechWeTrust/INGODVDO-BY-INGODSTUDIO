@@ -67,12 +67,27 @@ pub(super) fn run(
     } else {
         wait(cmd.stderr(log))?
     };
+    if !status.success() && queue_refused(&stderr) {
+        return Err(TransientRenderError(QUEUE_REFUSED).into());
+    }
     ensure!(
         status.success(),
         "Tela failed ({status}): {}",
         log_tail(&stderr)
     );
     Ok(())
+}
+
+pub(super) const QUEUE_REFUSED: &str = "The GPU queue gave no turn";
+
+/// The GPU queue (llama-swap) answered with an error while it changed programs. Nothing was rendered,
+/// so the job is tried once more after a short pause.
+pub(super) fn queue_refused(log: &Path) -> bool {
+    let refused = log_tail(log).contains("gpu-hold refused");
+    if refused && !cfg!(test) {
+        thread::sleep(Duration::from_secs(5));
+    }
+    refused
 }
 
 #[derive(Default)]

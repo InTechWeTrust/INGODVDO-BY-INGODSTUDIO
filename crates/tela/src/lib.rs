@@ -177,18 +177,21 @@ impl Tela {
         cancelled: impl FnMut() -> Result<bool>,
     ) -> Result<serde_json::Value> {
         let work = self.workdir(work)?;
-        let out = work.join("diagnostic.json");
+        let (out, log) = (work.join("diagnostic.json"), work.join("doctor.log"));
         let mut cmd = launch::guard(&self.launcher, &self.command("doctor", device)?);
         cmd.args(["--json", "--device", "0"])
             .current_dir(&work)
             .stdin(Stdio::null())
             .stdout(File::create(&out)?)
-            .stderr(File::create(work.join("doctor.log"))?);
+            .stderr(File::create(&log)?);
         // Behind a GPU coordinator the check first waits its turn, however long another program renders;
         // the person can still cancel it.
         let limit = if self.launcher.as_os_str().is_empty() { 60 } else { 4 * 60 * 60 };
         let status = ingod_process::run(&mut cmd, Duration::from_secs(limit), cancelled)
             .context("Checking the graphics card")?;
+        if !status.success() && preview::queue_refused(&log) {
+            return Err(TransientRenderError(preview::QUEUE_REFUSED).into());
+        }
         let mut info: serde_json::Value =
             serde_json::from_str(&ingod_process::read_text(&out, 512 * 1024)?)
                 .context("Tela doctor did not return JSON")?;

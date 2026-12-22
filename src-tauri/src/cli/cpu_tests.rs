@@ -216,6 +216,32 @@ fn empty_queue_budget_and_legacy_profile_are_isolated() -> Result<()> {
 }
 
 #[test]
+fn waiting_ends_when_a_failed_clip_holds_the_rest_up() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let desktop = Desktop::open(dir.path().to_owned())?;
+    let series = call(&desktop, json!({"op": "create_series", "title": "Drama"}))?;
+    let episode = call(&desktop, json!({"op": "add_episode", "series": series, "title": "One"}))?.as_i64().unwrap();
+    let (first, next) = desktop.db(|s| {
+        let scene = s.add_scene(episode, "scene", "")?;
+        let spec = RenderSpec { prompt: "a cat".into(), ..Default::default() };
+        let first = s.add_shot(scene, "first", &spec, false)?;
+        let next = s.add_shot(scene, "next", &spec, true)?;
+        s.enqueue_episode(episode)?;
+        let claim = s.claim_ready("gpu", None, |_, _| Ok(()))?.unwrap();
+        assert_eq!(claim.job.shot_id, first);
+        s.fail(&claim.job, "the card went away")?;
+        Ok((first, next))
+    })?;
+    let answer = call(&desktop, json!({"op": "wait_episode", "episode": episode, "max_seconds": 60}))?;
+    assert_eq!((&answer["finished"], &answer["renders_left"]), (&json!(false), &json!(1)));
+    assert_eq!(answer["clips"][0]["clip"], first);
+    assert_eq!(answer["clips"][1]["clip"], next);
+    assert_eq!(answer["clips"][1]["state"], format!("waits for clip {first}"));
+    assert!(answer["do"].as_str().unwrap().contains(&format!("retry_job job={}", answer["clips"][0]["job"])), "{answer}");
+    Ok(())
+}
+
+#[test]
 fn a_clip_made_again_keeps_its_own_shape() -> Result<()> {
     let dir = tempfile::tempdir()?;
     let desktop = Desktop::open(dir.path().to_owned())?;

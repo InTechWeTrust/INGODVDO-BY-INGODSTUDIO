@@ -195,7 +195,26 @@ pub(crate) fn fix_clip(desktop: &Desktop, shot: Id, prompt: Option<String>, seco
     Ok(answer)
 }
 
-/// Follow an episode's renders until none is left or `limit` is over.
+/// Whether a clip still gets a take from the jobs in the queue. A clip that opens on the last
+/// picture of a failed clip waits for ever.
+fn coming(board: &Board, shot: Id) -> bool {
+    let Some(job) = board.jobs.iter().filter(|j| j.shot_id == shot).max_by_key(|j| j.id) else { return false };
+    match job.state.as_str() {
+        "running" | "cancel_requested" => true,
+        "queued" if job.blocked.as_deref() == Some("source_not_selected") => waits_for(board, shot).is_none_or(|source| coming(board, source)),
+        "queued" => true,
+        _ => false,
+    }
+}
+
+/// The clip whose last picture this one opens on.
+fn waits_for(board: &Board, shot: Id) -> Option<Id> {
+    let clips = || board.scenes.iter().flat_map(|s| &s.shots);
+    let source = clips().find(|s| s.id == shot)?.continues_from?;
+    clips().any(|s| s.id == source).then_some(source)
+}
+
+/// Follow an episode's renders until none is left, none can start any more, or `limit` is over.
 pub(crate) fn wait_episode(desktop: &Desktop, episode: Id, limit: Duration) -> Result<Value> {
     let started = Instant::now();
     let mut checked = false;
@@ -215,7 +234,7 @@ pub(crate) fn wait_episode(desktop: &Desktop, episode: Id, limit: Duration) -> R
                 cli::start_worker(desktop)?;
             }
         }
-        if open.is_empty() || started.elapsed() >= limit {
+        if open.iter().all(|j| !coming(&board, j.shot_id)) || started.elapsed() >= limit {
             return Ok(progress(desktop, &board, episode, open.len()));
         }
         std::thread::sleep(Duration::from_secs(2));
@@ -225,6 +244,8 @@ pub(crate) fn wait_episode(desktop: &Desktop, episode: Id, limit: Duration) -> R
 fn progress(desktop: &Desktop, board: &Board, episode: Id, open: usize) -> Value {
     let mut clips = Vec::new();
     let mut unmade = 0;
+    let mut failed = Vec::new();
+    let mut moving = false;
     for shot in board.scenes.iter().filter(|s| !s.skipped).flat_map(|s| &s.shots) {
         let job = board.jobs.iter().filter(|j| j.shot_id == shot.id).max_by_key(|j| j.id);
         let take: Option<&Take> = shot.selected_take.and_then(|id| shot.takes.iter().find(|t| t.id == id));
@@ -240,11 +261,16 @@ fn progress(desktop: &Desktop, board: &Board, episode: Id, open: usize) -> Value
                 _ => "not rendered",
             },
         });
+        if job.is_some_and(|j| j.state == "queued") && !coming(board, shot.id) {
+            line["state"] = json!(waits_for(board, shot.id).map_or("stuck".to_owned(), |clip| format!("waits for clip {clip}")));
+        }
+        moving |= coming(board, shot.id);
         if let Some(take) = take {
             line["take"] = json!(take.id);
             line["file"] = json!(desktop.file(&take.artifact).ok());
         }
         if let Some(job) = job.filter(|j| j.state == "failed") {
+            failed.push(format!("retry_job job={}", job.id));
             line["job"] = json!(job.id);
             line["error"] = json!(job.error);
         }
@@ -252,8 +278,11 @@ fn progress(desktop: &Desktop, board: &Board, episode: Id, open: usize) -> Value
     }
     json!({
         "finished": open == 0, "renders_left": open, "clips": clips,
-        "do": if open > 0 {
+        "do": if moving {
             format!("Still rendering. Run wait_episode episode={episode} again.")
+        } else if open > 0 {
+            format!("A clip failed and the clips after it wait for its last picture. Read its error, then run {} and wait_episode episode={episode} again.",
+                if failed.is_empty() { format!("enqueue_episode episode={episode}") } else { failed.join(" and ") })
         } else if unmade > 0 {
             "Read the error of every failed clip (render_log job=N). enqueue_episode renders what is not made yet.".to_owned()
         } else {
