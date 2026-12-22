@@ -138,7 +138,7 @@ fn sheet(ffmpeg: &Path, input: &Path, times: &[f64], dir: &Path, index: usize) -
         command.args(["-ss", &format!("{time:.3}"), "-i"]).arg(input);
     }
     let cells: String = (0..times.len())
-        .map(|i| format!("[{i}:v]trim=end_frame=1,setpts=PTS-STARTPTS,scale=480:480:force_original_aspect_ratio=decrease,pad=488:ih+8:4:4:black,setsar=1[f{i}];"))
+        .map(|i| format!("[{i}:v]trim=end_frame=1,setpts=PTS-STARTPTS,scale='if(gt(iw,ih),480,-2)':'if(gt(iw,ih),-2,600)',pad=iw+8:ih+8:4:4:black,setsar=1[f{i}];"))
         .collect();
     let names: String = (0..times.len()).map(|i| format!("[f{i}]")).collect();
     let rows = times.len().div_ceil(COLUMNS);

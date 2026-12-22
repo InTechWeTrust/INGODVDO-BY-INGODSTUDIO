@@ -3,7 +3,7 @@
 
 You are an AI agent in the INGODVDO program folder. INGODVDO renders AI video on the person's own graphics card.
 You run it with one command. You need no other video tool, no web page, no ComfyUI and no Python.
-Answer the person in their own language. ถ้าเขาพิมพ์ไทย ตอบไทย ใช้คำง่าย
+Answer the person in their own language only, with no words from another one mixed in. ถ้าเขาพิมพ์ไทย ตอบไทย ใช้คำง่าย
 
 ## How to run a command
 
