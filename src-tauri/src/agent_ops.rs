@@ -21,6 +21,10 @@ const PER_SHEET: usize = COLUMNS * ROWS;
 /// A sample clip longer than this is looked at in parts.
 const MAX_SHEETS: usize = 6;
 const SHORTEST_SHOT: f64 = 0.3;
+/// A shot longer than this shows more than its middle.
+const FRAME_EVERY: f64 = 4.0;
+/// Sheets are for reading now; they go after this many days.
+const KEEP_DAYS: u64 = 3;
 
 /// A clip as contact sheets, with the time of every frame. A take shows even steps through the
 /// clip; a file the person brought shows the middle of each of its shots, and the words if a
@@ -40,12 +44,11 @@ pub(crate) fn look(desktop: &Desktop, take: Option<Id>, file: Option<String>, fr
     let times: Vec<f64> = if shots.is_empty() {
         steps(seconds)
     } else {
-        shots.iter().map(|(start, end)| (start + end) / 2.0).filter(|t| *t >= from).collect()
+        shots.iter().flat_map(|&(start, end)| inside(start, end)).filter(|t| *t >= from).collect()
     };
     ensure!(!times.is_empty(), "Nothing after {from:.0} s; the clip is {seconds:.1} s long");
 
-    let dir = desktop.work("cache")?.join(format!("look-{}", uuid::Uuid::new_v4()));
-    fs::create_dir_all(&dir)?;
+    let dir = sheets_folder(desktop)?;
     let mut sheets = Vec::new();
     for (index, part) in times.chunks(PER_SHEET).take(MAX_SHEETS).enumerate() {
         let picture = sheet(&ffmpeg, &input, part, &dir, index)?;
@@ -68,9 +71,30 @@ pub(crate) fn look(desktop: &Desktop, take: Option<Id>, file: Option<String>, fr
         };
     }
     if shown < times.len() {
-        answer["more"] = json!(format!("Only the first {shown} shots are shown; run look again with \"from\": {:.1}", times[shown] - 0.01));
+        answer["more"] = json!(format!("Only the first {shown} frames are shown; run look again with \"from\": {:.1}", times[shown] - 0.01));
     }
     Ok(answer)
+}
+
+/// A new folder for one look, after clearing the old ones.
+fn sheets_folder(desktop: &Desktop) -> Result<PathBuf> {
+    let root = desktop.temp.join("look");
+    fs::create_dir_all(&root)?;
+    for old in fs::read_dir(&root)?.flatten() {
+        let age = old.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok());
+        if age.is_some_and(|age| age > Duration::from_secs(KEEP_DAYS * 86_400)) {
+            fs::remove_dir_all(old.path()).ok();
+        }
+    }
+    let dir = root.join(uuid::Uuid::new_v4().simple().to_string()[..8].to_owned());
+    fs::create_dir_all(&dir)?;
+    Ok(dir)
+}
+
+/// The moments shown of one shot: its middle, or evenly spread over a long one.
+fn inside(start: f64, end: f64) -> Vec<f64> {
+    let count = (((end - start) / FRAME_EVERY).ceil() as usize).clamp(1, 4);
+    (0..count).map(|i| start + (end - start) * (i as f64 + 0.5) / count as f64).collect()
 }
 
 fn round(seconds: f64) -> f64 {
@@ -248,6 +272,8 @@ mod tests {
         let printed = "frame:0 pts:1 pts_time:2.5\nlavfi.scene_score=0.5\nframe:1 pts:2 pts_time:2.6\nframe:2 pts:3 pts_time:6\nframe:3 pts:9 pts_time:9.9\n";
         assert_eq!(split(printed, 10.0), [(0.0, 2.5), (2.5, 6.0), (6.0, 10.0)]);
         assert_eq!(split("", 4.0), [(0.0, 4.0)]);
+        assert_eq!(inside(2.0, 4.0), [3.0]);
+        assert_eq!(inside(0.0, 12.0), [2.0, 6.0, 10.0]);
     }
 
     #[test]

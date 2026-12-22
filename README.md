@@ -485,6 +485,7 @@ The first two are INGODVDO's own and ship with the app (sources in `skills\`, `.
 - **Multi-track timeline:** trims, speed, layers, audio fades, subtitles and MP4 export.
 - **Model library:** links to each model's own download page, sorts the files you drop in the Models folder into place (checked by size, small files by SHA-256) and shows their licenses.
 - **White/blue and dark themes**, Thai and English.
+- **Series in episodes** from an idea, a sample clip, a novel or script, or one of 217 story templates (the Story templates page: by category, searchable). Your own agent, such as OpenCode, writes the story, makes the character pictures, renders, looks at the result and fixes the bad clips; the app checks every step and remembers the story between episodes.
 - **CLI / headless:** scripts and external agents send JSON and share the desktop queue.
 
 ### Scripts and external agents

@@ -111,7 +111,12 @@ Give a goal, an idea or an existing novel or script, and the app writes a series
 | `series_episode` | `series`, `number`, `import` (default `true`), `fresh` · steps 2–5 of one episode; episode n needs the memory of episode n-1. A kept `script.json` / `prompts.json` (hand edits too) is used again once it passes the checks, and the same plan is not imported twice; `fresh: true` writes everything again |
 | `series_run` | `series`, `brief`, `import` · the bible, then every episode |
 | `series_status` | `series` · how far it has got and how many pictures are still missing |
-| `series_templates` | `category` (`drama`, `comic`, `mv`, `ad`, `game`, `pet`, `talking`, `other`), `query` (words), both optional · the 217 built-in series templates; full list in [SERIES-TEMPLATES.md](SERIES-TEMPLATES.md) |
+| `series_templates` | `category` (`drama`, `comic`, `mv`, `ad`, `game`, `pet`, `talking`, `other`), `query` (words), `id` (one template in full), all optional · the 217 built-in series templates; see the app's Story templates page or [SERIES-TEMPLATES.md](SERIES-TEMPLATES.md) |
+| `series_next` | `series`, `brief` (starts a new story), `again` (an episode to write anew), `note` (what to change) · an agent outside the app writes instead of the app's brain, one step per call. The answer names a `task_file` to read and an `answer_file` to write JSON to; call it again after that. What fails the checks comes back in `problems` |
+| `series_pictures` | `series`, `again` (names to redo), `max_seconds` · make the missing pictures of people, places and props on this PC and save them under their names; call it until `left` is 0. Uses H3 Image when installed, else the video model |
+| `wait_episode` | `episode`, `max_seconds` · follow an episode's renders: state, take and file of every clip |
+| `look` | `take` or `file`, `from` · a clip as contact sheets with the time of every frame; for a sample file also its cuts, and its words when a speech-to-text model is installed |
+| `fix_clip` | `clip`, `prompt`, `seconds`, `why` · make a bad clip again with a new prompt or length, or another try of the same prompt |
 
 `brief`: `goal`, `idea`, `source` (text) or `source_file` (a UTF-8 text file), `episodes` (1–30), `min_minutes`, `max_minutes` (e.g. 2 and 3), `language` (blank = Thai), `film_language` (an installed film-language skill, or blank), `template` (a series template id; its episodes and length fill what you leave at zero). At least one of goal, idea, source or template is needed. The frame shape comes from the project; saved character, place and prop pictures are used by their names.
 

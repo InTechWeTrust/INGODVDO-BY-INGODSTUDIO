@@ -3,7 +3,8 @@
 //! The pictures a series needs (people, places, props), made on this PC and saved in the project
 //! under the names the prompts use. H3 Image draws them when its model is here; without it the
 //! video model renders three still seconds and the middle frame becomes the picture, so the four
-//! video files are enough for a whole series.
+//! video files are enough for a whole series. Another look of a person (a uniform, a younger self)
+//! is drawn from that person's own picture, so the face stays the same.
 
 use super::{folder, load, save};
 use crate::desktop::Desktop;
@@ -46,12 +47,24 @@ pub(crate) fn make(desktop: &Desktop, series: Id, again: &[String], limit: Durat
             wanted.push(picture.clone());
         }
     }
+    let mut later = 0;
     for (kind, name, prompt) in wanted {
         if making.iter().any(|m| m.name == name) {
             continue;
         }
+        let main = match main_look(&bible, &name) {
+            None => None,
+            Some(main) => match newest(desktop, series, main)? {
+                Some(picture) if !again.iter().any(|n| n.trim() == main) => Some(picture),
+                // Its main picture comes first; the next call queues this one.
+                _ => {
+                    later += 1;
+                    continue;
+                }
+            },
+        };
         ensure!(!prompt.trim().is_empty(), "\"{name}\" has no picture_prompt in bible.json; write one there, in English");
-        let spec = spec(desktop, &kind, &prompt, &brief.aspect)?;
+        let spec = spec(desktop, &kind, &prompt, &brief.aspect, main)?;
         let job = crate::studio::submit(desktop, None, Some(&name), &spec)?;
         making.push(Making { kind, name, job });
         save(&list, &making)?;
@@ -78,7 +91,7 @@ pub(crate) fn make(desktop: &Desktop, series: Id, again: &[String], limit: Durat
         making.retain(|m| m.job != item.job);
         save(&list, &making)?;
     }
-    let left = making.len();
+    let left = making.len() + later;
     Ok(json!({
         "saved": saved, "failed": failed, "left": left,
         "do": if left > 0 {
@@ -91,20 +104,41 @@ pub(crate) fn make(desktop: &Desktop, series: Id, again: &[String], limit: Durat
     }))
 }
 
+/// The person or place that `name` is another look of.
+fn main_look<'a>(bible: &'a Bible, name: &str) -> Option<&'a str> {
+    let people = bible.characters.iter().map(|c| (&c.name, &c.variants));
+    let places = bible.places.iter().map(|p| (&p.name, &p.variants));
+    people.chain(places).find(|(_, looks)| looks.iter().any(|v| v.name == name)).map(|(main, _)| main.as_str())
+}
+
+/// The newest saved picture under this name (the list comes newest first).
+fn newest(desktop: &Desktop, series: Id, name: &str) -> Result<Option<String>> {
+    Ok(desktop.db(|s| s.assets(series))?.into_iter().find(|a| a.title == name).map(|a| a.path))
+}
+
 /// What to render for one picture: H3 Image when it is ready, else a still three-second clip.
-fn spec(desktop: &Desktop, kind: &str, prompt: &str, aspect: &str) -> Result<RenderSpec> {
+/// `main` is the picture this look is drawn from.
+fn spec(desktop: &Desktop, kind: &str, prompt: &str, aspect: &str, main: Option<String>) -> Result<RenderSpec> {
     let (width, height) = match (kind, aspect) {
         ("character", _) | ("location", "wide") => (1280, 720),
         ("location", "vertical") => (720, 1280),
         _ => (720, 720),
     };
-    let still = RenderSpec { mode: Mode::Still, prompt: prompt.trim().to_owned(), width, height, ..RenderSpec::default() };
+    let prompt = match (&main, kind) {
+        (None, _) => prompt.trim().to_owned(),
+        (Some(_), "character") => format!(
+            "The person in <Picture 1>: the same face, facial structure, age and build, now with a new look. {}",
+            prompt.trim()
+        ),
+        (Some(_), _) => format!("The place in <Picture 1>, with the same walls, layout and fixed things. {}", prompt.trim()),
+    };
+    let still = RenderSpec { mode: Mode::Still, prompt, width, height, references: main.into_iter().collect(), ..RenderSpec::default() };
     if !cfg!(test) && crate::setup::can_render(desktop, &still).is_ok() {
         return Ok(still);
     }
     let clip = RenderSpec {
         mode: Mode::TextVideo,
-        prompt: format!("{} The picture holds perfectly still like a photograph: locked-off camera, nobody moves, nothing changes.", prompt.trim()),
+        prompt: format!("{} The picture holds perfectly still like a photograph: locked-off camera, nobody moves, nothing changes.", still.prompt),
         seconds: STILL_SECONDS,
         audio: Audio::Silent,
         ..still
