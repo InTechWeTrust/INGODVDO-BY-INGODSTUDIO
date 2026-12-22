@@ -57,7 +57,7 @@ until `ready` is true.** Each step that is not ok has `run`: the exact command t
 5. Wait for it. This also starts the render when the INGODVDO window is closed. Use your job number:
 
 ```powershell
-& "{CLI}" wait_job job=1 max_seconds=90
+& "{CLI}" wait_job job=1 max_seconds=50
 ```
 
    `finished` false means it is still working: run the same command again, as many times as it takes. The first clip is
@@ -122,13 +122,13 @@ file again for that. The first round gives the story: tell it to the person in a
 you go on. A change is an edit of the lines it touches in `story_file`, not a new file.
 
 **3. Make the pictures** of the people, places and things (uses the graphics card, so ask first):
-`series_pictures series=2 max_seconds=90`, again and again until `left` is 0. Look at each picture. The same picture is
+`series_pictures series=2 max_seconds=50`, again and again until `left` is 0. Look at each picture. The same picture is
 what keeps a face the same in every clip, so redo a bad one now: `series_pictures series=2 again=NAME`.
 
 **4. Write an episode:** `series_next series=2` until it says the episode is written and in the project. It gives the
 `episode` id.
 
-**5. Render** (ask first): `enqueue_episode episode=3`, then `wait_episode episode=3 max_seconds=90` until `finished` is
+**5. Render** (ask first): `enqueue_episode episode=3`, then `wait_episode episode=3 max_seconds=50` until `finished` is
 true. A clip takes minutes, an episode can take hours on a small card: say so. The person can leave it running.
 
 **6. Look at every clip yourself:** `look take=N`, open the picture. Then tell the person honestly which clips are good

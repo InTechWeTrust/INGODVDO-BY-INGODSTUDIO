@@ -537,6 +537,9 @@ fn operation_name(argument: &std::ffi::OsStr) -> Option<&str> {
     argument.to_str().filter(|name| !name.is_empty() && name.bytes().all(|b| b.is_ascii_lowercase() || b == b'_' || b.is_ascii_digit()))
 }
 
+/// How long a waiting command waits when nothing is said: under the minute many agents give a command.
+const WAIT_SECONDS: u64 = 50;
+
 /// No request has this field, so the answer to `--help` is the list of those it does have.
 const HELP: &str = "--help";
 
@@ -857,10 +860,10 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
         Request::Look { take, file, from } => crate::agent_ops::look(desktop, take, file, from),
         Request::FixClip { clip, prompt, seconds, why } => crate::agent_ops::fix_clip(desktop, clip, prompt, seconds, &why),
         Request::WaitEpisode { episode, max_seconds } => {
-            crate::agent_ops::wait_episode(desktop, episode, std::time::Duration::from_secs(max_seconds.unwrap_or(90).clamp(5, 900)))
+            crate::agent_ops::wait_episode(desktop, episode, std::time::Duration::from_secs(max_seconds.unwrap_or(WAIT_SECONDS).clamp(5, 900)))
         }
         Request::SeriesPictures { series, again, max_seconds } => {
-            crate::series::pictures::make(desktop, series, &again, std::time::Duration::from_secs(max_seconds.unwrap_or(90).clamp(5, 900)))
+            crate::series::pictures::make(desktop, series, &again, std::time::Duration::from_secs(max_seconds.unwrap_or(WAIT_SECONDS).clamp(5, 900)))
         }
         Request::SeriesTemplates { category, query, id } => match id {
             Some(id) => encode(ingod_director::series::templates::find(&id)?),
