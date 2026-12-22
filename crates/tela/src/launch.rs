@@ -13,7 +13,7 @@ pub fn launcher(configured: &str) -> Result<PathBuf> {
         ]
         .into_iter()
         .map(PathBuf::from)
-        .find(|path| path.is_file())
+        .find(|path| path.is_file() && venv_starts(path))
         .unwrap_or_default());
     }
     let path = selected_file(file, "lsplug")?;
@@ -23,6 +23,18 @@ pub fn launcher(configured: &str) -> Result<PathBuf> {
         "Expected lsplug.exe"
     );
     Ok(path)
+}
+
+/// A venv's program needs the Python the venv was made from. In another Windows account on the same
+/// PC that Python can sit in a profile this account may not open; then Tela runs directly.
+pub(crate) fn venv_starts(program: &Path) -> bool {
+    let Some(venv) = program.parent().and_then(Path::parent) else { return false };
+    std::fs::read_to_string(venv.join("pyvenv.cfg"))
+        .ok()
+        .and_then(|cfg| {
+            cfg.lines().filter_map(|line| line.split_once('=')).find(|(key, _)| key.trim() == "home").map(|(_, home)| PathBuf::from(home.trim()))
+        })
+        .is_some_and(|home| home.join("python.exe").is_file())
 }
 
 // Build the wrapper only at the launch boundary. Warm payloads always see native arguments.

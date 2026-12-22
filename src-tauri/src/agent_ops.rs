@@ -157,7 +157,7 @@ fn sheet(ffmpeg: &Path, input: &Path, times: &[f64], dir: &Path, index: usize) -
 /// prompt gets another try with a new seed), and the render goes into the queue.
 pub(crate) fn fix_clip(desktop: &Desktop, shot: Id, prompt: Option<String>, seconds: Option<u16>, why: &str) -> Result<Value> {
     let episode = desktop.db(|s| s.shot_episode(shot))?;
-    let series = desktop.db(|s| s.episode_series(episode))?;
+    // The clip keeps its own width and height: a Studio clip may be vertical in a wide project.
     let mut spec = desktop.db(|s| s.shot_spec(shot))?;
     let prompt = prompt.map(|p| p.trim().to_owned()).filter(|p| !p.is_empty());
     if let Some(prompt) = prompt {
@@ -173,7 +173,6 @@ pub(crate) fn fix_clip(desktop: &Desktop, shot: Id, prompt: Option<String>, seco
     if let Some(seconds) = seconds {
         spec.seconds = seconds;
     }
-    let spec = cli::project_sized(desktop, series, serde_json::to_value(&spec)?)?;
     crate::setup::can_render(desktop, &spec)
         .context("Not sent: this PC is not ready to render yet. Run setup, finish its steps, then send this again")?;
     let board = desktop.db(|s| s.board(Some(episode)))?;

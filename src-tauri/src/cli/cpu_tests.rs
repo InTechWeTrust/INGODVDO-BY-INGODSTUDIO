@@ -216,6 +216,22 @@ fn empty_queue_budget_and_legacy_profile_are_isolated() -> Result<()> {
 }
 
 #[test]
+fn a_clip_made_again_keeps_its_own_shape() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let desktop = Desktop::open(dir.path().to_owned())?;
+    let spec = json!({"mode": "text_video", "prompt": "a cat rides a motorcycle", "width": 720, "height": 1280, "seconds": 3});
+    call(&desktop, json!({"op": "studio_submit", "title": "cat", "spec": spec}))?;
+    let recent = call(&desktop, json!({"op": "studio_recent"}))?;
+    let clip = recent[0]["job"]["shot_id"].clone();
+    call(&desktop, json!({"op": "fix_clip", "clip": clip, "why": "it floats", "prompt": "a cat sits firmly on a motorcycle"}))?;
+    let jobs = desktop.db(|s| s.jobs())?;
+    let again = jobs.iter().max_by_key(|job| job.id).unwrap();
+    assert_eq!((jobs.len(), again.spec.width, again.spec.height), (2, 720, 1280));
+    assert!(again.spec.prompt.contains("firmly"));
+    Ok(())
+}
+
+#[test]
 fn offline_cli_has_no_llm_dependency() -> Result<()> {
     let request =
         json!({"op":"studio_prompt","offline":true,"idea":"<Picture 1> ท้องฟ้า","seconds":3});

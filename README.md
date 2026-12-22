@@ -187,7 +187,7 @@ https://github.com/user-attachments/assets/562d7781-8634-4d60-b513-8216da2b058c
 
 1. รันตัวติดตั้ง ใช้โฟลเดอร์ที่ให้มาได้เลย (ไดรฟ์นั้นควรเป็น SSD ที่ว่างอย่างน้อย 70 GB ถ้าไม่พอค่อยเลือกไดรฟ์อื่น) ตัวติดตั้งดาวน์โหลด runtime ให้เอง
 2. โหลดโมเดลจากลิงก์ในหัวข้อ **โมเดล** ด้านบน (ขั้นต่ำ 4 ไฟล์สำหรับวิดีโอ) วางในโฟลเดอร์ Models แล้วกด **สแกนใหม่** ในหน้าโมเดล ถ้าใช้เสียงด้วย กด **ถัดไป** ให้แอปโหลด runtime ของ VoxCPM2
-3. ติดตั้ง FFmpeg ด้วย `winget install --id Gyan.FFmpeg -e` แอปหาเจอเอง (ถ้าวางไว้ที่อื่น เลือกไฟล์ใน **ตั้งค่า**)
+3. ติดตั้ง FFmpeg ด้วย `winget install --id Gyan.FFmpeg -e` แอปหาเจอเอง (ถ้า winget เออเรอร์ โหลด zip จาก [GitHub ของผู้ทำ](https://github.com/GyanD/codexffmpeg/releases) แตกไฟล์ แล้วเลือกไฟล์ใน **ตั้งค่า**)
 4. แอปตรวจรุ่นใหม่จาก GitHub ทุกครั้งที่เปิด ไฟล์อัปเดตมีลายเซ็น
 
 ถ้าขั้นดาวน์โหลด runtime ไม่เสร็จ (เช่นเน็ตหลุด) กด **ตั้งค่า → ติดตั้ง runtime ให้อัตโนมัติ**
@@ -393,7 +393,7 @@ A 60-second sample made with INGODVDO by the Ingodstudio team (plays on this pag
 3. The installer downloads about 0.8 GB of runtimes by itself, each file pinned by SHA-256: the official Tela 0.5.26 build
    (cu134 or cu128 to match the driver), Basalt for GODO and the Bandit v2 sound splitter (no Python). If a step did not
    finish, use **Settings → Install the runtimes for me**.
-4. Set FFmpeg/FFprobe in **Settings**.
+4. Install FFmpeg with `winget install --id Gyan.FFmpeg -e`; the app finds it. If winget fails, unpack a zip from [its maker's GitHub](https://github.com/GyanD/codexffmpeg/releases) and pick the files in **Settings**.
 5. The app checks GitHub for a newer version on every start. Updates are signed and verified before they install.
 
 #### Everything stays in the program folder

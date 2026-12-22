@@ -18,7 +18,21 @@ const GUIDE: &str = include_str!("../../resources/agents/AGENTS.md");
 const GUIDE_MARK: &str = "<!-- INGODVDO writes this file";
 const CLAUDE: &str = "<!-- INGODVDO writes this file: Claude reads CLAUDE.md, the guide is in AGENTS.md. -->\n@AGENTS.md\n";
 const CLI_NAME: &str = "ingodvdo-cli.cmd";
-const FFMPEG_GET: &str = "winget install --id Gyan.FFmpeg -e --source winget";
+/// Gyan's own build on GitHub, the file winget installs. winget itself fails in a new Windows account
+/// ("source data is missing") and gyan.dev gave 40 KB/s, so an agent loads this one directly.
+const FFMPEG_ZIP: &str = "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip";
+const FFMPEG_SHA256: &str = "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd";
+
+/// One PowerShell line: download, check, unpack into the program's own runtime folder. No admin.
+fn ffmpeg_get(program: &Path) -> String {
+    let to = program.join("runtime").join("ffmpeg").display().to_string().replace('\'', "''");
+    format!(
+        "$z=\"$env:TEMP\\ffmpeg.zip\"; $n=\"$env:TEMP\\ffmpeg-new\"; curl.exe -L --fail --retry 10 -o $z {FFMPEG_ZIP}; \
+         if ((Get-FileHash $z).Hash -ne '{FFMPEG_SHA256}') {{ throw 'The download is damaged: run this again' }}; \
+         Expand-Archive $z $n -Force; New-Item -ItemType Directory -Force '{to}' | Out-Null; \
+         Copy-Item \"$n\\*\\*\" '{to}' -Recurse -Force; Remove-Item $z, $n -Recurse -Force"
+    )
+}
 
 /// FFmpeg and FFprobe side by side: where winget, scoop, choco and by-hand installs put them, and
 /// PATH. A shell opened before the install has an old PATH, so the winget folders are read directly.
@@ -182,8 +196,8 @@ pub(crate) fn check(desktop: &Desktop) -> Result<Value> {
         json!({"id": "ffmpeg", "ok": true, "what": settings.ffmpeg_binary})
     } else {
         json!({"id": "ffmpeg", "ok": false, "ask_first": true,
-            "what": "FFmpeg is missing: it writes the MP4 files. Free (GPL build by Gyan, https://www.gyan.dev/ffmpeg/builds/), about 0.1 GB. INGODVDO finds it by itself after the install.",
-            "run": FFMPEG_GET})
+            "what": "FFmpeg is missing: it writes the MP4 files. Free (GPL build by Gyan, https://github.com/GyanD/codexffmpeg), about 0.1 GB. INGODVDO finds it by itself after this command.",
+            "run": env::current_exe().ok().as_deref().and_then(Path::parent).map(ffmpeg_get)})
     });
 
     let missing: Vec<&Needed> = files.iter().filter(|file| !file.installed).collect();
@@ -288,6 +302,12 @@ fn guide(cli: &Path, workspace: &Path, skills: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_ffmpeg_command_lands_where_the_app_looks() {
+        let run = ffmpeg_get(Path::new("C:\\Users\\O'Neil\\INGODVDO\\app"));
+        assert!(run.contains("'C:\\Users\\O''Neil\\INGODVDO\\app\\runtime\\ffmpeg'") && run.contains(FFMPEG_SHA256) && !run.contains('\n'));
+    }
 
     #[test]
     fn agent_files_are_written_once_and_never_over_the_persons_own() -> Result<()> {

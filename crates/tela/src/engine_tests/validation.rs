@@ -323,6 +323,24 @@ fn watchdog_uses_combined_log_lengths_and_throttles_repeated_polls() -> Result<(
 }
 
 #[test]
+fn a_queue_program_whose_python_is_out_of_reach_is_left_out() -> Result<()> {
+    let dir = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+    let (venv, home) = (dir.join("venv"), dir.join("python"));
+    fs::create_dir_all(venv.join("Scripts"))?;
+    fs::create_dir_all(&home)?;
+    let program = venv.join("Scripts").join("lsplug.exe");
+    fs::write(&program, b"never run")?;
+    let without_cfg = launch::venv_starts(&program);
+    fs::write(venv.join("pyvenv.cfg"), format!("home = {}\nversion = 3.14\n", home.display()))?;
+    let without_python = launch::venv_starts(&program);
+    fs::write(home.join("python.exe"), b"never run")?;
+    let complete = launch::venv_starts(&program);
+    fs::remove_dir_all(&dir)?;
+    assert_eq!((without_cfg, without_python, complete), (false, false, true));
+    Ok(())
+}
+
+#[test]
 fn launcher_accepts_a_canonical_named_file_without_running_it() -> Result<()> {
     let dir = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
     fs::create_dir(&dir)?;
