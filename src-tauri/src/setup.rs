@@ -230,7 +230,7 @@ pub(crate) fn check(desktop: &Desktop) -> Result<Value> {
     let mut answer = json!({
         "ready": ready,
         "next": match next {
-            None => "Everything is in place. Make a clip: see AGENTS.md, part 2.".to_owned(),
+            None => "Everything is in place. Make a clip: see AGENTS.md, part 2. Write to the person in their own language (ถ้าเขาพิมพ์ไทย ตอบไทย).".to_owned(),
             Some(step) => format!("Do step \"{}\": {}", step["id"].as_str().unwrap_or_default(), step["what"].as_str().unwrap_or_default()),
         },
         "steps": steps,
@@ -423,6 +423,9 @@ mod tests {
         let guide = fs::read_to_string(root.join("AGENTS.md"))?;
         assert!(guide.starts_with(GUIDE_MARK) && !guide.contains("{CLI}") && !guide.contains("{ROOT}") && !guide.contains("{SKILLS}"));
         assert!(guide.contains(CLI_NAME));
+        // A colon and a space inside the description would break the skill's YAML.
+        let about = SKILL.lines().find_map(|line| line.strip_prefix("description: ")).unwrap();
+        assert!(!about.contains(": ") && about.contains("ตอบไทย") && about.len() < 1024);
         assert_eq!(fs::read_to_string(root.join("CLAUDE.md"))?, "my own notes");
         assert!(fs::read_to_string(root.join(CLI_NAME))?.contains("--cli %*"));
         fs::write(root.join("AGENTS.md"), format!("{GUIDE_MARK} older"))?;

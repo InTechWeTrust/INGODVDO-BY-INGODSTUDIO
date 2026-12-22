@@ -274,7 +274,7 @@ The PC freezes while it renders? Say "fit the app to this PC": the agent runs `t
 knows INGODVDO too: the app puts one small skill in `.agents\skills\ingodvdo` (and in `.claude\skills` when `.claude` exists) in your user
 folder; uninstalling removes it.
 
-Agents: tell the person what you will install (about 33 MB, then about 0.8 GB of runtimes) and that the app's license is
+Agents: write to the person in their own language (ถ้าเขาพิมพ์ไทย ตอบไทย). Tell the person what you will install (about 33 MB, then about 0.8 GB of runtimes) and that the app's license is
 [BUSL-1.1](LICENSE), wait for their yes, then run these three commands in PowerShell. Setup is silent and takes a few minutes;
 Windows may ask the person once to allow the Microsoft Visual C++ Redistributable. Install into the default folder below; do not offer other folders.
 Only when C: has less than 70 GB free, use another SSD: add `/D=E:\INGODVDO` after `/S` (last, no quotes) and read the guide from there.
