@@ -41,7 +41,10 @@
 - จากคลิปตัวอย่าง: *ชอบคลิปนี้ "C:\Users\...\คลิป.mp4" อยากได้ละครแนวประมาณนี้ 2 ตอน แต่งเรื่องใหม่ให้*
 - จากแม่แบบ: เปิดแอป → **แม่แบบเรื่อง** → เลือกเรื่อง → **คัดลอกคำสั่งไปวางใน OpenCode**
 - แก้งานที่เสีย: *คลิปที่ 3 มือเพี้ยน ทำใหม่ให้หน่อย*
-- เครื่องค้างหรือช้า: *แอปเออเรอร์แบบนี้ … ปรับให้เข้ากับเครื่องนี้ที*
+- เครื่องค้างหรือช้า: *เรนเดอร์ทีไรคอมค้าง ปรับแอปให้เข้ากับเครื่องนี้ที* (เอเจนต์ใช้คำสั่ง `tune` ลดการใช้การ์ดจอและแรมลงทีละขั้น)
+
+เปิดแชตใหม่ก็สั่งต่อได้ ไม่ต้องบอกใหม่ว่า INGODVDO คืออะไร แอปวางสกิลเล็กๆ ไว้ที่ `.agents\skills\ingodvdo` (และ `.claude\skills` ถ้ามีโฟลเดอร์ `.claude`)
+ในโฟลเดอร์ผู้ใช้ให้ ถอนแอปแล้วสกิลนี้หายไปด้วย
 
 ### 🧠 โมเดล: โหลดเองจากหน้าเว็บ วางในโฟลเดอร์เดียว
 
@@ -267,6 +270,9 @@ People: open [OpenCode](https://opencode.ai), or another agent that can run comm
 With the app already installed: **Settings → Copy message**. Free OpenCode models we saw finish the work: **Muse Ember 1.1 Free** (fast)
 and **DeepSeek V4.1 Flash Free** (thinks longer). Then ask in plain words: a two-episode drama from an idea, a story like a clip on
 your disk (give its path), a template from the app's **Story templates** page, or "clip 3 has a bad hand, make it again".
+The PC freezes while it renders? Say "fit the app to this PC": the agent runs `tune`, which lowers VRAM and RAM use one step at a time. A new chat
+knows INGODVDO too: the app puts one small skill in `.agents\skills\ingodvdo` (and in `.claude\skills` when `.claude` exists) in your user
+folder; uninstalling removes it.
 
 Agents: tell the person what you will install (about 33 MB, then about 0.8 GB of runtimes) and that the app's license is
 [BUSL-1.1](LICENSE), wait for their yes, then run these three commands in PowerShell. Setup is silent and takes a few minutes;

@@ -18,6 +18,7 @@ $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 | Operation | Fields and result |
 |---|---|
 | `setup` | What this PC still needs before the first render: `ready`, `next`, `steps` (each open one has `run`, the command that fixes it) and `can_make`, the longest clip that fits. Downloaded model files are put in place. |
+| `tune` | `to`: `lighter` (default) or `auto`. For a PC that freezes while it renders: works out a VRAM/RAM budget one step lighter for this PC, saves it, and answers with the old and new values and the longest clip that still fits. `auto` goes back to automatic. |
 | `workspace`, `runtime_status`, `doctor`, `get_settings` | Workspace location, device and engine status, Tela diagnostics (runs Tela on the GPU for about a minute) or settings. |
 | `save_settings` | Full `settings` object. Read existing settings before modifying. |
 | `board`, `assets` | Optional `episode` for board; `series` for assets. |
@@ -29,7 +30,7 @@ $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 | `import_episode`, `save_shot`, `import_asset` | A `series` and `plan`; a `shot`, `spec` and `revision` (the clip's `spec_revision` from `board`, so an edit made meanwhile is never overwritten); or a `series`, `title`, `kind` (`character`, `location`, `prop`, `keyframe`, `media`) and absolute `file`. Character and prop pictures may have any background colour. |
 | `studio_submit`, `studio_recent`, `studio_import_take` | `spec` for new jobs, optional `episode` and `title`; import accepts a previously rendered INGODVDO MP4/PNG in `file`. |
 | `delete_item` | `kind` (`take`, `clip`, `episode`, `film`, `asset`) and `id`. Deletes as the app's delete button does: deleting a take removes its studio job too; files are parked for recovery (`recovery_path`). |
-| `enqueue`, `enqueue_episode`, `enqueue_batch`, `enqueue_derived` | Queue a shot, selected `shots`, or a derivative from an existing `take` (`mode` `relay_vsr`). `enqueue_episode` renders every clip without a usable take: none chosen, out of date, or reviewed as needs fix; takes waiting for review are left alone. `run` is the CLI equivalent of `--headless`. |
+| `enqueue`, `enqueue_episode`, `enqueue_batch`, `enqueue_derived` | Queue a shot, selected `shots`, or a derivative from an existing `take` (`mode` `relay_vsr`). `enqueue_episode` answers `queued` (how many) and `do` (what next), and names every episode's id when the id is wrong; it renders every clip without a usable take: none chosen, out of date, or reviewed as needs fix; takes waiting for review are left alone. `run` is the CLI equivalent of `--headless`. |
 | `render_log`, `cancel_job`, `retry_job` | `job`. |
 | `wait_job` | `job`, `max_seconds` (optional, up to 900): waits until the render finishes and returns its state and take; call again while `finished` is false. |
 | `skills_list`, `skill_read` | none; `name` and optional `file`: the installed skills and their text. |
@@ -110,7 +111,7 @@ Give a goal, an idea or an existing novel or script, and the app writes a series
 | `series_bible` | `series`, `brief` · step 1 only |
 | `series_episode` | `series`, `number`, `import` (default `true`), `fresh` · steps 2–5 of one episode; episode n needs the memory of episode n-1. A kept `script.json` / `prompts.json` (hand edits too) is used again once it passes the checks, and the same plan is not imported twice; `fresh: true` writes everything again |
 | `series_run` | `series`, `brief`, `import` · the bible, then every episode |
-| `series_status` | `series` · how far it has got and how many pictures are still missing |
+| `series_status` | `series` · how far it has got, the `episode` id of each written episode, and how many pictures are still missing |
 | `series_templates` | `category` (`drama`, `comic`, `mv`, `ad`, `game`, `pet`, `talking`, `other`), `query` (words), `id` (one template in full), all optional · the 217 built-in series templates; see the app's Story templates page or [SERIES-TEMPLATES.md](SERIES-TEMPLATES.md) |
 | `series_next` | `series`, `brief` (starts a new story), `again` (an episode to write anew), `note` (what to change) · an agent outside the app writes instead of the app's brain, one step per call. The answer names a `task_file` to read and an `answer_file` to write JSON to; call it again after that. What fails the checks comes back in `problems` |
 | `series_pictures` | `series`, `again` (names to redo), `max_seconds` · make the missing pictures of people, places and props on this PC and save them under their names; call it until `left` is 0. Uses H3 Image when installed, else the video model |
