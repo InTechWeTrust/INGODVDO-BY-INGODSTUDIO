@@ -66,7 +66,7 @@ The same operations work as GODO actions and through `ingodvdo.exe --cli` (one J
 | `queue_character_sheet` | series, character, episode, notes? | Render a four-view character sheet. | **ask first** |
 | `queue_cast` | episode, spec, roles, batch | Render a character swap from a guide video. | **ask first** |
 | `retry_job` | job | Queue a failed render again. | **ask first** |
-| `export_episode` | episode, subtitles? | Export the episode as a video file (episode `export` folder and `output\\<project>`). `subtitles` is SRT text to embed; leave it out for none. | **ask first** |
+| `export_episode` | episode, subtitles? | Join the chosen takes into one video file (episode `export` folder and `output\\<project>`); answers `file` and `accepted_without_review`. Clips nobody has judged are accepted by the order; a clip that is missing, out of date or marked `needs_fix` stops it and is named. `subtitles` is SRT text to embed; leave it out for none. | **ask first** |
 | `export_timeline` | episode, timeline | Export an edited timeline. | **ask first** |
 | `export_review` | request {primary, kind: horizontal/vertical/slow/smooth, secondary?, audio?} | Export a review video: side by side (horizontal or vertical, secondary = a second take id), slow motion or smooth; audio = take id whose sound to keep. | **ask first** |
 | `create_control_map` | request {series, episode?, source, map: {kind: edges, threshold} or {kind: pose}} | Make an edge or pose control map on the CPU. Pose maps need the pose model installed in Settings. | **ask first** |

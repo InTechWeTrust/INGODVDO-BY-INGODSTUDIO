@@ -22,6 +22,8 @@ command line or in a pipe: PowerShell drops the quotes and breaks Thai letters.
 & "{CLI}" "{ROOT}\temp\request.json"
 ```
 
+These paths are complete, so do not set a working folder for the command. Copy the paths, do not type them again.
+
 Every command prints one JSON answer. An error prints `Error: ...`: read it, it says what to do.
 
 ## 1. Always start with `setup`
@@ -121,7 +123,8 @@ true. A clip takes minutes, an episode can take hours on a small card: say so. T
 **6. Look at every clip yourself:** `look take=N`, open the picture. Then tell the person honestly which clips are good
 and which are not, and give them the files.
 
-**7. Fix, then export:** `export_episode episode=3`. It gives the finished video. Then step 4 for the next episode.
+**7. Fix, then export:** `export_episode episode=3`. It joins the clips into one video and gives the `file`. When a clip
+still stands in the way, the answer names every such clip and the command for it. Then step 4 for the next episode.
 
 ### When it comes out bad
 

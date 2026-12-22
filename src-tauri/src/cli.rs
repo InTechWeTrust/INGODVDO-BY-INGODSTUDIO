@@ -1026,7 +1026,7 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
             autopilot,
         } => crate::godo::cli(desktop, message, session, approve, autopilot),
         Request::ExportEpisode { episode, subtitles } => {
-            encode(api::assemble_episode(desktop, episode, subtitles)?)
+            crate::agent_ops::export_episode(desktop, episode, subtitles)
         }
         Request::Run => {
             let report = worker::work_queue(desktop, true)?;

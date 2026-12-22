@@ -807,6 +807,10 @@ impl Store {
         })?)
     }
 
+    pub fn export_clips(&self, episode: Id) -> Result<Vec<(Id, String, Option<Take>)>> {
+        export_clips(&self.db, episode)
+    }
+
     pub fn export_takes(&self, episode: Id) -> Result<Vec<Take>> {
         export_snapshot(&self.db, episode)
     }
@@ -866,11 +870,12 @@ fn asset_row(row: &Row<'_>) -> rusqlite::Result<Asset> {
     })
 }
 
-fn export_snapshot(db: &Connection, episode: Id) -> Result<Vec<Take>> {
+/// Every video clip of an episode in order: its id, its title and the take chosen for it.
+fn export_clips(db: &Connection, episode: Id) -> Result<Vec<(Id, String, Option<Take>)>> {
     let mut query = db.prepare(&format!(
         "SELECT t.id,t.shot_id,t.job_id,t.attempt,t.artifact,t.thumbnail,t.tail,t.source_take,
                 t.derived_from,t.review,t.notes,t.duration,t.spec,stale.id IS NOT NULL,
-                t.audit,COALESCE(j.hunt_seed,1),COALESCE(j.hunt_take,1),sh.title
+                t.audit,COALESCE(j.hunt_seed,1),COALESCE(j.hunt_take,1),sh.title,sh.id
          FROM scenes sc JOIN shots sh ON sh.scene_id=sc.id
          LEFT JOIN takes t ON t.id=sh.selected_take AND t.shot_id=sh.id
          LEFT JOIN jobs j ON j.id=t.job_id
@@ -879,14 +884,21 @@ fn export_snapshot(db: &Connection, episode: Id) -> Result<Vec<Take>> {
          ORDER BY sc.number,sc.id,sh.number,sh.id",
     ))?;
     let mut rows = query.query([episode])?;
-    let mut selected = Vec::new();
+    let mut clips = Vec::new();
     while let Some(r) = rows.next()? {
-        let title: String = r.get(17)?;
-        ensure!(
-            r.get::<_, Option<Id>>(0)?.is_some(),
-            "Shot {title} has no selected take"
-        );
-        let take = take_row(r)?;
+        let take = match r.get::<_, Option<Id>>(0)? {
+            Some(_) => Some(take_row(r)?),
+            None => None,
+        };
+        clips.push((r.get(18)?, r.get(17)?, take));
+    }
+    Ok(clips)
+}
+
+fn export_snapshot(db: &Connection, episode: Id) -> Result<Vec<Take>> {
+    let mut selected = Vec::new();
+    for (_, title, take) in export_clips(db, episode)? {
+        let take = take.with_context(|| format!("Shot {title} has no selected take"))?;
         ensure!(
             !take.stale && take.review == Review::Passed && take.duration > 0.0,
             "Shot {title} requires video review"

@@ -291,6 +291,43 @@ fn progress(desktop: &Desktop, board: &Board, episode: Id, open: usize) -> Value
     })
 }
 
+/// Joins an episode for an agent. The order to join it accepts the clips nobody has judged; a clip that is missing,
+/// out of date or marked bad stops it, and the answer names all of them at once.
+pub(crate) fn export_episode(desktop: &Desktop, episode: Id, subtitles: Option<String>) -> Result<Value> {
+    let accepted = accept_for_export(desktop, episode)?;
+    let file = crate::commands::assemble_episode(desktop, episode, subtitles)?;
+    let mut answer = json!({"file": file});
+    if !accepted.is_empty() {
+        answer["accepted_without_review"] = json!(accepted);
+        answer["do"] = json!("Give the person the file. If you have not looked at these clips yet, say so.");
+    }
+    Ok(answer)
+}
+
+pub(crate) fn accept_for_export(desktop: &Desktop, episode: Id) -> Result<Vec<String>> {
+    let clips = desktop.db(|s| s.export_clips(episode))?;
+    anyhow::ensure!(!clips.is_empty(), "Episode {episode} has no clips");
+    let mut stops = Vec::new();
+    let mut accept = Vec::new();
+    for (clip, title, take) in clips {
+        match take {
+            None => stops.push(format!("clip {clip} ({title}) is not made: enqueue_episode episode={episode}, then wait_episode episode={episode}")),
+            Some(t) if t.stale => stops.push(format!("clip {clip} ({title}) is out of date, because the clip before it or its text changed: enqueue_episode episode={episode} makes it again, then wait_episode episode={episode}")),
+            Some(t) if t.review == Review::NeedsFix => stops.push(format!(
+                "clip {clip} ({title}) is marked bad: fix_clip clip={clip}, or accept it as it is with {{\"op\": \"review\", \"take\": {}, \"verdict\": \"passed\", \"notes\": \"\"}}", t.id)),
+            Some(t) if t.review == Review::Pending => accept.push((t.id, title, t.notes)),
+            Some(_) => {}
+        }
+    }
+    anyhow::ensure!(stops.is_empty(), "The episode cannot be joined yet:\n- {}", stops.join("\n- "));
+    let mut names = Vec::new();
+    for (take, title, notes) in accept {
+        desktop.db(|s| s.review_take(take, Review::Passed, &notes))?;
+        names.push(title);
+    }
+    Ok(names)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

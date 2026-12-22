@@ -242,6 +242,40 @@ fn waiting_ends_when_a_failed_clip_holds_the_rest_up() -> Result<()> {
 }
 
 #[test]
+fn the_order_to_join_accepts_unjudged_clips_and_names_every_other_one() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let desktop = Desktop::open(dir.path().to_owned())?;
+    let series = call(&desktop, json!({"op": "create_series", "title": "Drama"}))?;
+    let episode = call(&desktop, json!({"op": "add_episode", "series": series, "title": "One"}))?.as_i64().unwrap();
+    let make = |worker: &str| {
+        desktop.db(|s| {
+            s.enqueue_episode(episode)?;
+            let claim = s.claim_ready(worker, None, |_, _| Ok(()))?.unwrap();
+            let done = ingod_project::Finished {
+                artifact: format!("{worker}.mp4"), thumbnail: None, tail: Some("tail.png".into()), duration: 3.0,
+                elapsed_ms: 1, peak_vram_mib: None, qc: None, resolved_spec: None, audit: None,
+            };
+            Ok((claim.job.shot_id, s.finish(&claim.job, &done)?))
+        })
+    };
+    let (bad, last) = desktop.db(|s| {
+        let scene = s.add_scene(episode, "scene", "")?;
+        let spec = RenderSpec { prompt: "a cat".into(), ..Default::default() };
+        Ok((s.add_shot(scene, "bad", &spec, false)?, s.add_shot(scene, "last", &spec, false)?))
+    })?;
+    let (clip, take) = make("one")?;
+    assert_eq!(clip, bad);
+    call(&desktop, json!({"op": "review", "take": take, "verdict": "needs_fix", "notes": "melts"}))?;
+    let error = format!("{:#}", call(&desktop, json!({"op": "export_episode", "episode": episode})).unwrap_err());
+    assert!(error.contains(&format!("clip {bad} (bad) is marked bad")) && error.contains(&format!("clip {last} (last) is not made")), "{error}");
+    call(&desktop, json!({"op": "review", "take": take, "verdict": "passed", "notes": "fine"}))?;
+    make("two")?;
+    assert_eq!(crate::agent_ops::accept_for_export(&desktop, episode)?, ["last"]);
+    assert_eq!(desktop.db(|s| s.export_takes(episode))?.len(), 2);
+    Ok(())
+}
+
+#[test]
 fn a_clip_made_again_keeps_its_own_shape() -> Result<()> {
     let dir = tempfile::tempdir()?;
     let desktop = Desktop::open(dir.path().to_owned())?;
