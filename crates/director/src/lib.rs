@@ -21,6 +21,9 @@ use std::{
 
 // Data shapes drafted with Qwen 4; bounded parsing and provider IO checked locally.
 const MAX_BYTES: u64 = 256 * 1024;
+/// The model and a render share one card, so a silent model usually means a render and not a broken server.
+const BUSY: &str = "สมองในเครื่องไม่ตอบภายใน 5 นาที การ์ดจอน่าจะกำลังเรนเดอร์อยู่ งานที่ส่งไปแล้วยังทำต่อ ถามใหม่ตอนเรนเดอร์เสร็จ / \
+    The local model did not answer within 5 minutes. The graphics card is probably busy with a render; what was sent goes on. Ask again when it is done";
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -520,7 +523,10 @@ fn chat_local_limited(
             "chat_template_kwargs":{"enable_thinking":false},"reasoning_effort":"off"
         }))
         .send()
-        .context("Local model server is not reachable")?
+        .map_err(|error| {
+            let what = if error.is_timeout() { BUSY } else { "Local model server is not reachable" };
+            anyhow::Error::new(error).context(what)
+        })?
         .error_for_status()
         .context("Local model request failed")?;
     let mut bytes = Vec::new();

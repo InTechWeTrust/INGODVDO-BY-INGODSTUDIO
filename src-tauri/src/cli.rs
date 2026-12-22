@@ -614,9 +614,22 @@ pub(crate) fn start_worker(desktop: &Desktop) -> Result<()> {
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
         worker.creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP);
+        keep_output_to_ourselves();
     }
     worker.spawn().context("Start the render worker")?;
     Ok(())
+}
+
+/// Windows hands every inheritable handle to a new process, also the pipe an agent reads this command's
+/// answer from. The worker then kept that pipe open, and the agent waited until the last render was done.
+#[cfg(windows)]
+fn keep_output_to_ourselves() {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Foundation::{HANDLE_FLAG_INHERIT, SetHandleInformation};
+    for handle in [std::io::stdin().as_raw_handle(), std::io::stdout().as_raw_handle(), std::io::stderr().as_raw_handle()] {
+        // SAFETY: the handles are this process's own standard ones; a missing one only makes the call fail.
+        unsafe { SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0) };
+    }
 }
 
 fn run_request(
