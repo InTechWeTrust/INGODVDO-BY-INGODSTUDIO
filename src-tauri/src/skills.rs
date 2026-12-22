@@ -432,16 +432,20 @@ pub(crate) fn install_defaults(desktop: &Desktop) -> Result<Vec<String>> {
 /// Every start: a default skill is offered once, so one the person uninstalled stays uninstalled;
 /// a built-in skill that is installed is updated when this app carries another version.
 pub(crate) fn first_start(desktop: Desktop) {
-    std::thread::spawn(move || {
-        let Ok(root) = folder(&desktop) else { return };
-        if let Err(error) = install_bundled(&root, false) {
-            eprintln!("Built-in skills not installed: {error:#}");
-        }
-        let done = offered(&root);
-        if DEFAULTS.iter().any(|d| !done.iter().any(|n| n == d.name)) && let Err(error) = install_defaults(&desktop) {
-            eprintln!("Default skills not installed yet: {error:#}");
-        }
-    });
+    std::thread::spawn(move || offer(&desktop));
+}
+
+/// The same, waited for. The installer does this too: an agent may work for weeks with the window never opened,
+/// and its guide names these files.
+pub(crate) fn offer(desktop: &Desktop) {
+    let Ok(root) = folder(desktop) else { return };
+    if let Err(error) = install_bundled(&root, false) {
+        eprintln!("Built-in skills not installed: {error:#}");
+    }
+    let done = offered(&root);
+    if DEFAULTS.iter().any(|d| !done.iter().any(|n| n == d.name)) && let Err(error) = install_defaults(desktop) {
+        eprintln!("Default skills not installed yet: {error:#}");
+    }
 }
 
 #[tauri::command]

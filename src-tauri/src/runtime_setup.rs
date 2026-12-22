@@ -215,7 +215,10 @@ pub fn run() -> Result<()> {
 
     // Opening the workspace writes the guide the person's own agent reads; a render can wait for it.
     match crate::desktop::data_root().and_then(crate::desktop::Desktop::open) {
-        Ok(desktop) => desktop.write_agent_files(),
+        Ok(desktop) => {
+            desktop.write_agent_files();
+            crate::skills::offer(&desktop);
+        }
         Err(error) => say(format!("Agent guide: {error:#}")),
     }
 
