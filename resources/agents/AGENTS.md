@@ -17,6 +17,8 @@ Short fields go after it as words: `wait_job job=1`.
 
 Anything with a prompt or a title: write the JSON to a file first (UTF-8), then give the file. Do not put JSON on the
 command line or in a pipe: PowerShell drops the quotes and breaks Thai letters.
+Write that file with your own file tool. With PowerShell only, put the JSON between `@'` and `'@` on lines of their own
+and pipe it to `Set-Content -Encoding UTF8`: an apostrophe in a prompt then does no harm.
 
 ```powershell
 & "{CLI}" "{ROOT}\temp\request.json"
