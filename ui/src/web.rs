@@ -451,6 +451,18 @@ pub fn app() -> Html {
     let first_run = use_state(|| {
         theme_storage().is_some_and(|store| store.get_item("models-checklist-done").ok().flatten().is_none())
     });
+    // An agent may have set up everything before this window first opens: then nothing is left to install.
+    {
+        let first_run = first_run.clone();
+        let ready = status.as_ref().is_some_and(|s| {
+            s.tela_ready && s.media_ready && !s.model_errors.iter().any(|(mode, _)| *mode == Mode::TextVideo)
+        });
+        use_effect_with(status.is_some(), move |_| {
+            if ready {
+                first_run.set(false);
+            }
+        });
+    }
     let notice = use_state(|| None::<Notice>);
     // Counts notices, so a "done" toast closes itself only if nothing newer replaced it.
     let notice_count = use_mut_ref(|| 0u64);
@@ -885,7 +897,7 @@ pub fn app() -> Html {
                 <update_panel::UpdateBanner {lang} {version} close={let new_version = new_version.clone();
                     Callback::from(move |()| new_version.set(None))}/>
             }
-            if *first_run {
+            if *first_run && status.is_some() {
                 <div class="first-run" role="dialog" aria-modal="true" aria-labelledby="first-run-title">
                     <section class="panel first-run-panel">
                         <agent_card::AgentCard {lang} guide={status.as_ref().and_then(|s| s.agent_guide.clone())}/>
