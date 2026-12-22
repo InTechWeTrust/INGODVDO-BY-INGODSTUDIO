@@ -17,7 +17,7 @@ pub struct QueueBusy;
 
 impl fmt::Display for QueueBusy {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("queue_busy: a desktop or headless worker already owns this queue")
+        formatter.write_str("queue_busy: INGODVDO's window or a background worker already renders this queue, so there is nothing to start, close or end. Send the clip (ingodvdo-cli.cmd REQUEST.json) and follow it with wait_job job=N")
     }
 }
 

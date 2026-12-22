@@ -497,6 +497,7 @@ fn prompt_seconds() -> u16 {
 /// `arguments`: an operation by its name with simple fields (`setup`, `wait_job job=3`), or a file
 /// that holds the JSON request; without them the request comes on stdin.
 pub fn run(headless: bool, arguments: &[std::ffi::OsString]) -> Result<()> {
+    let arguments = without_verb(arguments);
     let argument = arguments.first().map(|text| text.as_os_str());
     let request = if headless {
         Request::Run
@@ -530,6 +531,16 @@ pub fn run(headless: bool, arguments: &[std::ffi::OsString]) -> Result<()> {
         eprintln!("No skill for new chats: {error:#}");
     }
     write_result(result)
+}
+
+/// `run request.json` is `request.json`: small models put a verb before the file. `run` alone stays the
+/// operation that renders the queue here.
+fn without_verb(arguments: &[std::ffi::OsString]) -> &[std::ffi::OsString] {
+    match arguments {
+        [verb, rest @ ..]
+            if !rest.is_empty() && ["run", "exec", "execute", "submit", "send", "call"].iter().any(|word| verb == word) => rest,
+        _ => arguments,
+    }
 }
 
 fn operation_name(argument: &std::ffi::OsStr) -> Option<&str> {
