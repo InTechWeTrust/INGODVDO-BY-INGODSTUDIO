@@ -51,6 +51,9 @@ pub(crate) fn dry_plan(brain: &BrainSettings, requested_model: &str) -> Result<V
     }))
 }
 
+/// What to do on a PC whose local brain is not installed: it is big, and most people have an easier way.
+const NO_BRAIN: &str = "เครื่องนี้ยังไม่ได้ติดตั้งสมอง AI ทางที่ง่ายกว่าคือเชื่อมบัญชี ChatGPT ที่ ตั้งค่า → สมอง AI หรือสั่งผ่าน OpenCode โดยก๊อปข้อความจากหน้าโมเดลไปวาง · This PC has no AI brain installed. The easier ways: connect ChatGPT in Settings → AI brain, or order through OpenCode with the message on the Models page.";
+
 /// The existing service owns its own lifetime. An optional bundled server owns exactly one request.
 pub(crate) fn with_model<T>(
     desktop: &Desktop,
@@ -68,7 +71,8 @@ pub(crate) fn with_model<T>(
     let (exe, pack) = basalt_install::verified_runtime(
         &brain.basalt_model,
         &settings.model_dir(ingod_contracts::ModelKind::Llm),
-    )?;
+    )
+    .map_err(|error| anyhow::anyhow!("{NO_BRAIN} [{error:#}]"))?;
     let _slot = desktop.reserve_compute()?;
     // Keep the same per-device lock as a render through the supervisor's tree shutdown.
     let lease = reserve_gpu(desktop, &ingod_tela::configured_devices(&settings))?;

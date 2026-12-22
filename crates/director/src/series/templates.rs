@@ -69,20 +69,35 @@ pub fn find(id: &str) -> Result<&'static Template> {
         .with_context(|| format!("No series template \"{id}\"; list them with series_templates"))
 }
 
-/// Templates whose category matches (blank = any) and whose titles, summary, genre or tone contain
-/// every word of `query` (case ignored).
+/// Templates of a category (blank = any) that hold every word of `query` in their texts (case ignored), or, when none
+/// does, those that hold some of them, closest first.
 pub fn search(category: &str, query: &str) -> Vec<&'static Template> {
-    let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
-    all()
+    let words: Vec<String> = query
+        .split(|c: char| c.is_whitespace() || matches!(c, ',' | '/' | '|'))
+        .filter(|w| !w.is_empty())
+        .map(str::to_lowercase)
+        .collect();
+    let mut found: Vec<(usize, &Template)> = all()
         .iter()
         .filter(|t| category.trim().is_empty() || t.category == category.trim())
-        .filter(|t| {
+        .map(|t| {
             let thai = thai(&t.id).map(|th| format!("{} {} {}", th.genre, th.tone, th.idea)).unwrap_or_default();
-            let text =
-                format!("{} {} {} {} {} {} {thai}", t.id, t.title_th, t.title_en, t.summary_th, t.genre, t.tone).to_lowercase();
-            words.iter().all(|w| text.contains(w.as_str()))
+            let text = format!(
+                "{} {} {} {} {} {} {} {thai}",
+                t.id, t.title_th, t.title_en, t.summary_th, t.genre, t.tone, t.idea
+            )
+            .to_lowercase();
+            (words.iter().filter(|w| text.contains(w.as_str())).count(), t)
         })
-        .collect()
+        .filter(|(hits, _)| words.is_empty() || *hits > 0)
+        .collect();
+    // Every word when a template has them all; else the closest ones first.
+    let most = found.iter().map(|(hits, _)| *hits).max().unwrap_or(0);
+    if most == words.len() {
+        found.retain(|(hits, _)| *hits == most);
+    }
+    found.sort_by_key(|(hits, _)| std::cmp::Reverse(*hits));
+    found.into_iter().map(|(_, t)| t).collect()
 }
 
 /// The checks every built-in template passes (also run by the tests).

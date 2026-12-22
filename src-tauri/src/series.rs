@@ -150,8 +150,18 @@ fn brief_from(order: Order) -> Result<Brief> {
 
 /// The built-in series templates, filtered by category and words (both optional).
 pub(crate) fn templates(category: &str, query: &str) -> Value {
-    let found: Vec<Value> = series::templates::search(category, query)
+    let mut found = series::templates::search(category, query);
+    let mut note = "";
+    if query.trim().is_empty() {
+        note = "This is the whole list. To find a fitting one, pass query with one or two words of the person's idea.";
+    }
+    if found.is_empty() && !category.trim().is_empty() {
+        found = series::templates::search("", query);
+        note = "Nothing in that category; these are from the others.";
+    }
+    let found: Vec<Value> = found
         .into_iter()
+        .take(if query.trim().is_empty() { usize::MAX } else { 12 })
         .map(|t| {
             json!({
                 "id": t.id, "category": t.category, "title_th": t.title_th, "title_en": t.title_en,
@@ -160,7 +170,11 @@ pub(crate) fn templates(category: &str, query: &str) -> Value {
             })
         })
         .collect();
-    json!({"count": found.len(), "templates": found})
+    let mut answer = json!({"count": found.len(), "templates": found});
+    if !note.is_empty() {
+        answer["note"] = json!(note);
+    }
+    answer
 }
 
 /// Everything the Templates page shows: each template with its text in Thai and in English.

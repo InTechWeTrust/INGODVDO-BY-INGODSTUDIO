@@ -294,6 +294,10 @@ fn the_built_in_templates_are_all_valid() {
     let sources: std::collections::HashSet<&str> = templates::all().iter().map(|t| t.source.as_str()).collect();
     assert_eq!(sources.len(), count, "no OpenTV template adapted twice");
     assert!(!templates::search("drama", "").is_empty() && templates::find("night-driver-ringing-phone").is_ok());
+    // All the words when a template has them, else the closest ones; nothing for a word no story has.
+    let cats = templates::search("", "แมว");
+    assert!(cats.len() > 5 && templates::search("", "แมว zzzz").len() == cats.len());
+    assert!(templates::search("", "แมว น่ารัก").len() <= cats.len() && templates::search("", "zzzz").is_empty());
 }
 
 #[test]
