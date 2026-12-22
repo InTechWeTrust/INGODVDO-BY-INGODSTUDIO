@@ -101,7 +101,7 @@ pub(crate) fn make(desktop: &Desktop, series: Id, again: &[String], limit: Durat
         } else if !failed.is_empty() {
             "Read render_log of the failed job, then run series_pictures again: it makes what is missing."
         } else {
-            "Show the person the pictures. To redo one: {\"op\":\"series_pictures\",\"series\":N,\"again\":[\"name\"]} (change its picture_prompt in bible.json first if the look is wrong). When they are happy: series_next."
+            "Show the person the pictures. To redo one: series_pictures series=N again=NAME (change its picture_prompt in bible.json first if the look is wrong). When they are happy: series_next."
         },
     }))
 }

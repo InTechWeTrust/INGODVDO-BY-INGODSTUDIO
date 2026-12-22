@@ -234,6 +234,7 @@ enum Request {
     SeriesPictures {
         series: Id,
         #[serde(default)]
+        #[serde(deserialize_with = "names")]
         again: Vec<String>,
         #[serde(default)]
         max_seconds: Option<u64>,
@@ -500,8 +501,15 @@ pub fn run(headless: bool, arguments: &[std::ffi::OsString]) -> Result<()> {
     let request = if headless {
         Request::Run
     } else if let Some(name) = argument.and_then(operation_name) {
-        serde_json::from_value(operation(name, &arguments[1..])?)
-            .with_context(|| format!("\"{name}\" needs other fields, or is not an operation. Put its JSON in a file and give the file"))?
+        // `help series_pictures` is `series_pictures --help`.
+        let help = name == "help" && arguments.len() > 1;
+        let name = arguments.get(1).filter(|_| help).and_then(|text| operation_name(text)).unwrap_or(name);
+        let mut request = operation(name, &arguments[if help { 2 } else { 1 }.min(arguments.len())..])?;
+        if help {
+            request[HELP] = true.into();
+        }
+        serde_json::from_value(request)
+            .with_context(|| format!("{name}: simple fields go as words, {name} field=value; long text goes in a JSON file, given as the only word after the command. This is what it takes"))?
     } else {
         const MAX_BYTES: u64 = 2 * 1024 * 1024;
         let mut input = Vec::new();
@@ -529,12 +537,42 @@ fn operation_name(argument: &std::ffi::OsStr) -> Option<&str> {
     argument.to_str().filter(|name| !name.is_empty() && name.bytes().all(|b| b.is_ascii_lowercase() || b == b'_' || b.is_ascii_digit()))
 }
 
+/// No request has this field, so the answer to `--help` is the list of those it does have.
+const HELP: &str = "--help";
+
+/// One name, several with commas, or a list: `again=ชื่อ` and `"again": ["ชื่อ"]` are the same.
+fn names<'de, D: serde::Deserializer<'de>>(input: D) -> std::result::Result<Vec<String>, D::Error> {
+    Ok(match Value::deserialize(input)? {
+        Value::Array(list) => list.iter().map(|one| one.as_str().map_or_else(|| one.to_string(), str::to_owned)).collect(),
+        Value::String(text) => text.split(',').map(|name| name.trim().to_owned()).filter(|name| !name.is_empty()).collect(),
+        Value::Null => Vec::new(),
+        other => vec![other.to_string()],
+    })
+}
+
 /// `wait_job job=3 max_seconds=90` as a request: numbers and true/false as such, the rest as text.
+/// A JSON file after the name (`fix_clip request.json`, `fix_clip file=request.json`) is read too:
+/// small models write it that way.
 fn operation(name: &str, fields: &[std::ffi::OsString]) -> Result<Value> {
     let mut request = json!({"op": name});
     for field in fields {
         let field = field.to_string_lossy();
-        let (key, value) = field.split_once('=').with_context(|| format!("Write each field as name=value, not \"{field}\""))?;
+        if matches!(field.as_ref(), "--help" | "-h" | "/?" | "help") {
+            request[HELP] = true.into();
+            continue;
+        }
+        let file = std::path::Path::new(field.strip_prefix("file=").unwrap_or(&field));
+        if file.extension().is_some_and(|kind| kind.eq_ignore_ascii_case("json")) && file.is_file() {
+            let more: serde_json::Map<String, Value> = serde_json::from_str(&request_text(&std::fs::read(file)?)?)
+                .with_context(|| format!("{} is not one JSON object", file.display()))?;
+            for (key, value) in more.into_iter().filter(|(key, _)| key != "op") {
+                request[key] = value;
+            }
+            continue;
+        }
+        let (key, value) = field.split_once('=').with_context(|| {
+            format!("\"{field}\" is not name=value. Write simple fields as words ({name} series=1), or save the JSON in a file (UTF-8) and give only the file")
+        })?;
         request[key] = serde_json::from_str::<Value>(value)
             .ok()
             .filter(|value| value.is_number() || value.is_boolean())

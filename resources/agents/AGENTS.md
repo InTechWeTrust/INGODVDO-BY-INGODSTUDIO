@@ -13,7 +13,7 @@ One word:
 & "{CLI}" setup
 ```
 
-Short fields go after it as words: `wait_job job=1`.
+Short fields go after it as words: `wait_job job=1`. `wait_job --help` lists the fields a command takes.
 
 Anything with a prompt or a title: write the JSON to a file first (UTF-8), then give the file. Do not put JSON on the
 command line or in a pipe: PowerShell drops the quotes and breaks Thai letters.
@@ -87,6 +87,10 @@ their ids. `wait_episode episode=3` shows every clip of an episode with its stat
 `series_status series=2` shows which episodes are written and how many pictures are missing. Write the next one with
 `series_next`, never with `series_bible`, `series_episode` or `series_run`: those three use the app's own AI brain.
 
+**No eyes?** If you cannot open pictures (the local Qwen 4 reads text only), never say a picture or a clip is good. Give
+the person the files and ask what they see. For a sample clip, use `shots` and `words`, ask them to describe the rest, or
+tell them to pick a model that sees pictures for that part: Muse Ember, DeepSeek or a GPT model.
+
 **Ask first:** what the story is, how many episodes, how long each one is, vertical or wide. If the person does not know,
 suggest a small first try: 2 episodes of 30 to 45 seconds, vertical.
 
@@ -119,7 +123,7 @@ you go on. A change is an edit of the lines it touches in `story_file`, not a ne
 
 **3. Make the pictures** of the people, places and things (uses the graphics card, so ask first):
 `series_pictures series=2 max_seconds=90`, again and again until `left` is 0. Look at each picture. The same picture is
-what keeps a face the same in every clip, so redo a bad one now: `{"op": "series_pictures", "series": 2, "again": ["NAME"]}`.
+what keeps a face the same in every clip, so redo a bad one now: `series_pictures series=2 again=NAME`.
 
 **4. Write an episode:** `series_next series=2` until it says the episode is written and in the project. It gives the
 `episode` id.

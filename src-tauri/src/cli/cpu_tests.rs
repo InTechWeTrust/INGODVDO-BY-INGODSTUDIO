@@ -532,3 +532,26 @@ fn a_request_file_may_be_utf8_with_a_mark_or_utf16() {
     let wide: Vec<u8> = [0xfeff].into_iter().chain(text.encode_utf16()).flat_map(u16::to_le_bytes).collect();
     assert_eq!(request_text(&wide).unwrap(), text);
 }
+
+#[test]
+fn the_forms_small_models_write_are_all_understood() -> Result<()> {
+    let words = |list: &[&str]| list.iter().map(std::ffi::OsString::from).collect::<Vec<_>>();
+    let pictures = |value: serde_json::Value| match serde_json::from_value::<Request>(value) {
+        Ok(Request::SeriesPictures { series, again, .. }) => Ok((series, again)),
+        Ok(_) => panic!("another operation"),
+        Err(error) => Err(error.to_string()),
+    };
+    let one = Ok((2, vec!["ป้าสมจิตร".to_owned()]));
+    assert_eq!(pictures(operation("series_pictures", &words(&["series=2", "again=ป้าสมจิตร"]))?), one);
+
+    let dir = tempfile::tempdir()?;
+    let file = dir.path().join("redo picture.json").display().to_string();
+    std::fs::write(&file, r#"{"op": "series_pictures", "series": 2, "again": ["ป้าสมจิตร"]}"#)?;
+    assert_eq!(pictures(operation("series_pictures", &words(&[&file]))?), one);
+    assert_eq!(pictures(operation("series_pictures", &words(&[&format!("file={file}")]))?), one);
+
+    let help = pictures(operation("series_pictures", &words(&["--help"]))?).unwrap_err();
+    assert!(help.contains("`series`, `again`, `max_seconds`"), "{help}");
+    assert!(operation("series_pictures", &words(&["{op: series_pictures}"])).unwrap_err().to_string().contains("save the JSON in a file"));
+    Ok(())
+}
