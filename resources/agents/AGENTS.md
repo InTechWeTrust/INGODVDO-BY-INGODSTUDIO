@@ -76,6 +76,11 @@ INGODVDO holds the whole series: the story, the people, the pictures, every epis
 and renders. Put every JSON below in `{ROOT}\temp\request.json` and run that file. The numbers are examples: use the
 ids you get back.
 
+**Going on with earlier work** (a new chat, or something stopped): `{"op": "board"}` lists the projects and episodes with
+their ids. `wait_episode episode=3` shows every clip of an episode with its state and says what to run next.
+`series_status series=2` shows which episodes are written and how many pictures are missing. Write the next one with
+`series_next`, never with `series_bible`, `series_episode` or `series_run`: those three use the app's own AI brain.
+
 **Ask first:** what the story is, how many episodes, how long each one is, vertical or wide. If the person does not know,
 suggest a small first try: 2 episodes of 30 to 45 seconds, vertical.
 

@@ -494,7 +494,8 @@ fn shelve(dir: &Path, episode: &Path) -> Result<()> {
 pub(crate) fn status(desktop: &Desktop, series: Id) -> Result<Value> {
     let dir = folder(desktop, series)?;
     ensure!(dir.join("bible.json").is_file(), "This project has no series bible yet");
-    let brief: Brief = load(&dir.join("brief.json"))?;
+    let mut brief: Brief = load(&dir.join("brief.json"))?;
+    fill(desktop, series, &mut brief)?; // the pictures saved since the story was written
     let bible: Bible = load(&dir.join("bible.json"))?;
     let episodes: Vec<Value> = (1..=brief.episodes)
         .map(|n| {
