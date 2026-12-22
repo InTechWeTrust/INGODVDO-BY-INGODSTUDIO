@@ -438,7 +438,7 @@ pub(crate) fn next(desktop: &Desktop, series: Id, order: Option<Order>, again: O
             Ok(json!({
                 "waiting": false, "finished": format!("Episode {number} of {} is written and in the project", brief.episodes),
                 "episode": made["episode"], "title": made["title"], "clips": made["clips"], "seconds": made["seconds"],
-                "do": "Tell the person what happens in it, how many clips it has, and ask before rendering: enqueue_episode, then wait_episode, then look at every clip. series_next writes the next episode.",
+                "do": format!("Tell the person what happens in it, how many clips it has, and ask before rendering: enqueue_episode episode={0}, then wait_episode episode={0}, then look at every clip. series_next writes the next episode.", made["episode"]),
             }))
         }
         Err(error) => waiting(error, series),
@@ -497,11 +497,14 @@ pub(crate) fn status(desktop: &Desktop, series: Id) -> Result<Value> {
     let mut brief: Brief = load(&dir.join("brief.json"))?;
     fill(desktop, series, &mut brief)?; // the pictures saved since the story was written
     let bible: Bible = load(&dir.join("bible.json"))?;
+    let written = desktop.db(|s| s.board(None))?.episodes;
+    let id = |n: u16| written.iter().filter(|e| e.series_id == series && e.number == i64::from(n)).map(|e| e.id).max();
     let episodes: Vec<Value> = (1..=brief.episodes)
         .map(|n| {
             let here = dir.join(format!("ep{n:02}"));
             json!({
                 "number": n,
+                "episode": id(n),
                 "script": here.join("script.json").is_file(),
                 "prompts": here.join("prompts.json").is_file(),
                 "plan": here.join("plan.json").is_file(),
@@ -518,8 +521,8 @@ pub(crate) fn status(desktop: &Desktop, series: Id) -> Result<Value> {
         "pictures_to_make": pictures,
         "do": match next {
             _ if pictures > 0 => format!("Make the {pictures} missing pictures: series_pictures series={series} (asks first)."),
-            Some(n) => format!("Written episodes: board lists them; wait_episode shows an episode's clips, export_episode gives its video. To write episode {n}: series_next series={series}."),
-            None => "Every episode is written. board lists them; wait_episode shows an episode's clips, export_episode gives its video.".to_owned(),
+            Some(n) => format!("For a written episode, with its id from `episode` above: enqueue_episode episode=ID renders it, wait_episode episode=ID shows its clips, export_episode episode=ID gives its video. To write episode {n}: series_next series={series}."),
+            None => "Every episode is written. With its id from `episode` above: enqueue_episode episode=ID renders it, wait_episode episode=ID shows its clips, export_episode episode=ID gives its video.".to_owned(),
         },
     }))
 }

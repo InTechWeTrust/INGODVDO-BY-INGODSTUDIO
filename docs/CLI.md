@@ -35,7 +35,7 @@ $episode = @{
   }
 } | ConvertTo-Json -Depth 8 -Compress | & $app --cli | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'import_episode failed' }
-$count = @{op='enqueue_episode'; episode=$episode} | ConvertTo-Json -Compress | & $app --cli | ConvertFrom-Json
+$queued = @{op='enqueue_episode'; episode=$episode} | ConvertTo-Json -Compress | & $app --cli | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'enqueue_episode failed' }
 @{op='board'; episode=$episode} | ConvertTo-Json -Compress | & $app --cli | ConvertFrom-Json
 ```
@@ -56,7 +56,7 @@ if ($LASTEXITCODE -ne 0) { throw 'enqueue_episode failed' }
 | `series_aspect`, `move_episode`, `move_scene`, `scene_visibility` | ID, `aspect` (`wide`, `vertical`, `square`), `toward_start`, หรือ `hidden` กับ `skipped` ตามคำสั่ง | อัปเดตข้อมูล (`scope` เดิมยังเปิดได้) |
 | `import_episode`, `save_shot` | `series` และออบเจ็กต์ `plan`; หรือ `shot`, `spec` และ `revision` (ค่า `spec_revision` ของช็อตจาก `board`) | สร้างตอนหรือแก้ค่าช็อต ถ้ามีคนแก้ช็อตก่อน คำสั่งจะไม่ทับ ให้อ่าน `board` ใหม่ |
 | `assets`, `import_asset` | `series`; นำเข้าเพิ่ม `title`, `kind` (`character`, `location`, `prop`, `keyframe`, `media`), `file` รูปตัวละครและพร็อพใช้พื้นหลังสีอะไรก็ได้ | คลังและพาธไฟล์ของเรื่อง |
-| `enqueue`, `enqueue_episode`, `enqueue_batch`, `enqueue_derived` | `shot`; `episode`; `episode`/`shots`/`upscale`; หรือ `take`/`mode` (`relay_vsr`) | ID งานหรือจำนวนงานที่เพิ่ม `enqueue_episode` เรนเดอร์ทุกคลิปที่ยังไม่มีเทคใช้ได้: ยังไม่เลือกเทค เทคเก่ากว่าสเปก หรือเทคถูกตรวจว่าต้องแก้ เทคที่รอตรวจจะไม่ถูกเรนเดอร์ซ้ำ |
+| `enqueue`, `enqueue_episode`, `enqueue_batch`, `enqueue_derived` | `shot`; `episode`; `episode`/`shots`/`upscale`; หรือ `take`/`mode` (`relay_vsr`) | ID งานหรือจำนวนงานที่เพิ่ม `enqueue_episode` ตอบ `queued` (จำนวนงาน) กับ `do` (ทำอะไรต่อ) และบอก id ของทุกตอนถ้าใส่ผิดตอน มันเรนเดอร์ทุกคลิปที่ยังไม่มีเทคใช้ได้: ยังไม่เลือกเทค เทคเก่ากว่าสเปก หรือเทคถูกตรวจว่าต้องแก้ เทคที่รอตรวจจะไม่ถูกเรนเดอร์ซ้ำ |
 | `studio_submit` | `spec`, `title` (ละได้), `episode` (ละได้เพื่อเก็บในงานอิสระ) | ID งานที่สร้างจากสเปกโดยตรง จากคิวเดียวกับปุ่มเรนเดอร์ |
 | `studio_recent`, `render_log` | `episode` (ละได้) หรือ `job` | งานและเทคล่าสุดของสตูดิโอ หรือคำสั่ง Tela กับบันทึกของ attempt |
 | `delete_item` | `kind` (`take`, `clip`, `episode`, `film`, `asset`) และ `id` | ลบเหมือนปุ่มลบในแอป ลบเทคแล้วงานสตูดิโอของเทคนั้นหายไปด้วย ไฟล์ถูกพักไว้ให้กู้คืนได้ (`recovery_path`) |

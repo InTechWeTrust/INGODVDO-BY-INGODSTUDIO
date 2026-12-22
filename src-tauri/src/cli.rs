@@ -924,7 +924,7 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
             takes,
         } => encode(crate::commands::set_automation(desktop, episode, auto_qc, repair, seeds, takes)?),
         Request::Enqueue { shot } => encode(desktop.db(|s| s.enqueue_shot(shot))?),
-        Request::EnqueueEpisode { episode } => encode(desktop.db(|s| s.enqueue_episode(episode))?),
+        Request::EnqueueEpisode { episode } => crate::agent_ops::enqueue_episode(desktop, episode),
         Request::EnqueueBatch {
             episode,
             shots,

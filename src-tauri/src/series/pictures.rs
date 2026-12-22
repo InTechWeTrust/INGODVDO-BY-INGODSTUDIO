@@ -118,6 +118,10 @@ fn newest(desktop: &Desktop, series: Id, name: &str) -> Result<Option<String>> {
     Ok(desktop.db(|s| s.assets(series))?.into_iter().find(|a| a.title == name).map(|a| a.path))
 }
 
+/// A description that names only a shirt and an apron came back without trousers, seen from behind.
+const DRESSED: &str = "Fully and decently dressed from every side, the back too: a complete everyday outfit with a top, long \
+    trousers or a long skirt, and shoes. Where the description names no trousers or skirt, they are plain dark long trousers.";
+
 /// What to render for one picture: H3 Image when it is ready, else a still three-second clip.
 /// `main` is the picture this look is drawn from.
 fn spec(desktop: &Desktop, kind: &str, prompt: &str, aspect: &str, main: Option<String>) -> Result<RenderSpec> {
@@ -132,12 +136,12 @@ fn spec(desktop: &Desktop, kind: &str, prompt: &str, aspect: &str, main: Option<
         (None, "character") => format!(
             "Character reference sheet with three full-body views of the same single person side by side: on the left \
              facing the camera, in the middle from the side, on the right from behind. Standing relaxed, head to shoes \
-             in the picture, plain light grey studio background, even soft light, no text. {}",
+             in the picture, plain light grey studio background, even soft light, no text. {DRESSED} {}",
             prompt.trim()
         ),
         (None, _) => prompt.trim().to_owned(),
         (Some(_), "character") => format!(
-            "The person in <Picture 1>: the same face, facial structure, age and build, now with a new look. {}",
+            "The person in <Picture 1>: the same face, facial structure, age and build, now with a new look. {DRESSED} {}",
             prompt.trim()
         ),
         (Some(_), _) => format!("The place in <Picture 1>, with the same walls, layout and fixed things. {}", prompt.trim()),

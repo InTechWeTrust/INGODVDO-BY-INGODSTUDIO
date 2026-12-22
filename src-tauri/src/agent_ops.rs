@@ -235,8 +235,44 @@ fn waits_for(board: &Board, shot: Id) -> Option<Id> {
     clips().any(|s| s.id == source).then_some(source)
 }
 
+/// Queues what an episode still needs and says so in words: to a small model a bare 0 read like "done".
+pub(crate) fn enqueue_episode(desktop: &Desktop, episode: Id) -> Result<Value> {
+    of_a_story(desktop, episode)?;
+    let queued = desktop.db(|s| s.enqueue_episode(episode))?;
+    let mut answer = if queued > 0 {
+        json!({"do": format!("Queued, not rendered yet. Run wait_episode episode={episode} max_seconds=50 again and again until finished is true.")})
+    } else {
+        let board = desktop.db(|s| s.board(Some(episode)))?;
+        let open = board.jobs.iter().filter(|j| j.episode_id == episode && matches!(j.state.as_str(), "queued" | "running")).count();
+        progress(desktop, &board, episode, open)
+    };
+    answer["queued"] = json!(queued);
+    Ok(answer)
+}
+
+/// Single clips live in an episode of their own (often id 1), which an agent takes for episode 1 of the story.
+fn of_a_story(desktop: &Desktop, episode: Id) -> Result<()> {
+    let board = desktop.db(|s| s.board(None))?;
+    let single = board.studio_episode == Some(episode);
+    if !single && board.episodes.iter().any(|e| e.id == episode) {
+        return Ok(());
+    }
+    let stories: Vec<String> = board
+        .episodes
+        .iter()
+        .filter(|e| board.studio_episode != Some(e.id))
+        .map(|e| format!("episode={} is \"{}\" (series {}, number {})", e.id, e.title, e.series_id, e.number))
+        .collect();
+    anyhow::bail!(
+        "Nothing was done. {} The number after episode= is an id, not the episode's number in the story: {}",
+        if single { format!("episode={episode} holds the single clips and is no story.") } else { format!("There is no episode={episode}.") },
+        if stories.is_empty() { "no story has a written episode yet (series_status series=N)".to_owned() } else { stories.join("; ") }
+    )
+}
+
 /// Follow an episode's renders until none is left, none can start any more, or `limit` is over.
 pub(crate) fn wait_episode(desktop: &Desktop, episode: Id, limit: Duration) -> Result<Value> {
+    of_a_story(desktop, episode)?;
     let started = Instant::now();
     let mut checked = false;
     loop {

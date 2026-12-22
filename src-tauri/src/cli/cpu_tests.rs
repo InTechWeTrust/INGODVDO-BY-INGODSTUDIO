@@ -555,3 +555,27 @@ fn the_forms_small_models_write_are_all_understood() -> Result<()> {
     assert!(operation("series_pictures", &words(&["{op: series_pictures}"])).unwrap_err().to_string().contains("save the JSON in a file"));
     Ok(())
 }
+
+#[test]
+fn the_single_clips_are_never_taken_for_episode_one_of_a_story() -> Result<()> {
+    let dir = tempfile::tempdir()?;
+    let desktop = Desktop::open(dir.path().to_owned())?;
+    let (_, singles) = desktop.db(|s| s.studio_target(None).map(|(scene, _)| (scene, s.board(None).unwrap().studio_episode.unwrap())))?;
+    let series = call(&desktop, json!({"op": "create_series", "title": "Drama"}))?;
+    let episode = call(&desktop, json!({"op": "add_episode", "series": series, "title": "Curry"}))?.as_i64().unwrap();
+    desktop.db(|s| {
+        let scene = s.add_scene(episode, "scene", "")?;
+        s.add_shot(scene, "first", &RenderSpec { prompt: "a cat".into(), ..Default::default() }, false)
+    })?;
+    for op in ["enqueue_episode", "wait_episode"] {
+        for wrong in [singles, 999] {
+            let error = call(&desktop, json!({"op": op, "episode": wrong})).unwrap_err().to_string();
+            assert!(error.contains("Nothing was done") && error.contains(&format!("episode={episode} is \"Curry\"")), "{error}");
+        }
+    }
+    let answer = call(&desktop, json!({"op": "enqueue_episode", "episode": episode}))?;
+    assert_eq!(answer["queued"], 1);
+    let again = call(&desktop, json!({"op": "enqueue_episode", "episode": episode}))?;
+    assert_eq!((&again["queued"], &again["finished"], &again["renders_left"]), (&json!(0), &json!(false), &json!(1)));
+    Ok(())
+}

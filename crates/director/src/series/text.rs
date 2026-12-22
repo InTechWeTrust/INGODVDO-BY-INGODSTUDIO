@@ -115,7 +115,7 @@ pictures keep faces and rooms the same from clip to clip. Usually 2-6 people and
 uniform, a disguise) is a `variant` with its own full name, e.g. \"<name> ชุดนักเรียน\"; only for looks that come back, \
 never for a one-off stain or wound.\n\
 - `picture_prompt` (English): a person as a character sheet, full body front, side and back on a plain light \
-background, even light, the face clear; a place as an empty establishing shot with no people, in the series look; \
+background, even light, the face clear, with the whole outfit named: top, trousers or skirt, shoes; a place as an empty establishing shot with no people, in the series look; \
 a prop alone on plain light grey. Leave it empty only for a name already saved.\n\
 - `look`: one colour palette, one kind of light and one motif for the whole series.\n\
 - `voice`: how they sound (age, pitch, pace, accent or dialect) so a voice can be cast.\n\
