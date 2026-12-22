@@ -513,7 +513,11 @@ pub fn run(headless: bool, arguments: &[std::ffi::OsString]) -> Result<()> {
         ensure!(input.len() as u64 <= MAX_BYTES, "CLI request exceeds 2 MiB");
         serde_json::from_str(&request_text(&input)?).context("Expected one CLI JSON request, such as {\"op\": \"setup\"}")?
     };
-    write_result(run_request(request, data_root)?)
+    let result = run_request(request, data_root)?;
+    if !headless && let Err(error) = crate::setup::tell_agents() {
+        eprintln!("No skill for new chats: {error:#}");
+    }
+    write_result(result)
 }
 
 fn operation_name(argument: &std::ffi::OsStr) -> Option<&str> {

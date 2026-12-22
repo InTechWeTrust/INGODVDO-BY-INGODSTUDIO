@@ -15,6 +15,10 @@ use std::{
 };
 
 const GUIDE: &str = include_str!("../../resources/agents/AGENTS.md");
+/// What a new chat of the person's agent sees about INGODVDO: OpenCode and Codex read `.agents\skills`,
+/// Claude reads `.claude\skills`.
+const SKILL: &str = include_str!("../../resources/agents/SKILL.md");
+const SKILL_FOLDERS: [&str; 2] = [".agents", ".claude"];
 const GUIDE_MARK: &str = "<!-- INGODVDO writes this file";
 const CLAUDE: &str = "<!-- INGODVDO writes this file: Claude reads CLAUDE.md, the guide is in AGENTS.md. -->\n@AGENTS.md\n";
 const CLI_NAME: &str = "ingodvdo-cli.cmd";
@@ -266,7 +270,7 @@ pub(crate) fn write_agent_files(workspace: &Path, skills: &Path) -> Result<()> {
     }
     let exe = env::current_exe()?;
     let cli = workspace.join(CLI_NAME);
-    let guide = guide(&cli, workspace, skills);
+    let guide = filled(GUIDE, &cli, workspace, skills);
     // cmd waits for a windowed program inside a batch file, and hands its output on.
     let wrapper = format!("@echo off\r\n\"{}\" --cli %*\r\n", batch_path(&exe, workspace));
     for (path, text, mark) in [
@@ -283,7 +287,47 @@ pub(crate) fn write_agent_files(workspace: &Path, skills: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Takes the three files `write_agent_files` wrote away again (uninstall); the person's own stay.
+/// Tells the person's agents about the program once one of them has used it: a new chat knew nothing
+/// of INGODVDO and sent the person to paid video sites. Only for a copy the installer put there.
+pub(crate) fn tell_agents() -> Result<()> {
+    let exe = dunce::canonicalize(env::current_exe()?)?;
+    let program = exe.parent().context("The program has no folder")?;
+    match env::var_os("USERPROFILE") {
+        Some(home) if program.join("uninstall.exe").exists() => write_skill(Path::new(&home), program),
+        _ => Ok(()),
+    }
+}
+
+fn write_skill(home: &Path, program: &Path) -> Result<()> {
+    let text = filled(SKILL, &program.join(CLI_NAME), program, program);
+    for folder in SKILL_FOLDERS {
+        // `.agents` is shared by several agents and is made when missing; `.claude` only when Claude is used here.
+        if folder != SKILL_FOLDERS[0] && !home.join(folder).is_dir() {
+            continue;
+        }
+        let file = home.join(folder).join("skills").join("ingodvdo").join("SKILL.md");
+        let old = fs::read_to_string(&file).ok();
+        if old.as_deref() == Some(&text) || old.is_some_and(|old| !old.contains(GUIDE_MARK)) {
+            continue;
+        }
+        fs::create_dir_all(file.parent().context("The skill has no folder")?)?;
+        fs::write(&file, &text).with_context(|| format!("Cannot write {}", file.display()))?;
+    }
+    Ok(())
+}
+
+fn remove_skill(home: &Path, program: &Path) {
+    for folder in SKILL_FOLDERS {
+        let dir = home.join(folder).join("skills").join("ingodvdo");
+        let ours = |text: String| text.contains(GUIDE_MARK) && text.contains(&program.display().to_string());
+        if fs::read_to_string(dir.join("SKILL.md")).is_ok_and(ours) {
+            let _ = fs::remove_file(dir.join("SKILL.md"));
+            let _ = fs::remove_dir(dir);
+        }
+    }
+}
+
+/// Takes the three files `write_agent_files` wrote and the skill away again (uninstall); the person's own stay.
 pub(crate) fn remove_agent_files(workspace: &Path) {
     let ours = |name: &str, is_ours: fn(&str) -> bool| {
         let path = workspace.join(name);
@@ -294,6 +338,9 @@ pub(crate) fn remove_agent_files(workspace: &Path) {
     ours("AGENTS.md", |text| text.starts_with(GUIDE_MARK));
     ours("CLAUDE.md", |text| text.starts_with(GUIDE_MARK));
     ours(CLI_NAME, |text| text.starts_with("@echo off") && text.contains("--cli %*"));
+    if let Some(home) = env::var_os("USERPROFILE") {
+        remove_skill(Path::new(&home), workspace);
+    }
 }
 
 /// The program relative to the batch file, so letters outside English in the folder name survive cmd.
@@ -304,8 +351,8 @@ fn batch_path(exe: &Path, workspace: &Path) -> String {
         .unwrap_or_else(|_| exe.display().to_string())
 }
 
-fn guide(cli: &Path, workspace: &Path, skills: &Path) -> String {
-    GUIDE
+fn filled(text: &str, cli: &Path, workspace: &Path, skills: &Path) -> String {
+    text
         .replace("\r\n", "\n")
         .replace("{CLI}", &cli.display().to_string())
         .replace("{ROOT}", &workspace.display().to_string())
@@ -344,6 +391,29 @@ mod tests {
         fs::write(source.path().join("Cargo.toml"), "")?;
         write_agent_files(source.path(), source.path())?;
         assert!(!source.path().join("AGENTS.md").exists());
+        Ok(())
+    }
+
+    #[test]
+    fn a_new_chat_finds_the_program_and_an_uninstall_takes_that_away() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let (home, program) = (dir.path().join("home"), dir.path().join("INGODVDO"));
+        let skill = |folder: &str| home.join(folder).join("skills").join("ingodvdo").join("SKILL.md");
+        write_skill(&home, &program)?;
+        let text = fs::read_to_string(skill(".agents"))?;
+        assert!(text.starts_with("---\nname: ingodvdo\n") && text.contains(CLI_NAME) && !text.contains('{'));
+        assert!(!skill(".claude").exists());
+
+        fs::create_dir_all(home.join(".claude"))?;
+        write_skill(&home, &program)?;
+        assert!(skill(".claude").exists());
+        remove_skill(&home, &dir.path().join("another copy"));
+        assert!(skill(".agents").exists());
+        fs::write(skill(".claude"), "my own")?;
+        write_skill(&home, &program)?;
+        remove_skill(&home, &program);
+        assert!(!skill(".agents").exists());
+        assert_eq!(fs::read_to_string(skill(".claude"))?, "my own");
         Ok(())
     }
 
