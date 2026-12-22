@@ -230,9 +230,10 @@ pub(crate) fn check(desktop: &Desktop) -> Result<Value> {
     let mut answer = json!({
         "ready": ready,
         "next": match next {
-            None => "Everything is in place. Make a clip: see AGENTS.md, part 2. Write to the person in their own language (ถ้าเขาพิมพ์ไทย ตอบไทย).".to_owned(),
+            None => "Everything is in place. Make a clip: see AGENTS.md, part 2.".to_owned(),
             Some(step) => format!("Do step \"{}\": {}", step["id"].as_str().unwrap_or_default(), step["what"].as_str().unwrap_or_default()),
         },
+        "language": person_language(),
         "steps": steps,
         "app": env!("CARGO_PKG_VERSION"),
         "pc": {
@@ -402,6 +403,41 @@ fn filled(text: &str, cli: &Path, workspace: &Path, skills: &Path) -> String {
         .replace("{CLI}", &cli.display().to_string())
         .replace("{ROOT}", &workspace.display().to_string())
         .replace("{SKILLS}", &skills.display().to_string())
+        .replace("{LANGUAGE}", person_language())
+}
+
+/// How to talk to the person, from the languages of their Windows account: Thai people often keep an
+/// English Windows with a Thai keyboard. A small agent shortens its chat, forgets that the person wrote
+/// Thai and answers in English, so this stands in the skill's description, which every chat keeps.
+/// No colon with a space in it: the description is YAML.
+fn person_language() -> &'static str {
+    if windows_languages().iter().any(|tag| tag == "th" || tag.starts_with("th-")) {
+        "The person at this PC reads Thai. Write everything you say to them in Thai, also when the rest of the chat is English. ตอบเป็นภาษาไทยเสมอ ใช้คำง่าย"
+    } else {
+        "Always write to the person in the language they write in"
+    }
+}
+
+#[cfg(windows)]
+fn windows_languages() -> Vec<String> {
+    use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_MULTI_SZ, RegGetValueW};
+    let wide = |text: &str| text.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let (key, name) = (wide("Control Panel\\International\\User Profile"), wide("Languages"));
+    let mut list = [0u16; 512];
+    let mut bytes = size_of_val(&list) as u32;
+    // SAFETY: both names end in a zero and `bytes` is the size of `list` in bytes.
+    let failed = unsafe {
+        RegGetValueW(HKEY_CURRENT_USER, key.as_ptr(), name.as_ptr(), RRF_RT_REG_MULTI_SZ, std::ptr::null_mut(), list.as_mut_ptr().cast(), &mut bytes)
+    };
+    if failed != 0 {
+        return Vec::new();
+    }
+    list.split(|letter| *letter == 0).filter(|tag| !tag.is_empty()).map(|tag| String::from_utf16_lossy(tag).to_lowercase()).collect()
+}
+
+#[cfg(not(windows))]
+fn windows_languages() -> Vec<String> {
+    Vec::new()
 }
 
 #[cfg(test)]
@@ -424,8 +460,11 @@ mod tests {
         assert!(guide.starts_with(GUIDE_MARK) && !guide.contains("{CLI}") && !guide.contains("{ROOT}") && !guide.contains("{SKILLS}"));
         assert!(guide.contains(CLI_NAME));
         // A colon and a space inside the description would break the skill's YAML.
-        let about = SKILL.lines().find_map(|line| line.strip_prefix("description: ")).unwrap();
-        assert!(!about.contains(": ") && about.contains("ตอบไทย") && about.len() < 1024);
+        let skill = filled(SKILL, root, root, root);
+        let about = skill.lines().find_map(|line| line.strip_prefix("description: ")).unwrap();
+        assert!(!about.contains(": ") && about.contains(person_language()) && about.len() < 1024, "{} {about}", about.len());
+        #[cfg(windows)]
+        assert!(!windows_languages().is_empty());
         assert_eq!(fs::read_to_string(root.join("CLAUDE.md"))?, "my own notes");
         assert!(fs::read_to_string(root.join(CLI_NAME))?.contains("--cli %*"));
         fs::write(root.join("AGENTS.md"), format!("{GUIDE_MARK} older"))?;
