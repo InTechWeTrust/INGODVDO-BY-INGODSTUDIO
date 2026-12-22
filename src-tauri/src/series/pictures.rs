@@ -127,6 +127,14 @@ fn spec(desktop: &Desktop, kind: &str, prompt: &str, aspect: &str, main: Option<
         _ => (720, 720),
     };
     let prompt = match (&main, kind) {
+        // The app sets the pose itself: from a loosely worded prompt came a picture of two profiles,
+        // and a face that was never seen from the front changes from clip to clip.
+        (None, "character") => format!(
+            "Character reference sheet with three full-body views of the same single person side by side: on the left \
+             facing the camera, in the middle from the side, on the right from behind. Standing relaxed, head to shoes \
+             in the picture, plain light grey studio background, even soft light, no text. {}",
+            prompt.trim()
+        ),
         (None, _) => prompt.trim().to_owned(),
         (Some(_), "character") => format!(
             "The person in <Picture 1>: the same face, facial structure, age and build, now with a new look. {}",
