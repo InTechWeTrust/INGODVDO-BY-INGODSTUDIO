@@ -33,6 +33,16 @@
 เอเจนต์จะติดตั้งแอป เช็กเครื่อง บอกว่าต้องโหลดอะไรขนาดเท่าไร ถามก่อนโหลด แล้วทำคลิปให้
 ติดตั้งแอปไว้แล้ว: เปิดแอป → **ตั้งค่า** → **คัดลอกข้อความ** แล้วเอาไปวางให้เอเจนต์
 
+โมเดลฟรีใน OpenCode ที่ลองแล้วทำจนจบ: **Muse Ember 1.1 Free** (เร็ว) และ **DeepSeek V4.1 Flash Free** (คิดนานกว่า) เลือกตัวที่เขียนว่า Free ไม่ต้องล็อกอิน
+
+สั่งต่อเป็นภาษาบ้านๆ ได้เลย เช่น
+
+- ละครหลายตอนจากไอเดีย: *อยากได้ละครสั้น 2 ตอน ตอนละครึ่งนาที ป้าขายข้าวแกงโดนดูถูก ที่แท้เป็นเจ้าของตลาด*
+- จากคลิปตัวอย่าง: *ชอบคลิปนี้ "C:\Users\...\คลิป.mp4" อยากได้ละครแนวประมาณนี้ 2 ตอน แต่งเรื่องใหม่ให้*
+- จากแม่แบบ: เปิดแอป → **แม่แบบเรื่อง** → เลือกเรื่อง → **คัดลอกคำสั่งไปวางใน OpenCode**
+- แก้งานที่เสีย: *คลิปที่ 3 มือเพี้ยน ทำใหม่ให้หน่อย*
+- เครื่องค้างหรือช้า: *แอปเออเรอร์แบบนี้ … ปรับให้เข้ากับเครื่องนี้ที*
+
 ### 🧠 โมเดล: โหลดเองจากหน้าเว็บ วางในโฟลเดอร์เดียว
 
 > **INGODVDO ไม่แจกโมเดล และไม่ดาวน์โหลดโมเดลให้** ยกเว้นโมเดลที่ไลเซนส์อนุญาตให้แจกต่อได้เมื่อให้เครดิตที่มา
@@ -254,7 +264,9 @@ It renders images and video with the official **Tela 0.5.26** builds (MiniMax H3
 
 People: open [OpenCode](https://opencode.ai), or another agent that can run commands on this PC, and paste
 *"Install INGODVDO from https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO, follow 'For AI agents' in the README, then help me make my first clip."*
-With the app already installed: **Settings → Copy message**.
+With the app already installed: **Settings → Copy message**. Free OpenCode models we saw finish the work: **Muse Ember 1.1 Free** (fast)
+and **DeepSeek V4.1 Flash Free** (thinks longer). Then ask in plain words: a two-episode drama from an idea, a story like a clip on
+your disk (give its path), a template from the app's **Story templates** page, or "clip 3 has a bad hand, make it again".
 
 Agents: tell the person what you will install (about 33 MB, then about 0.8 GB of runtimes) and that the app's license is
 [BUSL-1.1](LICENSE), wait for their yes, then run these three commands in PowerShell. Setup is silent and takes a few minutes;
