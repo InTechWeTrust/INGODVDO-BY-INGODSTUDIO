@@ -38,6 +38,13 @@ pub fn usage() -> (Option<f32>, Option<(u64, u64)>) {
             Some(100.0 * total.saturating_sub(idle) as f32 / total as f32)
         })
         .flatten();
+    let ram = match (ram, ingod_tela::test_pc()) {
+        (Some((used, total)), Some((_, gib))) => {
+            let total = total.min(u64::from(gib) * 1024);
+            Some((used.min(total), total))
+        }
+        (ram, _) => ram,
+    };
     (cpu, ram)
 }
 

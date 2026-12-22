@@ -216,7 +216,14 @@ impl Tela {
         );
         let choices = choices.iter().map(String::as_str).collect::<Vec<_>>();
         self.models_present("diffusion_models", &choices)
-            .with_context(|| format!("Auto: no suitable {family:?} model installed"))
+            .with_context(|| match family {
+                // One file serves both; naming the standard models here sent people to 40 GB they did not need.
+                ModelFamily::Fl2va | ModelFamily::Ref2va => format!(
+                    "No video model installed. The one to get is {} (see the Models page, or run setup)",
+                    ingod_contracts::DEFAULT_VIDEO_MODEL
+                ),
+                _ => format!("Auto: no suitable {family:?} model installed"),
+            })
     }
 
     pub(super) fn text_encoder(

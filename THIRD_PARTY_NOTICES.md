@@ -35,7 +35,7 @@ INGODVDO ไม่ได้แจกจ่ายไฟล์เหล่าน�
 
 | Component | Version | Author | License | Where |
 | --- | --- | --- | --- | --- |
-| [Tela](https://github.com/sfumato-ai/tela/tree/v0.5.23) (video engine) | 0.5.23, official Windows ZIP (cu134 when the driver runs CUDA 13.4 or newer, else cu128), pinned SHA-256 | ScrapeGraphAI Inc. (d/b/a Sfumato AI) | [Business Source License 1.1](https://github.com/sfumato-ai/tela/blob/v0.5.23/LICENSE) with its own Additional Use Grant (USD 1M Total Finances threshold, hosting limits) | `runtime/Tela-0.5.23` with its `LICENSE` and `THIRD_PARTY_NOTICES.txt` |
+| [Tela](https://github.com/sfumato-ai/tela/tree/v0.5.26) (video engine) | 0.5.26, official Windows ZIP (cu134 when the driver runs CUDA 13.4 or newer, else cu128), pinned SHA-256 | ScrapeGraphAI Inc. (d/b/a Sfumato AI) | [Business Source License 1.1](https://github.com/sfumato-ai/tela/blob/v0.5.23/LICENSE) with its own Additional Use Grant (USD 1M Total Finances threshold, hosting limits) | `runtime/Tela-0.5.23` with its `LICENSE` and `THIRD_PARTY_NOTICES.txt` |
 
 ## Model weights: downloaded by the user / โมเดล: ผู้ใช้โหลดเอง
 

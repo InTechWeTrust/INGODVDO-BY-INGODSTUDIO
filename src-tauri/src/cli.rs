@@ -5,7 +5,7 @@ use crate::{
     desktop::{Desktop, data_root},
     worker,
 };
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use ingod_contracts::{Aspect, Id, Mode, RenderSpec, Review, Settings, SpeechDevice, Timeline};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -104,6 +104,8 @@ enum Request {
         episode: Option<Id>,
     },
     RuntimeStatus,
+    /// What this PC still needs before the first render, and the command for each step.
+    Setup,
     /// The memory budget of a clip, in tokens: a saved clip, or a spec (sized to `series`).
     Budget {
         shot: Option<Id>,
@@ -440,20 +442,85 @@ fn prompt_seconds() -> u16 {
     8
 }
 
-pub fn run(headless: bool) -> Result<()> {
+/// `arguments`: an operation by its name with simple fields (`setup`, `wait_job job=3`), or a file
+/// that holds the JSON request; without them the request comes on stdin.
+pub fn run(headless: bool, arguments: &[std::ffi::OsString]) -> Result<()> {
+    let argument = arguments.first().map(|text| text.as_os_str());
     let request = if headless {
         Request::Run
+    } else if let Some(name) = argument.and_then(operation_name) {
+        serde_json::from_value(operation(name, &arguments[1..])?)
+            .with_context(|| format!("\"{name}\" needs other fields, or is not an operation. Put its JSON in a file and give the file"))?
     } else {
         const MAX_BYTES: u64 = 2 * 1024 * 1024;
         let mut input = Vec::new();
-        io::stdin().take(MAX_BYTES + 1).read_to_end(&mut input)?;
+        match argument {
+            Some(text) if text.to_string_lossy().trim_start().starts_with('{') => {
+                bail!("A command line loses the quotes of JSON. Save the JSON in a file (UTF-8) and give the file, or write simple fields as words: wait_job job=1")
+            }
+            Some(file) => std::fs::File::open(file)
+                .with_context(|| format!("No request file at {}", std::path::Path::new(file).display()))?
+                .take(MAX_BYTES + 1)
+                .read_to_end(&mut input)?,
+            None => io::stdin().take(MAX_BYTES + 1).read_to_end(&mut input)?,
+        };
         ensure!(input.len() as u64 <= MAX_BYTES, "CLI request exceeds 2 MiB");
-        if input.starts_with(b"\xef\xbb\xbf") {
-            input.drain(..3);
-        }
-        serde_json::from_slice(&input).context("Expected one CLI JSON request on stdin")?
+        serde_json::from_str(&request_text(&input)?).context("Expected one CLI JSON request, such as {\"op\": \"setup\"}")?
     };
     write_result(run_request(request, data_root)?)
+}
+
+fn operation_name(argument: &std::ffi::OsStr) -> Option<&str> {
+    argument.to_str().filter(|name| !name.is_empty() && name.bytes().all(|b| b.is_ascii_lowercase() || b == b'_' || b.is_ascii_digit()))
+}
+
+/// `wait_job job=3 max_seconds=90` as a request: numbers and true/false as such, the rest as text.
+fn operation(name: &str, fields: &[std::ffi::OsString]) -> Result<Value> {
+    let mut request = json!({"op": name});
+    for field in fields {
+        let field = field.to_string_lossy();
+        let (key, value) = field.split_once('=').with_context(|| format!("Write each field as name=value, not \"{field}\""))?;
+        request[key] = serde_json::from_str::<Value>(value)
+            .ok()
+            .filter(|value| value.is_number() || value.is_boolean())
+            .unwrap_or_else(|| value.into());
+    }
+    Ok(request)
+}
+
+/// UTF-8 with or without a mark, or the UTF-16 that Windows PowerShell's `>` writes.
+fn request_text(input: &[u8]) -> Result<String> {
+    if let Some(rest) = input.strip_prefix(b"\xff\xfe") {
+        let units: Vec<u16> = rest.chunks_exact(2).map(|pair| u16::from_le_bytes([pair[0], pair[1]])).collect();
+        return String::from_utf16(&units).context("The request is broken UTF-16; save it as UTF-8");
+    }
+    let text = input.strip_prefix(b"\xef\xbb\xbf").unwrap_or(input);
+    String::from_utf8(text.to_vec()).context("The request is not UTF-8; save the file as UTF-8")
+}
+
+/// A queued render needs a worker. The app's window is one; without it `wait_job` starts one of its
+/// own in the background, which ends when the queue is empty.
+pub(crate) fn start_worker(desktop: &Desktop) -> Result<()> {
+    match desktop.own_queue() {
+        Ok(free) => drop(free),
+        Err(error) if error.is::<crate::desktop::QueueBusy>() => return Ok(()),
+        Err(error) => return Err(error),
+    }
+    let mut worker = std::process::Command::new(std::env::current_exe()?);
+    worker
+        .arg("--headless")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+        worker.creation_flags(CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP);
+    }
+    worker.spawn().context("Start the render worker")?;
+    Ok(())
 }
 
 fn run_request(
@@ -600,6 +667,7 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
         Request::InspectTake { take } => encode(crate::visual_qc::inspect(desktop, take)?),
         Request::Board { episode } => encode(desktop.db(|s| s.board(episode))?),
         Request::RuntimeStatus => encode(api::read_runtime(desktop)?),
+        Request::Setup => crate::setup::check(desktop),
         Request::Budget { shot, spec, series } => {
             let spec = match (shot, spec) {
                 (Some(shot), None) => desktop.db(|s| s.shot_spec(shot))?,
@@ -762,10 +830,19 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
             spec,
         } => {
             let sized = spec.get("width").is_some() || spec.get("height").is_some();
+            let sound_unsaid = spec.get("audio").is_none();
             let mut spec: RenderSpec = serde_json::from_value(*spec).context("spec is not a render spec")?;
+            // A clip asked for in words is expected to be heard; silence is chosen with "audio": "silent".
+            if sound_unsaid
+                && matches!(spec.mode, Mode::TextVideo | Mode::ImageVideo | Mode::FirstLast | Mode::Reference | Mode::LongVideo)
+            {
+                spec.audio = ingod_contracts::Audio::Generate;
+            }
             if let Some(episode) = episode.filter(|_| !sized) {
                 (spec.width, spec.height) = project_size(desktop, episode, &spec)?;
             }
+            crate::setup::can_render(desktop, &spec)
+                .context("Not sent: this PC is not ready to render yet. Run setup, finish its steps, then send this again")?;
             encode(crate::studio::submit(desktop, episode, title.as_deref(), &spec)?)
         }
         Request::StudioRecent { episode } => encode(desktop.db(|s| s.studio_recent(episode))?),

@@ -10,7 +10,7 @@ use std::{
     time::Duration,
 };
 
-pub const VERSION: &str = "0.5.23";
+pub const VERSION: &str = "0.5.26";
 
 /// `version` is `min` or a later Tela release (dotted numbers, as the doctor reports them).
 pub fn at_least(version: &str, min: &str) -> bool {
@@ -184,7 +184,11 @@ impl Tela {
             .stdin(Stdio::null())
             .stdout(File::create(&out)?)
             .stderr(File::create(work.join("doctor.log"))?);
-        let status = ingod_process::run(&mut cmd, Duration::from_secs(60), cancelled)?;
+        // Behind a GPU coordinator the check first waits its turn, however long another program renders;
+        // the person can still cancel it.
+        let limit = if self.launcher.as_os_str().is_empty() { 60 } else { 4 * 60 * 60 };
+        let status = ingod_process::run(&mut cmd, Duration::from_secs(limit), cancelled)
+            .context("Checking the graphics card")?;
         let mut info: serde_json::Value =
             serde_json::from_str(&ingod_process::read_text(&out, 512 * 1024)?)
                 .context("Tela doctor did not return JSON")?;
@@ -861,8 +865,27 @@ pub fn valid_gpu_uuid(uuid: &str) -> bool {
     })
 }
 
+/// `INGODVDO_TEST_PC=6,16` runs the app on a big PC as if it had a 6 GB card and 16 GB of RAM (GiB):
+/// the sizes it plans with shrink, the card's name says so, and Tela gets both as budgets.
+pub fn test_pc() -> Option<(u16, u16)> {
+    parse_test_pc(&std::env::var("INGODVDO_TEST_PC").ok()?)
+}
+
+fn parse_test_pc(text: &str) -> Option<(u16, u16)> {
+    let (vram, ram) = text.split_once(',')?;
+    let (vram, ram) = (vram.trim().parse().ok()?, ram.trim().parse().ok()?);
+    ((4..=32).contains(&vram) && (8..=128).contains(&ram)).then_some((vram, ram))
+}
+
 pub fn configured_devices(settings: &Settings) -> Vec<Device> {
     let mut devices = devices();
+    if let Some((vram, _)) = test_pc() {
+        for device in &mut devices {
+            device.total_mib = device.total_mib.min(u64::from(vram) * 1024);
+            device.used_mib = device.used_mib.min(device.total_mib);
+            device.name = format!("{} (tested as {vram} GB)", device.name);
+        }
+    }
     for (ordinal, device) in devices.iter_mut().enumerate() {
         device.enabled = if settings.gpu_ids.is_empty() {
             ordinal == 0
@@ -879,6 +902,14 @@ pub fn configured_devices(settings: &Settings) -> Vec<Device> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_test_pc_is_two_sane_sizes() {
+        assert_eq!(parse_test_pc("6,16"), Some((6, 16)));
+        for bad in ["", "6", "2,16", "6,4", "6,16,1", "x,y"] {
+            assert_eq!(parse_test_pc(bad), None, "{bad}");
+        }
+    }
 
     #[test]
     fn video_frames_and_gpu_budgets() {

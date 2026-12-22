@@ -3,9 +3,9 @@
 use super::{Release, ReleaseFile};
 use anyhow::{Context, Result};
 
-// Measured inside the official v0.5.23, v0.5.20 and v0.5.19 Windows ZIPs after validating
+// Measured inside the official v0.5.26, v0.5.23, v0.5.20 and v0.5.19 Windows ZIPs after validating
 // SHA256SUMS.txt. The optional W4A4 DLL is a separate upstream release asset.
-// All three releases ship identical CUDA dependencies.
+// All of them ship identical CUDA dependencies. 0.5.24+ also brings three LGPL FFmpeg DLLs of its own.
 const CUBLAS_128: ReleaseFile = ReleaseFile::new(
     "cublasLt64_12.dll",
     674_667_520,
@@ -27,7 +27,73 @@ const CUDART_134: ReleaseFile = ReleaseFile::new(
     "d26fd1c2629594759af569a5252f94e4568d4ebeca67dc323834deb141aa278a",
 );
 
+const AVCODEC: ReleaseFile = ReleaseFile::new(
+    "avcodec-59.dll",
+    1_576_448,
+    "a4f56b8b28e8d4a00bb27d018382fc23f67bb6d7af77b7ecfa8c0bfed98048d1",
+);
+const AVFORMAT: ReleaseFile = ReleaseFile::new(
+    "avformat-59.dll",
+    490_496,
+    "7d1ccd5a13862349502156d3321b582bb217e677515d590a9fd17eb57c491eb1",
+);
+const AVUTIL: ReleaseFile = ReleaseFile::new(
+    "avutil-57.dll",
+    897_024,
+    "f76f7877b1ac4d6579fb5b60e70f852161ddc022b7fbc81d93899b53c7a2f990",
+);
+
 const WINDOWS: &[Release] = &[
+    Release {
+        version: "0.5.26",
+        executable: ReleaseFile::new(
+            "tela.exe",
+            167_302_656,
+            "2bef6f467e524a41165671785ff63e5d9d54ddcf335007d88b896a7ccc840e1d",
+        ),
+        required: &[
+            ReleaseFile::new(
+                "tela.dll",
+                165_901_312,
+                "f8c1a420f1d8767b90078920771211168d78e84b690a414ff2d2f1adc2578ec9",
+            ),
+            CUBLAS_128,
+            CUDART_128,
+            AVCODEC,
+            AVFORMAT,
+            AVUTIL,
+        ],
+        optional: ReleaseFile::new(
+            "tela_w4a4.dll",
+            46_647_808,
+            "f3650a88d61ff4187eaf1865c52fac9554da54494381cddf6fb760a3a3cf55cd",
+        ),
+    },
+    Release {
+        version: "0.5.26",
+        executable: ReleaseFile::new(
+            "tela.exe",
+            140_701_184,
+            "f069a6d901b9a049f2992c91e370f700a752d8d1d6415202bc10f82fe3e3eee8",
+        ),
+        required: &[
+            ReleaseFile::new(
+                "tela.dll",
+                139_299_840,
+                "38f70d6ae9c58e63f4592fac743446f57c3ad61a4bbe4be05e410f278cb0da9c",
+            ),
+            CUBLAS_134,
+            CUDART_134,
+            AVCODEC,
+            AVFORMAT,
+            AVUTIL,
+        ],
+        optional: ReleaseFile::new(
+            "tela_w4a4.dll",
+            37_351_424,
+            "caa9f1aee7711ca3ae2a589e44447f42c3cfe75cd2e90c4f24ac8c5f10c8741b",
+        ),
+    },
     Release {
         version: "0.5.23",
         executable: ReleaseFile::new(

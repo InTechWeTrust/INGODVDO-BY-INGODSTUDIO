@@ -1,5 +1,6 @@
 // Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
 
+mod agent_card;
 mod cost_meter;
 mod model_guide;
 mod dashboard;
@@ -879,6 +880,7 @@ pub fn app() -> Html {
             if *first_run {
                 <div class="first-run" role="dialog" aria-modal="true" aria-labelledby="first-run-title">
                     <section class="panel first-run-panel">
+                        <agent_card::AgentCard {lang} guide={status.as_ref().and_then(|s| s.agent_guide.clone())}/>
                         <h2 id="first-run-title">{lang.t("ติดตั้ง INGODVDO · โหลดโมเดล", "Install INGODVDO · get the models")}</h2>
                         if settings.model_root.is_empty() {
                             <p class="queue-callout">{lang.t(

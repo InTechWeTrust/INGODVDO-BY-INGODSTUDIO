@@ -33,6 +33,7 @@ mod models;
 mod notebook;
 mod picture_tags;
 mod review;
+mod setup;
 mod skills;
 mod smart_audit;
 mod sound_library;
@@ -53,9 +54,9 @@ use tauri::Manager;
 fn main() {
     let arguments: Vec<_> = std::env::args_os().skip(1).collect();
     match arguments.as_slice() {
-        [flag] if flag == "--cli" || flag == "--headless" => {
-            if let Err(error) = cli::run(flag == "--headless") {
-                eprintln!("{error:#}");
+        [flag, request @ ..] if flag == "--cli" || (flag == "--headless" && request.is_empty()) => {
+            if let Err(error) = cli::run(flag == "--headless", request) {
+                eprintln!("Error: {error:#}");
                 std::process::exit(if error.is::<desktop::QueueBusy>() {
                     3
                 } else {
@@ -83,7 +84,7 @@ fn main() {
         }
         [flag] if flag == "--help" || flag == "-h" => {
             println!(
-                "INGODVDO\nUsage: ingodvdo.exe [--cli | --headless | --version]\n--cli reads one UTF-8 JSON request on stdin. --headless processes all ready jobs at INGODVDO_DATA.\nhttps://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/blob/main/docs/CLI.md"
+                "INGODVDO\nUsage: ingodvdo.exe [--cli [OPERATION [FIELD=VALUE ...] | REQUEST.json] | --headless | --version]\nStart with: ingodvdo.exe --cli setup\n--cli runs one operation by name, one JSON request from a file, or one from stdin. --headless processes all ready jobs at INGODVDO_DATA.\nhttps://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/blob/main/docs/CLI.md"
             );
             return;
         }
@@ -129,6 +130,7 @@ fn main() {
                 .build()?;
             worker::start(desktop.clone());
             skills::first_start(desktop.clone());
+            desktop.write_agent_files();
             app.manage(desktop);
             Ok(())
         })

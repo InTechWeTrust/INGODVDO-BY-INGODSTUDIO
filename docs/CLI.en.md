@@ -4,6 +4,8 @@
 
 `ingodvdo.exe --cli` reads one UTF-8 JSON object from stdin and produces one JSON value on stdout. Errors go to stderr with a nonzero exit code. `--headless` drains all ready jobs using the same SQLite queue as the desktop. An existing worker returns `queue_busy`, exit code 3. Headless exit 0 means the queue drained or stopped; inspect each job and the returned `drain` counts for success.
 
+The program folder also holds `ingodvdo-cli.cmd`, which waits for the answer by itself: `ingodvdo-cli.cmd setup`, `ingodvdo-cli.cmd wait_job job=1` (simple fields as `name=value`), or `ingodvdo-cli.cmd temp\request.json` for anything with text (write the JSON to a UTF-8 file first; PowerShell drops the quotes of JSON on a command line). `AGENTS.md` beside it is the guide the app writes for outside agents (OpenCode, Codex, Claude) at every install and start.
+
 The desktop and CLI keep project data in `data` inside the program folder (for example `D:\Programs\INGODVDO-INGODSTUDIO\data` when the app sits in `...\app`); when that folder is read-only they use `%LOCALAPPDATA%\com.ingodstudio.ingodvdo`. Set `INGODVDO_DATA` to an absolute path for an isolated workspace. Blank `settings.input_folder` and `settings.export_folder` use `input` and `output` under the main program folder (the folder that holds `app`), or under `INGODVDO_DATA` when set. `runtime_status.temp_folder` reports the resolved Temp.
 
 ```powershell
@@ -15,6 +17,7 @@ $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
 | Operation | Fields and result |
 |---|---|
+| `setup` | What this PC still needs before the first render: `ready`, `next`, `steps` (each open one has `run`, the command that fixes it) and `can_make`, the longest clip that fits. Downloaded model files are put in place. |
 | `workspace`, `runtime_status`, `doctor`, `get_settings` | Workspace location, device and engine status, Tela diagnostics (runs Tela on the GPU for about a minute) or settings. |
 | `save_settings` | Full `settings` object. Read existing settings before modifying. |
 | `board`, `assets` | Optional `episode` for board; `series` for assets. |

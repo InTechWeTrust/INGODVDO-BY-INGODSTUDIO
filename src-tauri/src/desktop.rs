@@ -316,6 +316,15 @@ impl Desktop {
         {
             settings.tela_binary = path;
         }
+        // FFmpeg installed on this PC (winget, scoop, by hand) needs no setting; one that moved with an
+        // update is found again.
+        if !cfg!(test)
+            && !(Path::new(&settings.ffmpeg_binary).is_file() && Path::new(&settings.ffprobe_binary).is_file())
+            && let Some((ffmpeg, ffprobe)) = crate::setup::find_ffmpeg()
+        {
+            settings.ffmpeg_binary = ffmpeg.to_string_lossy().into_owned();
+            settings.ffprobe_binary = ffprobe.to_string_lossy().into_owned();
+        }
         if settings.model_root.trim().is_empty() {
             settings.model_root = self.default_models.to_string_lossy().into_owned();
         }
@@ -323,6 +332,13 @@ impl Desktop {
             settings.projects_folder = self.projects_root().to_string_lossy().into_owned();
         }
         Ok(settings)
+    }
+
+    /// The guide the person's own agent reads when it opens the program folder.
+    pub fn write_agent_files(&self) {
+        if let Err(error) = crate::setup::write_agent_files(&self.workspace, &self.root.join("skills")) {
+            eprintln!("Agent guide not written: {error:#}");
+        }
     }
 
     /// The folder that holds one folder per project.

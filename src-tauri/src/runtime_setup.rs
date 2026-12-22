@@ -6,8 +6,8 @@
 //! already in place; the app can run it again (Settings) when a step failed. Lines go to the
 //! installer's details box.
 //!
-//! - Tela 0.5.23 (Sfumato AI, BSL 1.1), cu134 when the driver runs CUDA 13.4, else cu128 →
-//!   `runtime\Tela-0.5.23`; an older `runtime\Tela-*` goes to the Recycle Bin once it is ready
+//! - Tela 0.5.26 (Sfumato AI, BSL 1.1), cu134 when the driver runs CUDA 13.4, else cu128 →
+//!   `runtime\Tela-0.5.26`; an older `runtime\Tela-*` goes to the Recycle Bin once it is ready
 //! - Basalt 0.7.3 runtime (MIT, GODO's local brain) from this project's release →
 //!   `runtime\basalt-v0.7.3`
 //! - Bandit v2 multi ONNX (CC BY-SA 4.0) from this project's release → `bundled`
@@ -30,14 +30,14 @@ struct Pinned {
 }
 
 const TELA_CU134: Pinned = Pinned {
-    url: "https://github.com/sfumato-ai/tela/releases/download/v0.5.23/tela-windows-x86_64-cu134.zip",
-    bytes: 480_180_803,
-    sha: "7b345092fd3275c417b1a3fb90b2b7b94cc9ca97d015395399b573aedf60bc0a",
+    url: "https://github.com/sfumato-ai/tela/releases/download/v0.5.26/tela-windows-x86_64-cu134.zip",
+    bytes: 485_257_715,
+    sha: "2c7bd3c4231fe8b67dcc29606f2ab6118b900084d6b5ede31d9263126f03fd8e",
 };
 const TELA_CU128: Pinned = Pinned {
-    url: "https://github.com/sfumato-ai/tela/releases/download/v0.5.23/tela-windows-x86_64-cu128.zip",
-    bytes: 605_096_708,
-    sha: "d80e745293950080f81729f4c6e7c6f33046633016e08e7a13fc7e7b428cfce2",
+    url: "https://github.com/sfumato-ai/tela/releases/download/v0.5.26/tela-windows-x86_64-cu128.zip",
+    bytes: 610_860_259,
+    sha: "f951161e9a1dea9ba27caf9b4a82908fda457a89844a6ff51af9736aeae5a25b",
 };
 /// GODO's local brain engine: Basalt 0.7.3 (MIT) with its embedded Python and wheels, as
 /// tools/prepare_basalt.py assembles it; every file is checked again against
@@ -212,6 +212,12 @@ pub fn run() -> Result<()> {
             })()
         },
     );
+
+    // Opening the workspace writes the guide the person's own agent reads; a render can wait for it.
+    match crate::desktop::data_root().and_then(crate::desktop::Desktop::open) {
+        Ok(desktop) => desktop.write_agent_files(),
+        Err(error) => say(format!("Agent guide: {error:#}")),
+    }
 
     ensure!(
         failed.is_empty(),

@@ -1,0 +1,342 @@
+// Copyright © 2026 INGODSTUDIO. SPDX-License-Identifier: BUSL-1.1. See LICENSE for the Additional Use Grant.
+
+//! What this PC still needs before the first render, for a person's own agent (OpenCode, Codex,
+//! Claude) and for GODO: one `setup` operation that answers with the next command to run, FFmpeg
+//! found by itself, and the `AGENTS.md` those agents read when they open the program folder.
+
+use crate::desktop::Desktop;
+use anyhow::{Context, Result, ensure};
+use ingod_contracts::{Audio, MemoryBudget, RenderSpec, cost};
+use serde_json::{Value, json};
+use std::{
+    env, fs,
+    path::{Path, PathBuf},
+    sync::Mutex,
+};
+
+const GUIDE: &str = include_str!("../../resources/agents/AGENTS.md");
+const GUIDE_MARK: &str = "<!-- INGODVDO writes this file";
+const CLAUDE: &str = "<!-- INGODVDO writes this file: Claude reads CLAUDE.md, the guide is in AGENTS.md. -->\n@AGENTS.md\n";
+const CLI_NAME: &str = "ingodvdo-cli.cmd";
+const FFMPEG_GET: &str = "winget install --id Gyan.FFmpeg -e --source winget";
+
+/// FFmpeg and FFprobe side by side: where winget, scoop, choco and by-hand installs put them, and
+/// PATH. A shell opened before the install has an old PATH, so the winget folders are read directly.
+pub(crate) fn find_ffmpeg() -> Option<(PathBuf, PathBuf)> {
+    static FOUND: Mutex<Option<(PathBuf, PathBuf)>> = Mutex::new(None);
+    let mut found = FOUND.lock().unwrap_or_else(|error| error.into_inner());
+    if let Some(pair) = found.as_ref().filter(|pair| pair.0.is_file() && pair.1.is_file()) {
+        return Some(pair.clone());
+    }
+    *found = ffmpeg_folders().iter().find_map(|dir| ffmpeg_in(dir));
+    found.clone()
+}
+
+fn ffmpeg_in(dir: &Path) -> Option<(PathBuf, PathBuf)> {
+    let real = |name: &str| {
+        let file = dunce::canonicalize(dir.join(name)).ok()?;
+        file.metadata().is_ok_and(|meta| meta.is_file() && meta.len() > 0).then_some(file)
+    };
+    Some((real("ffmpeg.exe")?, real("ffprobe.exe")?))
+}
+
+fn ffmpeg_folders() -> Vec<PathBuf> {
+    let var = |name: &str| env::var_os(name).filter(|value| !value.is_empty()).map(PathBuf::from);
+    let mut dirs = Vec::new();
+    if let Some(program) = env::current_exe().ok().as_deref().and_then(Path::parent) {
+        dirs.push(program.join("runtime").join("ffmpeg").join("bin"));
+    }
+    dirs.extend(env::split_paths(&env::var_os("PATH").unwrap_or_default()).filter(|dir| dir.is_absolute()));
+    for winget in [
+        var("LOCALAPPDATA").map(|dir| dir.join("Microsoft").join("WinGet")),
+        var("ProgramFiles").map(|dir| dir.join("WinGet")),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        let children = |dir: &Path| fs::read_dir(dir).into_iter().flatten().flatten().map(|entry| entry.path()).collect::<Vec<_>>();
+        for package in children(&winget.join("Packages")) {
+            if package.file_name().and_then(|name| name.to_str()).is_some_and(|name| name.to_ascii_lowercase().contains("ffmpeg")) {
+                dirs.extend(children(&package).into_iter().map(|version| version.join("bin")));
+            }
+        }
+        dirs.push(winget.join("Links"));
+    }
+    dirs.extend(var("ProgramFiles").map(|dir| dir.join("ffmpeg").join("bin")));
+    dirs.extend(var("SystemDrive").map(|drive| PathBuf::from(format!("{}\\ffmpeg\\bin", drive.display()))));
+    dirs.extend(var("ProgramData").map(|dir| dir.join("chocolatey").join("bin")));
+    dirs.extend(var("USERPROFILE").map(|dir| dir.join("scoop").join("shims")));
+    dirs
+}
+
+/// One file of the least set a video needs, as `setup` reports it.
+struct Needed {
+    name: String,
+    bytes: u64,
+    have: u64,
+    installed: bool,
+    page: String,
+    license: String,
+    license_url: Option<String>,
+}
+
+fn needed(desktop: &Desktop) -> Result<(PathBuf, Vec<Needed>)> {
+    let inventory = crate::models::inventory(desktop, None)?;
+    let root = PathBuf::from(&inventory.root);
+    let files = inventory
+        .entries
+        .iter()
+        .filter(|entry| entry.needed && matches!(entry.folder.as_str(), "diffusion_models" | "text_encoders" | "vae"))
+        .map(|entry| {
+            let dropped = root.join(&entry.file).metadata().map_or(0, |meta| meta.len());
+            Needed {
+                name: entry.file.clone(),
+                bytes: entry.expected_bytes.unwrap_or_default(),
+                have: entry.bytes.unwrap_or(dropped),
+                installed: entry.bytes.is_some(),
+                page: entry.source.clone().unwrap_or_default(),
+                license: entry.license.name.clone(),
+                license_url: entry.license.url.clone(),
+            }
+        })
+        .collect();
+    Ok((root, files))
+}
+
+fn gb(bytes: u64) -> f64 {
+    (bytes as f64 / 1e8).round() / 10.0
+}
+
+fn quoted(path: &Path) -> String {
+    format!("\"{}\"", path.display())
+}
+
+/// A download in its own window that carries on where it stopped, so an agent's short command
+/// timeout never cuts a 27 GB file.
+fn download(root: &Path, file: &Needed) -> String {
+    let to = root.join(&file.name);
+    let from = file.page.replacen("/blob/", "/resolve/", 1);
+    format!(
+        "Start-Process curl.exe -ArgumentList '-L','--fail','--retry','20','--retry-delay','5','-C','-','-o','\"{}\"','\"{from}\"'",
+        to.display()
+    )
+}
+
+/// The longest clip that fits one pass at a size on this PC.
+fn longest(vram_mib: u64, ram_mib: u64, budget: &MemoryBudget, weights_mib: u64, width: u16, height: u16) -> Option<u16> {
+    let spec = RenderSpec { width, height, seconds: cost::MAX_SECONDS, fps: 24, audio: Audio::Generate, ..Default::default() };
+    let (vram, ram) = cost::limits(budget, &spec, vram_mib, ram_mib);
+    cost::estimate(&spec, vram, ram, weights_mib).max_seconds
+}
+
+/// Whether the queue could start this clip now. Downloaded files that wait at the top of the Models
+/// folder are put in place first.
+pub(crate) fn can_render(desktop: &Desktop, spec: &RenderSpec) -> Result<()> {
+    if cfg!(test) {
+        return Ok(());
+    }
+    let settings = desktop.settings()?;
+    let engine = desktop.tela(&settings).context("The render engine is missing")?;
+    crate::models::inventory(desktop, None)?;
+    let devices = ingod_tela::configured_devices(&settings);
+    let device = devices.iter().find(|device| device.enabled).context("No NVIDIA graphics card answered")?;
+    engine.check_assets(&settings, spec, Some(device))?;
+    ensure!(
+        Path::new(&settings.ffmpeg_binary).is_file() && Path::new(&settings.ffprobe_binary).is_file(),
+        "FFmpeg is missing"
+    );
+    Ok(())
+}
+
+/// Everything between a fresh install and the first clip, in the order to do it.
+pub(crate) fn check(desktop: &Desktop) -> Result<Value> {
+    let settings = desktop.settings()?;
+    let devices = ingod_tela::configured_devices(&settings);
+    let device = devices.iter().find(|device| device.enabled).or(devices.first());
+    let ram_mib = crate::hardware::usage().1.map_or(0, |(_, total)| total);
+    let (root, files) = needed(desktop)?;
+    let free = fs2::available_space(&root).ok();
+    let mut steps = Vec::new();
+
+    steps.push(match device {
+        Some(device) => json!({"id": "gpu", "ok": true, "what": format!("{} with {:.0} GB", device.name, device.total_mib as f64 / 1024.0)}),
+        None => json!({"id": "gpu", "ok": false,
+            "what": "No NVIDIA graphics card answered. INGODVDO needs one, with a current driver.",
+            "run": "nvidia-smi", "then": "If nvidia-smi is not found, the person installs the driver from https://www.nvidia.com/drivers"}),
+    });
+
+    let tela = ingod_tela::verified_release(&settings.tela_binary);
+    steps.push(match &tela {
+        Ok((_, version)) => json!({"id": "tela", "ok": true, "what": format!("Tela {version}, the render engine")}),
+        Err(error) => json!({"id": "tela", "ok": false,
+            "what": if settings.tela_binary.trim().is_empty() {
+                format!("The render engine Tela {} is missing. The download is about 0.6 GB.", ingod_tela::VERSION)
+            } else {
+                format!("The render engine Tela {} is damaged ({error:#}). The download is about 0.6 GB.", ingod_tela::VERSION)
+            },
+            "run": env::current_exe().ok().map(|exe| format!("Start-Process -Wait -NoNewWindow {} -ArgumentList '--setup-runtime'", quoted(&exe)))}),
+    });
+
+    let codecs = Path::new(&settings.ffmpeg_binary).is_file() && Path::new(&settings.ffprobe_binary).is_file();
+    steps.push(if codecs {
+        json!({"id": "ffmpeg", "ok": true, "what": settings.ffmpeg_binary})
+    } else {
+        json!({"id": "ffmpeg", "ok": false, "ask_first": true,
+            "what": "FFmpeg is missing: it writes the MP4 files. Free (GPL build by Gyan, https://www.gyan.dev/ffmpeg/builds/), about 0.1 GB. INGODVDO finds it by itself after the install.",
+            "run": FFMPEG_GET})
+    });
+
+    let missing: Vec<&Needed> = files.iter().filter(|file| !file.installed).collect();
+    let left: u64 = missing.iter().map(|file| file.bytes.saturating_sub(file.have)).sum();
+    let total: u64 = files.iter().map(|file| file.bytes).sum();
+    steps.push(if missing.is_empty() {
+        json!({"id": "models", "ok": true, "what": format!("{} model files for video", files.len())})
+    } else {
+        let mut step = json!({"id": "models", "ok": false, "ask_first": true,
+            "what": format!("{} of {} model files are missing: {} GB left to download. INGODVDO does not include them; each comes from its own page and has its own license.", missing.len(), files.len(), gb(left)),
+            "folder": root,
+            "files": missing.iter().map(|file| json!({
+                "file": file.name, "gb": gb(file.bytes), "downloaded_gb": gb(file.have),
+                "page": file.page, "license": file.license, "license_url": file.license_url,
+                "run": download(&root, file),
+            })).collect::<Vec<_>>(),
+            "then": "Run each file's command once; every one opens its own window. Run setup again later: finished files are put in place by themselves. If a window closed early, run the same command again and it carries on."});
+        if free.is_some_and(|free| free < left) {
+            step["problem"] = json!(format!("Only {} GB is free on that drive. Free some space, or move the Models folder to a bigger drive in Settings.", gb(free.unwrap_or_default())));
+        }
+        step
+    });
+
+    let next = steps.iter().find(|step| step["ok"] == false);
+    let ready = next.is_none();
+    let mut answer = json!({
+        "ready": ready,
+        "next": match next {
+            None => "Everything is in place. Make a clip: see AGENTS.md, part 2.".to_owned(),
+            Some(step) => format!("Do step \"{}\": {}", step["id"].as_str().unwrap_or_default(), step["what"].as_str().unwrap_or_default()),
+        },
+        "steps": steps,
+        "app": env!("CARGO_PKG_VERSION"),
+        "pc": {
+            "gpu": device.map(|device| device.name.clone()),
+            "vram_gb": device.map(|device| (device.total_mib as f64 / 1024.0).round()),
+            "ram_gb": (ram_mib as f64 / 1024.0).round(),
+            "free_disk_gb": free.map(gb),
+            "budget": settings.budget,
+        },
+    });
+    if let Some(device) = device {
+        let weights = total / 1_048_576;
+        let fits = |width, height| longest(device.total_mib, ram_mib, &settings.budget, weights, width, height);
+        let (hd, sd) = (fits(1280, 720), fits(864, 480));
+        answer["can_make"] = json!({
+            "p720_seconds": hd, "p480_seconds": sd,
+            "say": match (hd, sd) {
+                (Some(hd), Some(sd)) => format!("One clip can be up to {hd} seconds at 720p or {sd} seconds at 480p on this PC."),
+                (None, Some(sd)) => format!("This PC renders 480p clips up to {sd} seconds; 720p does not fit."),
+                _ => "This PC is below the smallest that was tested: a graphics card with 6 GB and 16 GB of RAM.".to_owned(),
+            },
+        });
+        if ram_mib < 48 * 1024 {
+            answer["tip"] = json!("Keep the Models folder on an SSD: with this much RAM the model files are read from the disk while rendering. Close browsers and games first.");
+        }
+    }
+    Ok(answer)
+}
+
+/// `AGENTS.md`, `CLAUDE.md` and the command wrapper in the program folder. A file the person wrote
+/// under one of these names stays theirs; a source checkout is left alone.
+pub(crate) fn write_agent_files(workspace: &Path, skills: &Path) -> Result<()> {
+    if workspace.join("Cargo.toml").exists() {
+        return Ok(());
+    }
+    let exe = env::current_exe()?;
+    let cli = workspace.join(CLI_NAME);
+    let guide = guide(&cli, workspace, skills);
+    // cmd waits for a windowed program inside a batch file, and hands its output on.
+    let wrapper = format!("@echo off\r\n\"{}\" --cli %*\r\n", batch_path(&exe, workspace));
+    for (path, text, mark) in [
+        (workspace.join("AGENTS.md"), guide.as_str(), GUIDE_MARK),
+        (workspace.join("CLAUDE.md"), CLAUDE, GUIDE_MARK),
+        (cli, wrapper.as_str(), "@echo off"),
+    ] {
+        let old = fs::read_to_string(&path).ok();
+        if old.as_deref() == Some(text) || old.is_some_and(|old| !old.starts_with(mark)) {
+            continue;
+        }
+        fs::write(&path, text).with_context(|| format!("Cannot write {}", path.display()))?;
+    }
+    Ok(())
+}
+
+/// The program relative to the batch file, so letters outside English in the folder name survive cmd.
+fn batch_path(exe: &Path, workspace: &Path) -> String {
+    let exe = dunce::canonicalize(exe).unwrap_or_else(|_| exe.to_owned());
+    exe.strip_prefix(workspace)
+        .map(|inside| format!("%~dp0{}", inside.display()))
+        .unwrap_or_else(|_| exe.display().to_string())
+}
+
+fn guide(cli: &Path, workspace: &Path, skills: &Path) -> String {
+    GUIDE
+        .replace("\r\n", "\n")
+        .replace("{CLI}", &cli.display().to_string())
+        .replace("{ROOT}", &workspace.display().to_string())
+        .replace("{SKILLS}", &skills.display().to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn agent_files_are_written_once_and_never_over_the_persons_own() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = dir.path();
+        fs::write(root.join("CLAUDE.md"), "my own notes")?;
+        write_agent_files(root, &root.join("data").join("skills"))?;
+        let guide = fs::read_to_string(root.join("AGENTS.md"))?;
+        assert!(guide.starts_with(GUIDE_MARK) && !guide.contains("{CLI}") && !guide.contains("{ROOT}") && !guide.contains("{SKILLS}"));
+        assert!(guide.contains(CLI_NAME));
+        assert_eq!(fs::read_to_string(root.join("CLAUDE.md"))?, "my own notes");
+        assert!(fs::read_to_string(root.join(CLI_NAME))?.contains("--cli %*"));
+        fs::write(root.join("AGENTS.md"), format!("{GUIDE_MARK} older"))?;
+        write_agent_files(root, &root.join("skills"))?;
+        assert_eq!(fs::read_to_string(root.join("AGENTS.md"))?.lines().count(), GUIDE.lines().count());
+
+        let source = tempfile::tempdir()?;
+        fs::write(source.path().join("Cargo.toml"), "")?;
+        write_agent_files(source.path(), source.path())?;
+        assert!(!source.path().join("AGENTS.md").exists());
+        Ok(())
+    }
+
+    #[test]
+    fn a_download_resumes_and_points_at_the_file_itself() {
+        let file = Needed {
+            name: "a.safetensors".into(), bytes: 10, have: 0, installed: false,
+            page: "https://huggingface.co/x/y/blob/abc/a.safetensors".into(), license: String::new(), license_url: None,
+        };
+        let run = download(Path::new("D:\\INGODVDO test\\models"), &file);
+        assert!(run.contains("'-C','-'") && run.contains("/resolve/abc/a.safetensors"));
+        assert!(run.contains("'\"D:\\INGODVDO test\\models\\a.safetensors\"'"));
+    }
+
+    #[test]
+    fn a_6_gb_card_with_16_gb_is_told_5_seconds_of_720p() {
+        let auto = MemoryBudget::Auto;
+        assert_eq!(longest(6_144, 16_200, &auto, 48_400, 1280, 720), Some(5));
+        assert!(longest(6_144, 16_200, &auto, 48_400, 864, 480) >= Some(10));
+        assert_eq!(longest(6_144, 8_100, &auto, 48_400, 864, 480), None);
+    }
+
+    #[test]
+    fn ffmpeg_needs_both_programs() -> Result<()> {
+        let dir = tempfile::tempdir()?;
+        fs::write(dir.path().join("ffmpeg.exe"), b"x")?;
+        assert!(ffmpeg_in(dir.path()).is_none());
+        fs::write(dir.path().join("ffprobe.exe"), b"x")?;
+        assert!(ffmpeg_in(dir.path()).is_some());
+        Ok(())
+    }
+}

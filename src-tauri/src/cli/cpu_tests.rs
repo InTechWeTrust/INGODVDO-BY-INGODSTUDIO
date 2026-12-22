@@ -434,3 +434,25 @@ fn studio_renders_of_a_project_take_its_shape_unless_sized() -> Result<()> {
     assert_eq!(size(wide)?, (1280, 720));
     Ok(())
 }
+
+#[test]
+fn simple_fields_become_a_request_and_json_on_the_line_is_refused() {
+    let words = |list: &[&str]| list.iter().map(std::ffi::OsString::from).collect::<Vec<_>>();
+    assert_eq!(
+        operation("wait_job", &words(&["job=3", "max_seconds=90"])).unwrap(),
+        json!({"op": "wait_job", "job": 3, "max_seconds": 90})
+    );
+    assert_eq!(operation("skill_read", &words(&["name=a=b"])).unwrap()["name"], "a=b");
+    assert!(operation("wait_job", &words(&["3"])).is_err());
+    let error = run(false, &words(&["{op:setup}"])).unwrap_err().to_string();
+    assert!(error.contains("file"), "{error}");
+}
+
+#[test]
+fn a_request_file_may_be_utf8_with_a_mark_or_utf16() {
+    let text = "{\"op\":\"setup\",\"x\":\"แมว\"}";
+    assert_eq!(request_text(text.as_bytes()).unwrap(), text);
+    assert_eq!(request_text(&[b"\xef\xbb\xbf", text.as_bytes()].concat()).unwrap(), text);
+    let wide: Vec<u8> = [0xfeff].into_iter().chain(text.encode_utf16()).flat_map(u16::to_le_bytes).collect();
+    assert_eq!(request_text(&wide).unwrap(), text);
+}

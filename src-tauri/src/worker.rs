@@ -237,6 +237,14 @@ fn render(
             device.total_mib,
         )
         .map_err(anyhow::Error::msg)?;
+    if let Some((vram, _)) = ingod_tela::test_pc() {
+        // Tela sees the real card, so the size being tested goes to it as a budget, less the desktop's share.
+        spec.vram_gib = Some(spec.vram_gib.unwrap_or(vram).min(vram - 1));
+    }
+    if spec.ram_gib.is_none() {
+        let ram_total = crate::hardware::usage().1.map_or(0, |(_, total)| total);
+        spec.ram_gib = ingod_contracts::cost::small_pc_ram_gib(&settings.budget, ram_total);
+    }
     // A video clip that picks no model runs on the default one (10ErosMax Turbo) with its recipe.
     if let Some(model) = engine.default_video_model(settings, &spec) {
         spec.options.model = Some(model);

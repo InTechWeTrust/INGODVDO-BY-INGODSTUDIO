@@ -9,7 +9,7 @@
 ## ภาษาไทย
 
 **แอป Windows สำหรับวางแผน เรนเดอร์ ตรวจ และตัดต่อวิดีโอ AI ในเครื่องของคุณเอง** พัฒนาโดย **[INGODSTUDIO · ingodstudio.com](https://ingodstudio.com)**
-เรนเดอร์ด้วย Tela 0.5.23 รุ่นทางการ (MiniMax H3) และมี **GODO (โกโด)** ผู้ช่วยที่สั่งงานแอปให้ได้ตั้งแต่ต้นจนจบ
+เรนเดอร์ด้วย Tela 0.5.26 รุ่นทางการ (MiniMax H3) และมี **GODO (โกโด)** ผู้ช่วยที่สั่งงานแอปให้ได้ตั้งแต่ต้นจนจบ
 
 ### ⬇ ดาวน์โหลด
 
@@ -23,6 +23,15 @@
 | ระหว่างติดตั้ง | ดาวน์โหลด runtime ให้เองราว **0.8 GB** (Tela, สมอง GODO, ตัวแยกเสียง Bandit v2) ไม่มี Python สำหรับเสียง ไม่โหลดโมเดล (ดูหัวข้อโมเดลด้านล่าง) |
 | พื้นที่หลังติดตั้ง | ราว 1.3 GB ก่อนโหลดโมเดล |
 | SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (รุ่นล่าสุด) · ทุกรุ่น: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) |
+
+### 🤖 ให้เอเจนต์ติดตั้งและทำคลิปให้
+
+ไม่ต้องตั้งค่าเอง เปิด [OpenCode](https://opencode.ai) หรือเอเจนต์ตัวอื่นที่รันคำสั่งในเครื่องได้ แล้ววางข้อความนี้
+
+> ช่วยติดตั้ง INGODVDO จาก https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO ทำตามหัวข้อ "For AI agents" ใน README แล้วพาฉันทำวิดีโอคลิปแรก
+
+เอเจนต์จะติดตั้งแอป เช็กเครื่อง บอกว่าต้องโหลดอะไรขนาดเท่าไร ถามก่อนโหลด แล้วทำคลิปให้
+ติดตั้งแอปไว้แล้ว: เปิดแอป → **ตั้งค่า** → **คัดลอกข้อความ** แล้วเอาไปวางให้เอเจนต์
 
 ### 🧠 โมเดล: โหลดเองจากหน้าเว็บ วางในโฟลเดอร์เดียว
 
@@ -160,6 +169,7 @@ https://github.com/user-attachments/assets/562d7781-8634-4d60-b513-8216da2b058c
 | RTX 5090 (32 GB) + RAM 128 GB | ผ่าน |
 | RTX 5070 Ti (16 GB) + RAM 64 GB | ผ่าน |
 | จำกัด VRAM 8 GB + RAM 16 GB | ผ่าน |
+| จำกัด VRAM 6 GB + RAM 16 GB (จำลองบน RTX 5090) | ผ่าน: 720p 5 วินาที, 480p 10 วินาที |
 
 ยังต้องไล่ทดสอบกรณีอื่นเพิ่มเติม ตัวเลขละเอียด: [docs/HARDWARE.md](docs/HARDWARE.md)
 
@@ -167,7 +177,7 @@ https://github.com/user-attachments/assets/562d7781-8634-4d60-b513-8216da2b058c
 
 1. รันตัวติดตั้ง เลือกโฟลเดอร์ (แนะนำ `D:\Programs\INGODVDO-INGODSTUDIO\app`) ตัวติดตั้งดาวน์โหลด runtime ให้เอง
 2. โหลดโมเดลจากลิงก์ในหัวข้อ **โมเดล** ด้านบน (ขั้นต่ำ 4 ไฟล์สำหรับวิดีโอ) วางในโฟลเดอร์ Models แล้วกด **สแกนใหม่** ในหน้าโมเดล ถ้าใช้เสียงด้วย กด **ถัดไป** ให้แอปโหลด runtime ของ VoxCPM2
-3. ตั้ง FFmpeg/FFprobe ใน **ตั้งค่า**
+3. ติดตั้ง FFmpeg ด้วย `winget install --id Gyan.FFmpeg -e` แอปหาเจอเอง (ถ้าวางไว้ที่อื่น เลือกไฟล์ใน **ตั้งค่า**)
 4. แอปตรวจรุ่นใหม่จาก GitHub ทุกครั้งที่เปิด ไฟล์อัปเดตมีลายเซ็น
 
 ถ้าขั้นดาวน์โหลด runtime ไม่เสร็จ (เช่นเน็ตหลุด) กด **ตั้งค่า → ติดตั้ง runtime ให้อัตโนมัติ**
@@ -225,7 +235,7 @@ audio.cpp (ShugoAI), Drama-3 Thai (SanookAi), Drama 3 (Fish Audio), OpenThai2.1 
 [↑ ภาษาไทย](#thai)
 
 **A Windows app to plan, render, check and edit AI video on your own PC**, made by **[INGODSTUDIO · ingodstudio.com](https://ingodstudio.com)**.
-It renders images and video with the official **Tela 0.5.23** builds (MiniMax H3), and **GODO**, its built-in agent, can run the whole app for you from one request.
+It renders images and video with the official **Tela 0.5.26** builds (MiniMax H3), and **GODO**, its built-in agent, can run the whole app for you from one request.
 
 ### ⬇ Download
 
@@ -239,6 +249,24 @@ It renders images and video with the official **Tela 0.5.23** builds (MiniMax H3
 | During setup | downloads about **0.8 GB** of runtimes by itself (Tela, GODO's engine, the Bandit v2 sound splitter; no speech Python). No models: see Models below |
 | Disk after setup | about 1.3 GB before models |
 | SHA-256 | [SHA256SUMS.txt](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/SHA256SUMS.txt) (latest) · all releases: [Releases](https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases) |
+
+### 🤖 For AI agents
+
+People: open [OpenCode](https://opencode.ai), or another agent that can run commands on this PC, and paste
+*"Install INGODVDO from https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO, follow 'For AI agents' in the README, then help me make my first clip."*
+With the app already installed: **Settings → Copy message**.
+
+Agents: tell the person what you will install (about 43 MB, then about 0.8 GB of runtimes) and that the app's license is
+[BUSL-1.1](LICENSE), wait for their yes, then run these three commands in PowerShell. Setup is silent and takes a few minutes;
+Windows may ask the person once to allow the Microsoft Visual C++ Redistributable.
+
+```powershell
+curl.exe -L --fail -o "$env:TEMP\INGODVDO_x64-setup.exe" https://github.com/InTechWeTrust/INGODVDO-BY-INGODSTUDIO/releases/latest/download/INGODVDO_x64-setup.exe
+Start-Process -Wait "$env:TEMP\INGODVDO_x64-setup.exe" -ArgumentList '/S'
+Get-Content "$env:LOCALAPPDATA\INGODVDO\AGENTS.md" -Encoding UTF8
+```
+
+The last one prints the guide the app wrote for you: follow it from "Always start with `setup`". You need nothing else from this README.
 
 ### 🧠 Models: download them yourself, drop them in one folder
 
@@ -349,7 +377,7 @@ A 60-second sample made with INGODVDO by the Ingodstudio team (plays on this pag
    and run it. Recommended location: `D:\Programs\INGODVDO-INGODSTUDIO\app` (any folder whose name starts with `INGODVDO` and holds an `app` folder works).
 2. Download the models from the links under **Models** above (4 files is the minimum for video), drop them in the Models folder and
    press **Rescan** on the Models page. For voices, press **Next** there so the app fetches VoxCPM2's runtime.
-3. The installer downloads about 0.8 GB of runtimes by itself, each file pinned by SHA-256: the official Tela 0.5.23 build
+3. The installer downloads about 0.8 GB of runtimes by itself, each file pinned by SHA-256: the official Tela 0.5.26 build
    (cu134 or cu128 to match the driver), Basalt for GODO and the Bandit v2 sound splitter (no Python). If a step did not
    finish, use **Settings → Install the runtimes for me**.
 4. Set FFmpeg/FFprobe in **Settings**.
@@ -461,12 +489,15 @@ The first two are INGODVDO's own and ship with the app (sources in `skills\`, `.
 ### Scripts and external agents
 
 ```powershell
+.\ingodvdo-cli.cmd setup                  # what this PC still needs, and the command for each step
+.\ingodvdo-cli.cmd wait_job job=1         # simple fields as words
+.\ingodvdo-cli.cmd temp\request.json      # anything with text: JSON in a UTF-8 file
 '{"op":"board","episode":null}' | .\ingodvdo.exe --cli
 '{"op":"godo","message":"What is in the render queue?"}' | .\ingodvdo.exe --cli
 .\ingodvdo.exe --headless | ConvertFrom-Json
 ```
 
-`--cli` reads one UTF-8 JSON object on stdin and writes JSON to stdout. See the [CLI guide](docs/CLI.en.md).
+The program folder holds `ingodvdo-cli.cmd` and `AGENTS.md`, the guide an agent reads first. `--cli` also reads one UTF-8 JSON object on stdin; it writes JSON to stdout. See the [CLI guide](docs/CLI.en.md).
 
 ### Tested on
 
@@ -475,6 +506,7 @@ The first two are INGODVDO's own and ship with the app (sources in `skills\`, `.
 | RTX 5090 (32 GB) + 128 GB RAM | passed |
 | RTX 5070 Ti (16 GB) + 64 GB RAM | passed |
 | limited to 8 GB VRAM + 16 GB RAM | passed |
+| limited to 6 GB VRAM + 16 GB RAM (simulated on an RTX 5090) | passed: 5 s at 720p, 10 s at 480p |
 
 More cases still need testing. Numbers: [docs/HARDWARE.md](docs/HARDWARE.md)
 

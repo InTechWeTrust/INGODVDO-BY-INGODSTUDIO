@@ -10,7 +10,7 @@
 | แอป, UI, คิว, ฐานข้อมูล, CLI | เขียนโดย INGODSTUDIO, ไลเซนส์ [BSL 1.1](../LICENSE) |
 | GODO (`crates/godo`, `src-tauri/src/godo.rs`, `ui/src/web/godo.rs`) | เขียนใหม่สำหรับรุ่น 1.0.0 แนวคิด (ผู้ช่วยในแอป ขออนุญาตก่อนงานหนัก แชตหลายห้อง) มาจากแอป EASYVDO ของ INGODSTUDIO เอง ไม่ได้คัดลอกโค้ดจากแอปนั้น |
 | ตัวจัดการสกิล (`src-tauri/src/skills.rs`) | เขียนโดย INGODSTUDIO สกิล h3-prompt-writing ของ MiniMax ไม่ได้อยู่ในเรโป แอปดาวน์โหลดจากเรโปของ MiniMax ตอนเปิดครั้งแรก |
-| ไบนารีเรนเดอร์และ CUDA | [Tela 0.5.23 รุ่นทางการ](https://github.com/sfumato-ai/tela/releases/tag/v0.5.23) ติดตั้งแยก ตรวจกับ [รายการ SHA-256](../crates/tela/src/release/manifest.rs) ไฟล์ CUDA เป็นสิทธิ์ของ NVIDIA |
+| ไบนารีเรนเดอร์และ CUDA | [Tela 0.5.26 รุ่นทางการ](https://github.com/sfumato-ai/tela/releases/tag/v0.5.26) ติดตั้งแยก ตรวจกับ [รายการ SHA-256](../crates/tela/src/release/manifest.rs) ไฟล์ CUDA เป็นสิทธิ์ของ NVIDIA |
 | CUDA 12 ของ Drama-3 | รายการติดตั้งดึง cudart, cuBLAS และ cuFFT จากแพ็กเกจ `nvidia-*-cu12` ทางการของ NVIDIA บน PyPI (รุ่น 12.9 ตรึง SHA-256 ใน [`install_extras.rs`](../src-tauri/src/install_extras.rs)) ลงเครื่องผู้ใช้โดยตรง แอปไม่แจกจ่ายไฟล์เหล่านี้เอง สิทธิ์เป็นของ NVIDIA |
 | Basalt และ Python | [ตัวจัดชุด](../tools/prepare_basalt.py) ดึง Basalt v0.7.3 (MIT) และ CPython 3.14.7 embeddable จากผู้เผยแพร่โดยตรง ตรวจแฮชก่อนจัดชุด ใบอนุญาตของแต่ละแพ็กเกจอยู่ใน runtime |
 | `libffi-8.dll` | มาจาก CPython 3.14.7 Windows embeddable x64 SHA-256 `eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a` ตรงกับไฟล์ของ python.org |

@@ -1,7 +1,7 @@
 ---
 name: ingodvdo-workflow
 description: How an agent works INGODVDO - the order of operations from an idea to an exported film (project, episode plan, pictures, render, wait, check, fix, Timeline, export), which steps need the person's OK, where files live, and the house rules (720p delivery, upscale and frame rate only on request, never redo a passed clip). Use whenever you drive INGODVDO through GODO or `ingodvdo.exe --cli` - making or editing a project, rendering clips, checking or fixing takes, A/B, exporting - or when someone asks how to use INGODVDO. Thai - ใช้ INGODVDO สั่งแอป เรนเดอร์คลิป ตรวจเทค ซ่อมเทค ส่งออกคลิป.
-version: 0.3.0
+version: 0.4.0
 ---
 
 # INGODVDO workflow
@@ -10,9 +10,12 @@ INGODVDO makes AI films with MiniMax H3 through Tela on the person's own GPU. Yo
 operations either way:
 
 - **inside the app** you are GODO: call the operations as actions;
-- **outside** run `ingodvdo.exe --cli` with one UTF-8 JSON object on stdin, e.g.
-  `'{"op":"board"}' | .\ingodvdo.exe --cli`. Renders run in the open app's queue, or in
-  `ingodvdo.exe --headless` when the app is closed.
+- **outside** run `ingodvdo-cli.cmd` in the program folder: `ingodvdo-cli.cmd board`, `ingodvdo-cli.cmd wait_job job=1`,
+  or `ingodvdo-cli.cmd request.json` with the JSON in a UTF-8 file. Renders run in the open app's queue; with the app
+  closed `wait_job` starts them.
+
+Start with `setup` on a PC you do not know: it says what is missing, gives the command for each step and the longest
+clip that fits.
 
 The full list of operations and fields is in [references/operations.md](references/operations.md).
 
@@ -22,7 +25,7 @@ These use the GPU, take long, write delivery files or stop work. Say what will h
 many renders, roughly how long) and wait for a clear yes, unless the person turned on autopilot:
 `enqueue`, `enqueue_episode`, `enqueue_batch`, `enqueue_derived`, `studio_submit`, `retry_job`,
 `review` with `needs_fix` (it can start the next hunt render), `gpt_image`, `queue_character_sheet`,
-`queue_cast`, `export_episode`, `export_timeline`, `export_review`, `doctor`, `download_model`, the
+`queue_cast`, `export_episode`, `export_timeline`, `export_review`, `doctor`, the
 `sound_*` makers, and `cancel_job`.
 
 Looking (`board`, `assets`, `take`, `budget`, `dry_run`, `continuity_book`, `skill_read` ...) and editing

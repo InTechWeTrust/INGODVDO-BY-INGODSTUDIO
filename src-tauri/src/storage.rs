@@ -31,6 +31,7 @@ fn folder(desktop: &Desktop, place: &str, id: Option<Id>) -> Result<PathBuf> {
     let id = || id.context("Missing project, episode or clip");
     Ok(match place {
         "projects" => desktop.projects_root(),
+        "program" => desktop.workspace().to_owned(),
         "studio" => desktop.studio_root(),
         "sound_library" => desktop.sound_root(),
         "project" => desktop.series_dir(id()?)?,

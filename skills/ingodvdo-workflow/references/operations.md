@@ -11,6 +11,7 @@ The same operations work as GODO actions and through `ingodvdo.exe --cli` (one J
 | `take` | take | One rendered take: file, spec, review state. | look |
 | `studio_recent` | episode? | Recent Studio takes. | look |
 | `render_log` | job | The Tela log of a render job, for explaining failures. | look |
+| `setup` | - | What this PC still needs before it can render, in order, each with the command that fixes it, and the longest clip that fits. | look |
 | `runtime_status` | - | GPU, RAM, Tela and FFmpeg status. | look |
 | `budget` | shot / spec, series? | The memory budget of a clip in tokens: fits or not, the longest length that fits at its size (max_seconds), what the queue would render (fitted: seconds, width, height) and advice. | look |
 | `doctor` | - | Tela diagnostics. Runs Tela on the GPU for up to a minute and unloads models held in standby. | **ask first** |
@@ -54,7 +55,7 @@ The same operations work as GODO actions and through `ingodvdo.exe --cli` (one J
 | `enqueue_batch` | episode, shots, upscale? | Render chosen clips. | **ask first** |
 | `enqueue_derived` | take, mode, mask? | Make a derived take: relay_vsr (upscale). | **ask first** |
 | `gpt_image` | series, kind (character/prop/location/keyframe), title, description?, shape? (portrait/landscape/square), references? | Draw a reference picture with GPT Image through the signed-in ChatGPT subscription and add it to the project. | **ask first** |
-| `studio_submit` | spec, episode?, title? | Render a one-off Studio take. With an `episode` and no width or height it takes the project's shape (pictures at 1080p). With `"mode":"still"` it draws one picture with H3 Image on the GPU (no account needed); `"mode":"edit_still"` edits the picture in `references`. | **ask first** |
+| `studio_submit` | spec, episode?, title? | Render a one-off Studio take; it needs no project. Give `spec.width` and `spec.height`: 720 x 1280 vertical, 1280 x 720 wide (left out: the shape of the episode's project). Sound is made unless `spec.audio` is `silent`. With `"mode":"still"` it draws one picture with H3 Image on the GPU (no account needed); `"mode":"edit_still"` edits the picture in `references`. | **ask first** |
 | `queue_character_sheet` | series, character, episode, notes? | Render a four-view character sheet. | **ask first** |
 | `queue_cast` | episode, spec, roles, batch | Render a character swap from a guide video. | **ask first** |
 | `retry_job` | job | Queue a failed render again. | **ask first** |
@@ -67,7 +68,6 @@ The same operations work as GODO actions and through `ingodvdo.exe --cli` (one J
 | `sound_transcribe` | file, language? | Transcribe audio or video to text and SRT (ASR). | **ask first** |
 | `sound_separate` | series, take? or file? | Split a take or file into speech, music and SFX tracks (Audio model). | **ask first** |
 | `sound_model_adopt` | model (stems), file | Check a picked model file by SHA-256 and copy it into Models\\Audio. | edit |
-| `download_model` | folder, file | Download a core model file. | **ask first** |
 | `cancel_job` | job | Cancel a queued or running render. | **ask first** |
 
 Outside GODO the CLI also has `workspace`, `get_settings`, `runtime_status`, `run` (same as `--headless`),

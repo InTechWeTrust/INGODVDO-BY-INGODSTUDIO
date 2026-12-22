@@ -302,6 +302,14 @@ pub(crate) fn wait_job(desktop: &Desktop, args: &Value) -> Result<Value> {
     let id = args["job"].as_i64().context("wait_job needs a job id")?;
     let limit = Duration::from_secs(args["max_seconds"].as_u64().unwrap_or(WAIT_DEFAULT).clamp(5, WAIT_MAX));
     let started = Instant::now();
+    let job = desktop.db(|store| store.job(id)).with_context(|| format!("No job #{id}"))?;
+    if job.state == "queued" && !cfg!(test) {
+        if let Err(error) = crate::setup::can_render(desktop, &job.spec) {
+            return Ok(json!({"job": id, "state": "queued", "finished": false, "blocked": format!("{error:#}"),
+                "note": "This render has not started and waiting will not start it. Run setup, finish its steps, then wait_job again."}));
+        }
+        cli::start_worker(desktop)?;
+    }
     loop {
         let job = desktop.db(|store| store.job(id)).with_context(|| format!("No job #{id}"))?;
         let job = &job;
@@ -309,6 +317,10 @@ pub(crate) fn wait_job(desktop: &Desktop, args: &Value) -> Result<Value> {
         if finished || started.elapsed() >= limit || stopped(desktop) {
             let mut line = job_line(job);
             line["finished"] = json!(finished);
+            line["sound"] = json!(job.spec.audio != ingod_contracts::Audio::Silent);
+            if let Some(take) = job.take_id {
+                line["file"] = json!(desktop.db(|store| store.take(take)).ok().map(|take| take.artifact));
+            }
             if !finished {
                 line["note"] = json!("Still in the queue. Call wait_job again to keep waiting.");
             }

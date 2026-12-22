@@ -402,3 +402,33 @@
 /* Smart Audit weights in Settings */
 .audit-weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px; margin: 8px 0 4px; }
 .audit-weights input { width: 100%; }
+
+/* The message for the person's own agent (OpenCode and others). */
+.panel.agent-card {
+  border: 2px solid var(--brand);
+  gap: 10px;
+}
+
+.panel.agent-card h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.agent-card p {
+  margin: 0;
+}
+
+.agent-card .agent-message {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--brand-soft, var(--stripe));
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

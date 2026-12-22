@@ -5,8 +5,9 @@
 //! A clip is turned into latent tokens: one per 16 × 16 pixels per 4 frames, plus the reference
 //! pictures and the soundtrack. The GPU must hold a fixed working floor and about
 //! [`KIB_PER_TOKEN`] for every token; the model files (checkpoint, text encoder, LoRAs, VAEs) sit in
-//! VRAM where room is left and in RAM for the rest. A clip is over budget when its tokens do not fit
-//! in VRAM or the model files that spill out of VRAM do not fit in RAM.
+//! VRAM where room is left and in RAM for the rest. What RAM cannot hold Tela reads from the disk
+//! while it renders: slower, never a reason to refuse. A clip is over budget when its tokens do not
+//! fit in VRAM, or when RAM is below the little that streaming itself needs.
 //!
 //! When the queue renders a clip that is over budget it keeps, in this order, the model, then the
 //! resolution, then the length: the clip is shortened first (never below [`MIN_SECONDS`]), then the
@@ -20,14 +21,20 @@ pub const MIN_SECONDS: u16 = 3;
 pub const MAX_SECONDS: u16 = 15;
 /// Frames in one window of a long video (Tela's default for long renders).
 const LONG_WINDOW_FRAMES: u32 = 141;
-/// Activation memory of one latent token on the GPU (rough, includes attention workspace).
-pub const KIB_PER_TOKEN: u64 = 48;
+/// Activation memory of one latent token on the GPU. With [`FLOOR_MIB`] it gives what Tela 0.5.26
+/// itself says one pass needs (5.8 GiB for 243 and 7.1 GiB for 362 frames of 1280×736); a clip above
+/// it Tela renders in overlapping windows. Measured on cards held to 6 GB: docs/HARDWARE.md.
+pub const KIB_PER_TOKEN: u64 = 13;
 /// GPU memory a render needs before any token: CUDA context, streamed blocks, VAE tiles.
-pub const FLOOR_MIB: u64 = 3072;
+pub const FLOOR_MIB: u64 = 3200;
 /// Left free on the GPU for the desktop when the budget is automatic.
-pub const DESKTOP_VRAM_MIB: u64 = 1536;
-/// Left free in RAM for Windows and other programs when the budget is automatic.
+pub const DESKTOP_VRAM_MIB: u64 = 1408;
+/// Left free in RAM for Windows and other programs when the budget is automatic (at most half).
 pub const SYSTEM_RAM_MIB: u64 = 8192;
+/// RAM a render needs when the model files are read from the disk as it goes.
+pub const STREAM_RAM_MIB: u64 = 6656;
+/// Below this much RAM an automatic budget is also sent to Tela, so it leaves Windows its share.
+const SMALL_PC_RAM_MIB: u64 = 48 * 1024;
 /// RAM a render uses besides model files (decoded frames, audio, buffers).
 pub const WORK_RAM_MIB: u64 = 2048;
 
@@ -45,13 +52,24 @@ pub fn tokens(width: u16, height: u16, frames: u32, refs: usize, sound: bool) ->
     plane * steps + plane * refs as u64 + if sound { 40 * seconds } else { 0 }
 }
 
+fn auto_ram(total_mib: u64) -> u64 {
+    total_mib - SYSTEM_RAM_MIB.min(total_mib / 2)
+}
+
+/// The RAM budget (GiB) to give Tela on a PC with little RAM when the setting is automatic; None on
+/// a PC with plenty, where Tela plans for itself.
+pub fn small_pc_ram_gib(budget: &MemoryBudget, ram_total_mib: u64) -> Option<u16> {
+    (*budget == MemoryBudget::Auto && (1..SMALL_PC_RAM_MIB).contains(&ram_total_mib))
+        .then(|| ((auto_ram(ram_total_mib) / 1024) as u16).max(MemoryBudget::MIN_RAM))
+}
+
 /// The VRAM and RAM one render may use, from the setting and this PC's sizes (MiB).
 pub fn limits(budget: &MemoryBudget, spec: &RenderSpec, vram_total_mib: u64, ram_total_mib: u64) -> (u64, u64) {
     let gib = |n: u16| u64::from(n) * 1024;
     let (vram, ram) = match *budget {
         MemoryBudget::Auto => (
             vram_total_mib.saturating_sub(DESKTOP_VRAM_MIB),
-            ram_total_mib.saturating_sub(SYSTEM_RAM_MIB),
+            auto_ram(ram_total_mib),
         ),
         MemoryBudget::Compact => (gib(MemoryBudget::COMPACT_VRAM), gib(MemoryBudget::COMPACT_RAM)),
         MemoryBudget::Fixed { vram_gib, ram_gib } => (gib(vram_gib), gib(ram_gib)),
@@ -81,8 +99,12 @@ pub struct CostEstimate {
     pub ram_budget_mib: u64,
     /// Model files this render loads.
     pub weights_mib: u64,
-    /// RAM this render needs for what does not stay on the GPU.
+    /// RAM this render uses for what does not stay on the GPU.
     pub ram_need_mib: u64,
+    /// Model files read from the disk during the render because RAM cannot hold them: slower, and
+    /// an SSD matters.
+    #[serde(default)]
+    pub from_disk_mib: u64,
     pub over: Option<Overflow>,
     /// The longest clip, 3–15 s, that fits at this size; None when not even 3 s fits.
     pub max_seconds: Option<u16>,
@@ -111,7 +133,15 @@ fn adjustable(spec: &RenderSpec) -> bool {
         && spec.input.is_none()
 }
 
-fn check(spec: &RenderSpec, vram: u64, ram: u64, weights: u64) -> (u64, u64, u64, Option<Overflow>) {
+struct Check {
+    tokens: u64,
+    capacity: u64,
+    ram_need: u64,
+    from_disk: u64,
+    over: Option<Overflow>,
+}
+
+fn check(spec: &RenderSpec, vram: u64, ram: u64, weights: u64) -> Check {
     let frames = if spec.still_output() { 1 } else { snap_frames(spec.seconds, spec.fps.max(1)) };
     // Tela renders a long video in windows; one window is what has to fit on the card.
     let frames = if spec.mode == Mode::LongVideo { frames.min(LONG_WINDOW_FRAMES) } else { frames };
@@ -123,7 +153,9 @@ fn check(spec: &RenderSpec, vram: u64, ram: u64, weights: u64) -> (u64, u64, u64
     let capacity = room * 1024 / KIB_PER_TOKEN;
     let activations = (tokens * KIB_PER_TOKEN).div_ceil(1024);
     let resident = room.saturating_sub(activations);
-    let ram_need = weights.saturating_sub(resident) + WORK_RAM_MIB;
+    let in_ram = weights.saturating_sub(resident) + WORK_RAM_MIB;
+    let least = in_ram.min(STREAM_RAM_MIB);
+    let ram_need = in_ram.min(ram.max(least));
     let over = if tokens > capacity {
         Some(Overflow::Vram)
     } else if ram_need > ram {
@@ -131,7 +163,7 @@ fn check(spec: &RenderSpec, vram: u64, ram: u64, weights: u64) -> (u64, u64, u64
     } else {
         None
     };
-    (tokens, capacity, ram_need, over)
+    Check { tokens, capacity, ram_need, from_disk: in_ram - ram_need, over }
 }
 
 /// The next smaller resolution tier (1080P → 720P → 480P), keeping the aspect.
@@ -144,12 +176,13 @@ fn step_down(width: u16, height: u16) -> Option<(u16, u16)> {
 
 /// Estimate one clip against the budget (all sizes in MiB).
 pub fn estimate(spec: &RenderSpec, vram_budget_mib: u64, ram_budget_mib: u64, weights_mib: u64) -> CostEstimate {
-    let (tokens, capacity, ram_need, over) = check(spec, vram_budget_mib, ram_budget_mib, weights_mib);
+    let Check { tokens, capacity, ram_need, from_disk, over } =
+        check(spec, vram_budget_mib, ram_budget_mib, weights_mib);
     let adjustable = adjustable(spec);
     let longest = |trial: &RenderSpec| {
         (MIN_SECONDS..=MAX_SECONDS).rev().find(|&seconds| {
             let probe = RenderSpec { seconds, ..trial.clone() };
-            check(&probe, vram_budget_mib, ram_budget_mib, weights_mib).3.is_none()
+            check(&probe, vram_budget_mib, ram_budget_mib, weights_mib).over.is_none()
         })
     };
     let max_seconds = if adjustable { longest(spec) } else { None };
@@ -175,6 +208,7 @@ pub fn estimate(spec: &RenderSpec, vram_budget_mib: u64, ram_budget_mib: u64, we
         ram_budget_mib,
         weights_mib,
         ram_need_mib: ram_need,
+        from_disk_mib: from_disk,
         over,
         max_seconds,
         fitted,
@@ -242,7 +276,7 @@ mod tests {
     #[test]
     fn a_small_budget_shortens_first_then_lowers_the_resolution() {
         let spec = clip(1280, 720, 15);
-        let (vram, ram) = limits(&MemoryBudget::Fixed { vram_gib: 12, ram_gib: 64 }, &spec, W5090, R128);
+        let (vram, ram) = limits(&MemoryBudget::Fixed { vram_gib: 6, ram_gib: 64 }, &spec, W5090, R128);
         let cost = estimate(&spec, vram, ram, H3);
         assert_eq!(cost.over, Some(Overflow::Vram));
         let (seconds, width, height) = cost.fitted.unwrap();
@@ -252,10 +286,11 @@ mod tests {
         let fitted = fit(&spec, &cost).unwrap().unwrap();
         assert!(on_budget(&fitted, vram, ram));
 
-        let (vram, ram) = limits(&MemoryBudget::Compact, &spec, W5090, R128);
+        let spec = clip(1920, 1080, 15);
+        let (vram, ram) = limits(&MemoryBudget::Fixed { vram_gib: 4, ram_gib: 10 }, &spec, W5090, R128);
         let cost = estimate(&spec, vram, ram, 8_000);
         let (_, width, height) = cost.fitted.unwrap();
-        assert!(width < 1280 && height < 720);
+        assert!(width < 1920 && height < 1080);
         assert_eq!(cost.max_seconds, None);
     }
 
@@ -266,11 +301,41 @@ mod tests {
     #[test]
     fn nothing_fits_says_so_and_ram_counts_too() {
         let spec = clip(480, 864, 3);
-        let cost = estimate(&spec, 4096, 8192, H3);
+        let cost = estimate(&spec, 3400, 8192, H3);
         assert!(!cost.fits());
         assert!(fit(&spec, &cost).is_err());
-        let cost = estimate(&clip(480, 864, 5), 30_000, 16_384, H3);
+        let cost = estimate(&clip(480, 864, 5), 30_000, 6_000, H3);
         assert_eq!(cost.over, Some(Overflow::Ram));
+        assert!(fit(&clip(480, 864, 5), &cost).is_err());
+    }
+
+    /// The PC most people have: every model file set was refused here before 1.11, though Tela
+    /// renders it by reading the files from the disk.
+    #[test]
+    fn a_6_gb_card_with_16_gb_ram_renders_720p_for_5_seconds() {
+        for ram_total in [16_384, 15_770, 14_200] {
+            let spec = clip(1280, 720, 5);
+            let (vram, ram) = limits(&MemoryBudget::Auto, &spec, 6_144, ram_total);
+            let cost = estimate(&spec, vram, ram, H3);
+            assert!(cost.fits(), "{ram_total}: {cost:?}");
+            assert!(cost.from_disk_mib > 30_000 && cost.ram_need_mib <= ram);
+            assert_eq!(cost.max_seconds, Some(5));
+            assert_eq!(fit(&spec, &cost), Ok(None));
+        }
+        let spec = clip(1280, 720, 5);
+        let (vram, ram) = limits(&MemoryBudget::Fixed { vram_gib: 6, ram_gib: 16 }, &spec, W5090, R128);
+        assert!(estimate(&spec, vram, ram, H3).fits());
+        assert_eq!(on_5090(&spec).from_disk_mib, 0);
+    }
+
+    #[test]
+    fn a_small_pc_tells_tela_its_ram_and_a_big_one_does_not() {
+        let auto = MemoryBudget::Auto;
+        assert_eq!(small_pc_ram_gib(&auto, 16_200), Some(8));
+        assert_eq!(small_pc_ram_gib(&auto, 32_600), Some(23));
+        assert_eq!(small_pc_ram_gib(&auto, 65_300), None);
+        assert_eq!(small_pc_ram_gib(&auto, 0), None);
+        assert_eq!(small_pc_ram_gib(&MemoryBudget::Compact, 16_200), None);
     }
 
     #[test]

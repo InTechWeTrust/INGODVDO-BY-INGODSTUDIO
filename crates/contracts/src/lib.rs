@@ -674,6 +674,9 @@ pub struct RuntimeStatus {
     pub cpu_percent: Option<f32>,
     #[serde(default)]
     pub ram_mib: Option<(u64, u64)>,
+    /// The guide written for the person's own agent (AGENTS.md in the program folder), when it is there.
+    #[serde(default)]
+    pub agent_guide: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]

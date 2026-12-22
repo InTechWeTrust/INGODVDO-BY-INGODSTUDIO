@@ -57,7 +57,7 @@ pub fn advice(estimate: &CostEstimate, spec: &RenderSpec) -> Option<String> {
             estimate.vram_budget_mib as f64 / 1024.0
         ),
         Overflow::Ram => format!(
-            "model files need {:.0} GiB of RAM, the budget is {:.0} GiB",
+            "a render needs at least {:.1} GiB of RAM, the budget is {:.1} GiB",
             estimate.ram_need_mib as f64 / 1024.0,
             estimate.ram_budget_mib as f64 / 1024.0
         ),

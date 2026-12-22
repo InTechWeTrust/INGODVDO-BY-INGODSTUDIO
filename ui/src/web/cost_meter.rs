@@ -68,11 +68,17 @@ pub fn cost_meter(props: &CostProps) -> Html {
             )}>
             <small class="cost-head">{lang.t("หน่วยความจำ ","Memory ")}<b>{format!("{}/{}", short_tokens(estimate.tokens), short_tokens(estimate.capacity))}</b></small>
             <div class="cost-bar" aria-hidden="true"><span style={format!("width:{used:.1}%")}></span></div>
+            if over.is_none() && estimate.from_disk_mib > 0 {
+                <small class="muted">{format!("{} {} {}",
+                    lang.t("เรนเดอร์ได้ · อ่านโมเดลจากดิสก์","Renders fine · reads"),
+                    gib(estimate.from_disk_mib),
+                    lang.t("ระหว่างทำ จึงช้าลง เก็บโมเดลไว้ใน SSD","of models from the disk as it goes, so it is slower; keep them on an SSD"))}</small>
+            }
             if let Some(over) = over {
                 <p class="cost-warning">
                     {match over {
                         Overflow::Vram => lang.t("เกินงบ VRAM","Over the VRAM budget"),
-                        Overflow::Ram => lang.t("เกินงบ RAM (ไฟล์โมเดลล้นจาก VRAM)","Over the RAM budget (model files spill from VRAM)"),
+                        Overflow::Ram => lang.t("RAM ไม่พอเรนเดอร์","Not enough RAM to render"),
                     }}
                     {" · "}
                     {if estimate.fixed_length {

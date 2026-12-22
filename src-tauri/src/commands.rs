@@ -71,6 +71,9 @@ pub(crate) fn read_runtime(desktop: &Desktop) -> Result<RuntimeStatus> {
         cpu_percent,
         ram_mib,
         loaded_models: Vec::new(),
+        agent_guide: Some(desktop.workspace().join("AGENTS.md"))
+            .filter(|guide| guide.is_file())
+            .map(|guide| guide.display().to_string()),
     };
     status.loaded_models = crate::loaded::loaded(desktop, &status);
     Ok(status)

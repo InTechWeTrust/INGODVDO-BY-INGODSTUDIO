@@ -6,6 +6,8 @@
 
 ## การเรียก
 
+- ในโฟลเดอร์โปรแกรมมี `ingodvdo-cli.cmd` ให้เรียกสั้นๆ และรอคำตอบเอง: `ingodvdo-cli.cmd setup`, `ingodvdo-cli.cmd wait_job job=1` (ฟิลด์ง่ายๆ เขียนเป็น `ชื่อ=ค่า`), `ingodvdo-cli.cmd temp\request.json` (คำสั่งที่มีข้อความ ให้เขียน JSON ลงไฟล์ UTF-8 ก่อน) อย่าใส่ JSON ในบรรทัดคำสั่ง เพราะ PowerShell ทำเครื่องหมายคำพูดหาย
+- `AGENTS.md` ในโฟลเดอร์เดียวกันคือคู่มือที่แอปเขียนให้เอเจนต์ภายนอก (OpenCode, Codex, Claude) อัปเดตทุกครั้งที่ติดตั้งหรือเปิดแอป
 - `--cli`: ส่ง JSON UTF-8 หนึ่งออบเจ็กต์ให้ stdin และปิด stdin อ่าน JSON หนึ่งค่าจาก stdout รายการผิดพลาดไป stderr และคืน exit code ที่ไม่ใช่ 0
 - `--headless`: ทำงานที่พร้อมในคิวจนไม่มีงานพร้อมเหลือ แล้วคืน `jobs`, จำนวน `queued` และ `drain` ที่บอก `reason`, `attempted`, `succeeded`, `failed`, `cancelled` ค่า exit 0 หมายถึงสิ้นสุดการประมวลผลคิว ตรวจผลสำเร็จจากแต่ละงาน
 - ข้อมูลอยู่ที่ `data` ในโฟลเดอร์โปรแกรม (เช่น `D:\Programs\INGODVDO-INGODSTUDIO\data` เมื่อแอปอยู่ใน `...\app`) เหมือนหน้าจอ ถ้าโฟลเดอร์โปรแกรมเขียนไม่ได้จะใช้ `%LOCALAPPDATA%\com.ingodstudio.ingodvdo` ตั้ง `INGODVDO_DATA` เป็นพาธเต็มเพื่อใช้ฐานข้อมูลอื่น
@@ -42,6 +44,7 @@ if ($LASTEXITCODE -ne 0) { throw 'enqueue_episode failed' }
 
 | `op` | ฟิลด์หลัก | ผล |
 |---|---|---|
+| `setup` | — | เครื่องนี้ยังขาดอะไรก่อนเรนเดอร์ครั้งแรก: `ready`, `next`, `steps` (แต่ละข้อที่ยังไม่เสร็จมี `run` คือคำสั่งที่แก้ได้เลย), `can_make` (คลิปยาวสุดที่ไหว) ไฟล์โมเดลที่โหลดมาแล้วถูกจัดเข้าที่ให้ |
 | `workspace` | — | `data_root` และ `database_exists` โดยไม่สร้างฐานข้อมูล |
 | `board` | `episode` (ละได้) | เรื่อง ตอน ซีนของตอนที่เลือก งาน และรายงาน |
 | `runtime_status`, `doctor`, `get_settings`, `save_settings` | `save_settings` รับออบเจ็กต์ `settings` เต็ม | อุปกรณ์และข้อมูลโมเดล, การตั้งค่า (`doctor` เปิด Tela บน GPU ราว 1 นาที) |
