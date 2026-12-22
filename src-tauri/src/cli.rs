@@ -508,8 +508,7 @@ pub fn run(headless: bool, arguments: &[std::ffi::OsString]) -> Result<()> {
         if help {
             request[HELP] = true.into();
         }
-        serde_json::from_value(request)
-            .with_context(|| format!("{name}: simple fields go as words, {name} field=value; long text goes in a JSON file, given as the only word after the command. This is what it takes"))?
+        typed(name, request)?
     } else {
         const MAX_BYTES: u64 = 2 * 1024 * 1024;
         let mut input = Vec::new();
@@ -582,6 +581,18 @@ fn operation(name: &str, fields: &[std::ffi::OsString]) -> Result<Value> {
             .unwrap_or_else(|| value.into());
     }
     Ok(request)
+}
+
+/// The operation, or what is wrong with its fields in words a small model can act on.
+fn typed(name: &str, request: Value) -> Result<Request> {
+    serde_json::from_value(request).map_err(|error| {
+        let id = if error.to_string().contains("expected i64") {
+            " An id is a whole number. A clip's title such as 1.9 is not its id: wait_episode episode=ID lists every clip with its id."
+        } else {
+            ""
+        };
+        anyhow::Error::new(error).context(format!("{name}: simple fields go as words, {name} field=value; long text goes in a JSON file, given as the only word after the command.{id} This is what it takes"))
+    })
 }
 
 /// UTF-8 with or without a mark, or the UTF-16 that Windows PowerShell's `>` writes.

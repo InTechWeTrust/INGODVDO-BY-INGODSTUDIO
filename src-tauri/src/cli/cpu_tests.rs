@@ -552,6 +552,8 @@ fn the_forms_small_models_write_are_all_understood() -> Result<()> {
 
     let help = pictures(operation("series_pictures", &words(&["--help"]))?).unwrap_err();
     assert!(help.contains("`series`, `again`, `max_seconds`"), "{help}");
+    let title = typed("fix_clip", operation("fix_clip", &words(&["clip=1.9", "prompt=a shirt"]))?).err().unwrap().to_string();
+    assert!(title.contains("wait_episode episode=ID lists every clip with its id"), "{title}");
     assert!(operation("series_pictures", &words(&["{op: series_pictures}"])).unwrap_err().to_string().contains("save the JSON in a file"));
     Ok(())
 }
