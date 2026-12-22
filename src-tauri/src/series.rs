@@ -463,7 +463,7 @@ fn waiting(error: anyhow::Error, series: Id) -> Result<Value> {
         "do": if open.problems.is_empty() {
             format!("Read all of task_file (it is long: read on until its end), write your answer as JSON to answer_file, then run this command: {again}")
         } else {
-            format!("Your last answer was not taken: fix every line in problems, write the whole JSON to answer_file again, then run this command: {again}")
+            format!("Your last answer was not taken yet: read task_file again, fix every line in problems, write the JSON it asks for to answer_file, then run this command: {again}")
         },
     }))
 }

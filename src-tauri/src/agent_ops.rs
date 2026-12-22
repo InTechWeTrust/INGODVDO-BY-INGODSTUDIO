@@ -300,7 +300,7 @@ fn progress(desktop: &Desktop, board: &Board, episode: Id, open: usize) -> Value
     json!({
         "finished": open == 0, "renders_left": open, "clips": clips,
         "do": if moving {
-            format!("Still rendering. Run wait_episode episode={episode} again.")
+            format!("Still rendering, nothing is stuck; a clip can take many minutes. Run wait_episode episode={episode} again until finished is true.")
         } else if open > 0 {
             format!("A clip failed and the clips after it wait for its last picture. Read its error, then run {} and wait_episode episode={episode} again.",
                 if failed.is_empty() { format!("enqueue_episode episode={episode}") } else { failed.join(" and ") })

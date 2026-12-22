@@ -12,7 +12,7 @@
 //! ```
 
 use anyhow::{Context, Result, bail};
-use ingod_director::series::{FAILED_CHECKS, PREVIOUS_ANSWER};
+use ingod_director::series::{FAILED_CHECKS, FAILED_CLIPS, PREVIOUS_ANSWER};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{fmt, fs, path::{Path, PathBuf}};
@@ -79,7 +79,9 @@ pub(super) fn answer(dir: &Path, step: &str, note: &str, messages: &Value) -> Re
     }
     let problems: Vec<String> = retry
         .and_then(|rest| rest.rsplit_once(FAILED_CHECKS))
-        .map(|(_, list)| list.split("\n\nSend the whole").next().unwrap_or_default())
+        // Good clip prompts are kept and only the failed ones go back, as a request of their own.
+        .or_else(|| request.rsplit_once(FAILED_CLIPS))
+        .map(|(_, list)| list.split("\n\n").next().unwrap_or_default())
         .map(|list| list.split("\n- ").map(|line| line.trim_start_matches("- ").trim().to_owned()).collect())
         .unwrap_or_default();
     let note = match note.trim() {
@@ -152,6 +154,14 @@ mod tests {
         // The same request waits again: the bad answer is not used twice.
         assert!(answer(dir.path(), "Script", "", &ask("one")).is_err());
         Ok(())
+    }
+
+    #[test]
+    fn clips_that_go_back_say_what_is_wrong_with_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let again = format!("clips 1.1{FAILED_CLIPS}- Clip 1.1: no line\n- Clip 1.1: no name\n\nWrite these clips again");
+        let error = answer(dir.path(), "Clip prompts", "", &ask(&again)).unwrap_err();
+        assert_eq!(error.downcast_ref::<Waiting>().unwrap().problems, ["Clip 1.1: no line", "Clip 1.1: no name"]);
     }
 
     #[test]

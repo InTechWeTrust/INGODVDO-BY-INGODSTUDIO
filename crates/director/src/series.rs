@@ -28,6 +28,8 @@ const ATTEMPTS: usize = 3;
 /// answers cuts a message here to get the request itself back.
 pub const PREVIOUS_ANSWER: &str = "\n\n## Your previous answer\n";
 pub const FAILED_CHECKS: &str = "\n\n## It failed these checks\n";
+/// The same list when only some clips of an answer go back.
+pub const FAILED_CLIPS: &str = "\n\n## They failed these checks\n";
 /// The renderer's own limit for one clip, in seconds.
 pub const CLIP_SECONDS: (u16, u16) = (3, 15);
 /// Clips per prompt request: small enough for a slow, careful model to answer in one go.
@@ -501,7 +503,7 @@ pub fn write_prompts(
                 problems.iter().filter(|p| bad.iter().any(|id| p.starts_with(&format!("Clip {id}:")))).collect();
             let shown: Vec<&ClipPrompt> = first.prompts.iter().filter(|p| bad.contains(&p.clip)).collect();
             let again = format!(
-                "{}\n\n## Your first prompts for these clips\n{}\n\n## They failed these checks\n- {}\n\nWrite these clips again with every problem fixed. JSON only.",
+                "{}\n\n## Your first prompts for these clips\n{}{FAILED_CLIPS}- {}\n\nWrite these clips again with every problem fixed. JSON only.",
                 text::prompt_request(brief, bible, script, &bad, previous),
                 serde_json::to_string_pretty(&shown).unwrap_or_default(),
                 reasons.iter().map(|r| r.as_str()).collect::<Vec<_>>().join("\n- ")

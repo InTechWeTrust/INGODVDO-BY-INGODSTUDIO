@@ -322,7 +322,7 @@ pub(crate) fn wait_job(desktop: &Desktop, args: &Value) -> Result<Value> {
                 line["file"] = json!(desktop.db(|store| store.take(take)).ok().map(|take| take.artifact));
             }
             if !finished {
-                line["note"] = json!("Still in the queue. Call wait_job again to keep waiting.");
+                line["note"] = json!("Not finished, which is normal: a render can take many minutes on a small card, longer while another program uses it. Call wait_job again until finished is true.");
             }
             return Ok(line);
         }

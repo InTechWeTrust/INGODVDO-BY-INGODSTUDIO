@@ -70,7 +70,7 @@ pub(crate) fn make(desktop: &Desktop, series: Id, again: &[String], limit: Durat
         save(&list, &making)?;
     }
 
-    let (mut saved, mut failed) = (Vec::new(), Vec::new());
+    let (mut saved, mut failed, mut now) = (Vec::new(), Vec::new(), Value::Null);
     for item in making.clone() {
         let left = limit.saturating_sub(started.elapsed()).as_secs();
         let state = crate::godo::wait_job(desktop, &json!({"job": item.job, "max_seconds": left}))?;
@@ -78,6 +78,7 @@ pub(crate) fn make(desktop: &Desktop, series: Id, again: &[String], limit: Durat
             return Ok(json!({"left": making.len(), "blocked": state["blocked"], "do": "Run setup and finish its steps, then run series_pictures again."}));
         }
         if state["finished"] != true {
+            now = json!({"name": item.name, "state": state["state"], "stage": state["stage"]});
             break;
         }
         match state["file"].as_str() {
@@ -93,9 +94,10 @@ pub(crate) fn make(desktop: &Desktop, series: Id, again: &[String], limit: Durat
     }
     let left = making.len() + later;
     Ok(json!({
-        "saved": saved, "failed": failed, "left": left,
+        "saved": saved, "failed": failed, "left": left, "now": now,
         "do": if left > 0 {
-            "Still rendering. Run series_pictures again with the same series until left is 0."
+            "Still rendering, nothing is stuck. One picture can take many minutes on a small card, and longer while another program uses the card; \
+             left then stays the same for many calls. Run series_pictures again with the same series until left is 0. Do not stop before that: only failed or blocked means trouble."
         } else if !failed.is_empty() {
             "Read render_log of the failed job, then run series_pictures again: it makes what is missing."
         } else {
