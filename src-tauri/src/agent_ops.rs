@@ -153,15 +153,33 @@ fn sheet(ffmpeg: &Path, input: &Path, times: &[f64], dir: &Path, index: usize) -
     Ok(out)
 }
 
+/// A prompt that says somebody talks but not what gives a made-up voice with no real words in it.
+pub(crate) fn words_are_there(prompt: &str) -> Result<()> {
+    if prompt.contains("<d>") || prompt.contains(['"', '“', '「']) {
+        return Ok(());
+    }
+    let words: Vec<String> = prompt.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty()).map(str::to_lowercase).collect();
+    let talks = words.iter().enumerate().find(|(i, w)| {
+        matches!(w.as_str(), "asks" | "says" | "replies") && !matches!(words.get(i + 1).map(String::as_str), Some("nothing" | "no"))
+    });
+    if let Some((_, word)) = talks {
+        anyhow::bail!("Not sent: the prompt says somebody talks (\"{word}\") but not the words, so the voice would be noise. Put in the exact words the person asked for, in their language, like this: Grandma {word} <d>เอาเผ็ดไหมลูก</d>. If nobody talks in the clip, take \"{word}\" out.");
+    }
+    Ok(())
+}
+
 /// Make one clip again: the bad take is marked, the prompt or length changes when given (the same
 /// prompt gets another try with a new seed), and the render goes into the queue.
 pub(crate) fn fix_clip(desktop: &Desktop, shot: Id, prompt: Option<String>, seconds: Option<u16>, why: &str) -> Result<Value> {
     let episode = desktop.db(|s| s.shot_episode(shot))?;
     // The clip keeps its own width and height: a Studio clip may be vertical in a wide project.
     let mut spec = desktop.db(|s| s.shot_spec(shot))?;
+    let mut lost_line = false;
     let prompt = prompt.map(|p| p.trim().to_owned()).filter(|p| !p.is_empty());
     if let Some(prompt) = prompt {
+        words_are_there(&prompt)?;
         let (before, after) = (spec.prompt.contains("<d>"), prompt.contains("<d>"));
+        lost_line = before && !after;
         spec.prompt = prompt;
         // A clip that gains or loses its lines changes how its sound is made.
         spec.audio = match (before, after) {
@@ -188,6 +206,9 @@ pub(crate) fn fix_clip(desktop: &Desktop, shot: Id, prompt: Option<String>, seco
     let follows: Vec<Value> =
         clips.iter().filter(|s| s.continues_from == Some(shot)).map(|s| json!({"clip": s.id, "title": s.title})).collect();
     let mut answer = json!({"job": job, "clip": shot, "title": clip.title, "do": format!("Run wait_job job={job}, then look at the new take.")});
+    if lost_line {
+        answer["line"] = json!("The old prompt had a spoken line in <d>…</d>, the new one has none: nobody talks in the new take. If the line should stay, run fix_clip again with it.");
+    }
     if !follows.is_empty() {
         answer["next_clip"] = json!(follows);
         answer["note"] = json!("The next clip opens on the last frame of this one, so it is out of date after this render: enqueue_episode makes it again.");
@@ -339,6 +360,15 @@ mod tests {
         assert_eq!(split("", 4.0), [(0.0, 4.0)]);
         assert_eq!(inside(2.0, 4.0), [3.0]);
         assert_eq!(inside(0.0, 12.0), [2.0, 6.0, 10.0]);
+    }
+
+    #[test]
+    fn a_talking_clip_needs_its_words() {
+        assert!(words_are_there("She looks up and asks politely.").is_err());
+        assert!(words_are_there("Grandma asks <d>เอาเผ็ดไหมลูก</d>").is_ok());
+        assert!(words_are_there("He says \"hello\" and waves").is_ok());
+        assert!(words_are_there("She smiles and says nothing").is_ok());
+        assert!(words_are_there("A cat sleeps on a desk").is_ok());
     }
 
     #[test]

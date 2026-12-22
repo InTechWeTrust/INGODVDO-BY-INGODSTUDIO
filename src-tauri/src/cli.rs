@@ -898,6 +898,9 @@ fn execute(desktop: &Desktop, request: Request) -> Result<Value> {
             {
                 spec.audio = ingod_contracts::Audio::Generate;
             }
+            if spec.audio == ingod_contracts::Audio::Generate {
+                crate::agent_ops::words_are_there(&spec.prompt)?;
+            }
             if let Some(episode) = episode.filter(|_| !sized) {
                 (spec.width, spec.height) = project_size(desktop, episode, &spec)?;
             }

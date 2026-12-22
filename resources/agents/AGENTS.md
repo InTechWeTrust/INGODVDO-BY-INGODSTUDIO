@@ -42,7 +42,7 @@ until `ready` is true.** Each step that is not ok has `run`: the exact command t
 1. Ask only what you must: what happens in the clip, and vertical (phone) or wide. Default: 5 seconds, vertical.
 2. Write the video prompt yourself, in English, 40 to 90 words, in this order: who and what they look like, what they
    do from start to end, where and what time of day, the light, one camera move, the sound. A spoken line goes in as
-   `Name <d>the exact words</d>`, Thai lines in Thai letters. No lists, no "4K, masterpiece" words.
+   `Name <d>the exact words</d>`, Thai lines in Thai letters: the words the person gave you, unchanged. No lists, no "4K, masterpiece" words.
 3. Tell the person what you will render and that it uses the graphics card. Wait for their yes.
 4. Write this to `{ROOT}\temp\request.json` and run it. It answers with a job number.
 
@@ -183,7 +183,7 @@ $m = "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-IQ2_XXS"
    OpenCode and pick **Qwen 4 (this PC)**:
 
 ```json
-{"providers": {"local": {"name": "This PC", "package": "@opencode/ai/providers/openai-compatible", "settings": {"baseURL": "http://127.0.0.1:18466/v1", "timeout": false, "chunkTimeout": 300000}, "models": {"qwen4": {"name": "Qwen 4 (this PC)", "capabilities": {"tools": true, "input": ["text"], "output": ["text"]}, "limit": {"context": 32768, "input": 26000, "output": 4096}}}}}}
+{"providers": {"local": {"name": "This PC", "package": "@opencode/ai/providers/openai-compatible", "settings": {"baseURL": "http://127.0.0.1:18466/v1", "timeout": false, "chunkTimeout": 300000}, "models": {"qwen4": {"name": "Qwen 4 (this PC)", "capabilities": {"tools": true, "input": ["text"], "output": ["text"], "reasoning": {"supported": false}}, "variants": [], "limit": {"context": 32768, "input": 26000, "output": 4096}}}}}}
 ```
 
 ## Never
