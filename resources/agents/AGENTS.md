@@ -109,9 +109,11 @@ suggest a small first try: 2 episodes of 30 to 45 seconds, vertical.
 words, copied exactly (who is who, who does what), then what you add, all in their language.
 
 **2. Write what it asks for.** The answer has `waiting` true, a `task_file` and an `answer_file`. Read the whole task
-file, write your answer as JSON into the answer file, then run the command `series_next series=2`. It checks your answer. `problems`
-lists what is wrong. Your answer stays in the file: fix those lines there and run it again. Keep going until `waiting` is false. The first round gives the
-story: tell it to the person in a few lines and ask what to change before you go on.
+file, write your answer as JSON into the answer file, then run the command `series_next series=2`. It checks your answer.
+`problems` lists what is wrong. Your answer stays in the file: fix only those lines there with your edit tool, then run it
+again, until `waiting` is false. A Chinese word that slipped into a Thai answer is taken out for you, so do not write the
+file again for that. The first round gives the story: tell it to the person in a few lines and ask what to change before
+you go on. A change is an edit of the lines it touches in `story_file`, not a new file.
 
 **3. Make the pictures** of the people, places and things (uses the graphics card, so ask first):
 `series_pictures series=2 max_seconds=90`, again and again until `left` is 0. Look at each picture. The same picture is

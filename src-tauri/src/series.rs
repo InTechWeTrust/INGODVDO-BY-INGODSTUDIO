@@ -405,7 +405,7 @@ pub(crate) fn next(desktop: &Desktop, series: Id, order: Option<Order>, again: O
                     "waiting": false, "finished": "The story", "story_file": dir.join("bible.json"),
                     "title": made["bible"]["title"], "logline": made["bible"]["logline"], "episodes": made["bible"]["episodes"],
                     "pictures_to_make": made["pictures_to_make"].as_array().map_or(0, Vec::len),
-                    "do": "Tell the person the story and each episode in a line or two and ask if they want changes. To change it, edit story_file, or send series_next with a new brief. Then make the pictures with series_pictures (asks first), and run series_next for episode 1.",
+                    "do": "Tell the person the story and each episode in a line or two and ask if they want changes. To change it, edit only the lines it touches in story_file with your edit tool, or send series_next with a new brief. Then make the pictures with series_pictures (asks first), and run series_next for episode 1.",
                 }))
             }
             Err(error) => waiting(error, series),

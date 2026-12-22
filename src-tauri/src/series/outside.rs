@@ -68,7 +68,7 @@ pub(super) fn answer(dir: &Path, step: &str, note: &str, messages: &Value) -> Re
     } else if kept.is_file() {
         return Ok(fs::read_to_string(&kept)?);
     } else if answer.is_file() && fs::read_to_string(&open).is_ok_and(|k| k == key) {
-        let text = read_answer(&answer)?;
+        let text = without_stray_chinese(read_answer(&answer)?, request);
         fs::write(&kept, &text)?;
         fs::remove_file(&answer)?;
         return Ok(text);
@@ -106,6 +106,18 @@ person that jumps, a beat shown twice, a dull start, a line nobody would say alo
     )?;
     fs::write(&open, &key)?;
     bail!(Waiting { step: step.to_owned(), task, answer, problems })
+}
+
+/// A small local model slips a Chinese word into a Thai or English answer, sees it, and writes the
+/// whole file again and again. Such a slip is taken out here; a series that uses Chinese or Japanese
+/// has these characters in its request or all over its answer, and stays as it is.
+fn without_stray_chinese(text: String, request: &str) -> String {
+    let han = |c: &char| matches!(c, '\u{3400}'..='\u{4DBF}' | '\u{4E00}'..='\u{9FFF}');
+    let strays = text.chars().filter(han).count();
+    if strays == 0 || strays * 20 > text.chars().count() || request.chars().any(|c| han(&c)) {
+        return text;
+    }
+    text.chars().filter(|c| !han(c)).collect()
 }
 
 /// Editors and PowerShell may save UTF-8 with a mark in front, or UTF-16.
@@ -170,6 +182,15 @@ mod tests {
         let error = answer(dir.path(), "Clip prompts", "", &ask(&again)).unwrap_err();
         assert_eq!(error.downcast_ref::<Waiting>().unwrap().problems, ["Clip 1.1: no line", "Clip 1.1: no name"]);
         assert_eq!(fs::read_to_string(dir.path().join("answer.json")).unwrap(), "{\"prompts\": [1]}");
+    }
+
+    #[test]
+    fn a_stray_chinese_word_goes_and_a_chinese_story_stays() {
+        let thai = "{\"wardrobe\": \"ชุดสุภาพสีขาว审计 กระโปรงสีดำ รองเท้าส้นสูง กระเป๋าหนัง\"}";
+        assert!(without_stray_chinese(thai.into(), "ป้าขายแกง").contains("สีขาว กระโปรง"));
+        assert_eq!(without_stray_chinese(thai.into(), "市场"), thai);
+        let chinese = "{\"title\": \"市场里的秘密\", \"look\": \"warm\"}";
+        assert_eq!(without_stray_chinese(chinese.into(), "A market story"), chinese);
     }
 
     #[test]
